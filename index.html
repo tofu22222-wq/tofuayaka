@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>LifeHub — マルチアプリランチャー</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .header-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .btn-home:hover { background: #4338ca; }
+    .breadcrumb { font-size: 14px; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .date-pill {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    @media (min-width: 640px) { .date-pill { display: inline-block; } }
+    .icon-btn {
+      padding: 8px;
+      border-radius: 12px;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { background: #f1f5f9; color: #0f172a; }
+
+    /* Quick Dock */
+    .quick-dock { border-top: 1px solid #f1f5f9; background: #f8fafc; }
+    .quick-dock.hidden { display: none; }
+    .quick-dock-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-dock-inner::-webkit-scrollbar { display: none; }
+    .dock-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #475569;
+    }
+    .dock-item:hover { background: #e2e8f0; }
+    .dock-item.active { background: #0f172a; color: #ffffff; }
+
+    /* Main Container */
+    .main-root {
+      flex: 1;
+      max-width: 1024px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px calc(150px + env(safe-area-inset-bottom, 20px));
+    }
+
+    /* Common Layout Helpers */
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .layout-split { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 900px) { .layout-split { grid-template-columns: 1fr 2fr; align-items: start; } }
+    .layout-half { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 800px) { .layout-half { grid-template-columns: 1fr 1fr; align-items: start; } }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    .btn-primary {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .pill-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .del-btn { padding: 6px; border-radius: 8px; color: #94a3b8; flex-shrink: 0; }
+    .del-btn:hover { color: #e11d48; background: #fff1f2; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 50%, #0f172a 100%);
+      border-radius: 20px;
+      padding: 22px;
+      color: #ffffff;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(67, 56, 202, 0.22);
+    }
+    .hero-top { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 640px) { .hero-top { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .hero-search {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .hero-search::placeholder { color: #c7d2fe; }
+    @media (min-width: 640px) { .hero-search-wrap { width: 250px; } }
+    .hero-widget {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+      color: #ffffff;
+    }
+    .hero-widget:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* App Tiles */
+    .app-tile {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 136px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .app-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08); }
+    .tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .tile-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Christmas 3x3 Launcher */
+    body.xmas-mode {
+      background: radial-gradient(circle at 20% 10%, #152c4e 0%, #0b192e 60%, #071120 100%);
+      color: #f8fafc;
+    }
+    body.xmas-mode .top-header {
+      background: rgba(11, 25, 46, 0.85);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    body.xmas-mode .breadcrumb { color: #e2e8f0; }
+    body.xmas-mode .date-pill { background: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+    body.xmas-mode .icon-btn { color: #cbd5e1; }
+    body.xmas-mode .icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+    .xmas-launcher {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 4px 4px 12px;
+      position: relative;
+    }
+    .xmas-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .xmas-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .xmas-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fcd34d;
+      background: rgba(252, 211, 77, 0.14);
+      border: 1px solid rgba(252, 211, 77, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 14px;
+    }
+    .gift-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      transition: transform 0.16s ease;
+    }
+    .gift-tile:hover { transform: translateY(-3px); }
+    .gift-tile:active { transform: scale(0.95); }
+    .gift-box {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    @media (min-width: 420px) {
+      .gift-box { width: 88px; height: 88px; }
+    }
+    /* Vertical & horizontal gift ribbons */
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.72), rgba(255,255,255,0.96), rgba(226,232,240,0.75));
+      pointer-events: none;
+    }
+    .gift-box::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.96), rgba(226,232,240,0.75));
+      pointer-events: none;
+    }
+    .gift-corner-ribbon {
+      position: absolute;
+      right: -14px;
+      bottom: 10px;
+      width: 46px;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.85);
+      transform: rotate(-45deg);
+      pointer-events: none;
+    }
+    .gift-bow {
+      position: absolute;
+      top: 8px;
+      left: 9px;
+      width: 24px;
+      height: 24px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .gift-icon-wrap {
+      position: relative;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+      margin-left: 6px;
+      margin-top: 6px;
+    }
+    .gift-sparkle {
+      position: absolute;
+      color: #fde68a;
+      font-size: 11px;
+      line-height: 1;
+      z-index: 2;
+      pointer-events: none;
+      text-shadow: 0 0 6px rgba(253, 230, 138, 0.8);
+    }
+    .gift-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    /* Health Dark Theme */
+    .health-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #0d1b24;
+      color: #f1f5f9;
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(13, 27, 36, 0.35);
+    }
+    .health-card {
+      background: #13232d;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+    }
+    .health-divider > * + * { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .face-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .face-btn.active {
+      opacity: 1;
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px #13232d, 0 0 0 4px #89a2b2;
+    }
+
+    /* Keiba Theme */
+    .keiba-shell { max-width: 560px; margin: 0 auto; }
+    .keiba-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .keiba-day-btn {
+      min-height: 60px;
+      border-radius: 12px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      border: 2px solid transparent;
+    }
+    .keiba-day-btn:hover { background: #f8fafc; }
+    .keiba-day-btn.selected { border-color: #5b7688; background: #f8fafc; }
+
+    /* Passcode Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 20% 10%, #152c4e 0%, #0b192e 60%, #071120 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .lock-screen.hidden { display: none !important; }
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 18px 0 26px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .pin-dot.filled {
+      background: #fcd34d;
+      border-color: #fcd34d;
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 14px;
+    }
+    .pin-key {
+      width: 74px;
+      height: 74px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, transform 0.1s;
+    }
+    .pin-key:active { background: rgba(255, 255, 255, 0.28); transform: scale(0.95); }
+    .pin-key.empty { background: transparent; border-color: transparent; cursor: default; }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .toast-inner {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="btn-home" type="button" class="btn-home">
+          <span>⊞</span>
+          <span>LifeHub</span>
+        </button>
+        <div id="breadcrumb" class="breadcrumb">ランチャー</div>
+      </div>
+      <div class="header-right">
+        <span id="header-date" class="date-pill">2026年12月7日(月)</span>
+        <button id="btn-lock-now" type="button" title="ロックする" class="icon-btn" style="font-size: 16px;">🔒</button>
+        <button id="btn-reset-modal" type="button" title="データ管理" class="icon-btn" style="font-size: 18px;">⚙️</button>
+      </div>
+    </div>
+    <div id="quick-dock" class="quick-dock hidden">
+      <div class="quick-dock-inner" id="quick-dock-items"></div>
+    </div>
+  </header>
+
+  <main id="app-root" class="main-root"></main>
+
+  <div id="toast" class="toast"><div id="toast-inner" class="toast-inner"></div></div>
+
+  <div id="modal-overlay" class="modal-overlay">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <div id="lock-screen" class="lock-screen">
+    <div style="font-size:36px; margin-bottom:6px;">🎄</div>
+    <div style="font-size:20px; font-weight:800; letter-spacing:0.02em;">LifeHub</div>
+    <div id="lock-msg" style="font-size:13px; color:#cbd5e1; margin-top:6px;">パスコードを入力してください</div>
+    <div id="pin-dots" class="pin-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key" data-pin="1">1</button>
+      <button type="button" class="pin-key" data-pin="2">2</button>
+      <button type="button" class="pin-key" data-pin="3">3</button>
+      <button type="button" class="pin-key" data-pin="4">4</button>
+      <button type="button" class="pin-key" data-pin="5">5</button>
+      <button type="button" class="pin-key" data-pin="6">6</button>
+      <button type="button" class="pin-key" data-pin="7">7</button>
+      <button type="button" class="pin-key" data-pin="8">8</button>
+      <button type="button" class="pin-key" data-pin="9">9</button>
+      <span class="pin-key empty"></span>
+      <button type="button" class="pin-key" data-pin="0">0</button>
+      <button type="button" class="pin-key" id="pin-back" style="font-size:18px;">⌫</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'lifehub_multiapp_v1';
+      const PIN_KEY = 'lifehub_pin_v1';
+      const _now = new Date();
+      const TODAY = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
+
+      const APPS = [
+        { id: 'schedule', name: 'スケジュール', emoji: '📅', boxBg: 'linear-gradient(145deg, #3c6596, #284870)', svg: '<rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="white" stroke-width="2.2"/><line x1="16" y1="2" x2="16" y2="6" stroke="white" stroke-width="2.2" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke="white" stroke-width="2.2" stroke-linecap="round"/><line x1="3" y1="10" x2="21" y2="10" stroke="white" stroke-width="2.2"/><rect x="7" y="14" width="3" height="3" fill="white"/>' },
+        { id: 'health', name: '健康管理', emoji: '💚', boxBg: 'linear-gradient(145deg, #2b6e5b, #1d4d3f)', svg: '<path d="M12 21s-7-4.5-9.2-8.7C1.2 9.2 3 5.5 6.8 5.2c2.1-.2 3.9.9 5.2 2.5 1.3-1.6 3.1-2.7 5.2-2.5 3.8.3 5.6 4 4 7.1C19 16.5 12 21 12 21z" fill="white"/>' },
+        { id: 'diary', name: '日記', emoji: '📖', boxBg: 'linear-gradient(145deg, #9e3545, #752230)', svg: '<path d="M5 4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4z" fill="white"/><path d="M9 2v7l2.5-1.5L14 9V2" fill="#9e3545"/>' },
+        { id: 'memo', name: 'メモ帳', emoji: '📝', boxBg: 'linear-gradient(145deg, #5d7888, #445a67)', svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="white"/><line x1="8" y1="13" x2="16" y2="13" stroke="#5d7888" stroke-width="2.2" stroke-linecap="round"/><line x1="8" y1="17" x2="13" y2="17" stroke="#5d7888" stroke-width="2.2" stroke-linecap="round"/>' },
+        { id: 'shopping', name: '買い物リスト', emoji: '🛒', boxBg: 'linear-gradient(145deg, #3c6596, #284870)', svg: '<circle cx="9" cy="20" r="1.7" fill="white"/><circle cx="18" cy="20" r="1.7" fill="white"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 7H6" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' },
+        { id: 'countup', name: 'カウントアップ', emoji: '📈', boxBg: 'linear-gradient(145deg, #2b6e5b, #1d4d3f)', svg: '<polyline points="3 17 9 11 13 15 21 7" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 7 21 7 21 13" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' },
+        { id: 'keiba', name: '競馬記録', emoji: '🏆', boxBg: 'linear-gradient(145deg, #9e3545, #752230)', svg: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="white"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3" fill="none" stroke="white" stroke-width="2"/><line x1="12" y1="14" x2="12" y2="19" stroke="white" stroke-width="2.5"/><rect x="8" y="19" width="8" height="2.5" rx="1" fill="white"/>' },
+        { id: 'recipe', name: 'レシピ', emoji: '🍴', boxBg: 'linear-gradient(145deg, #3c6596, #284870)', svg: '<path d="M6 2v8a3 3 0 0 0 6 0V2M9 2v20M18 2v20M18 2c2.2 0 3 2.5 3 5.5S19.5 12 18 12" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"/>' },
+        { id: 'memory', name: 'メモリ使用率', emoji: '📊', boxBg: 'linear-gradient(145deg, #4b5563, #334155)', svg: '<rect x="3" y="3" width="8" height="10" rx="1.5" fill="white"/><rect x="13" y="3" width="8" height="6" rx="1.5" fill="white"/><rect x="13" y="11" width="8" height="10" rx="1.5" fill="white"/><rect x="3" y="15" width="8" height="6" rx="1.5" fill="white"/>' },
+      ];
+
+      function getDefaultData() {
+        return {
+          schedule: [
+            { id: 's1', date: '2026-12-06', time: '14:00', title: 'スーパーで食材の買い出し', category: 'プライベート', note: '買い物リストを確認する', done: false },
+            { id: 's2', date: '2026-12-06', time: '15:30', title: 'チャンピオンズC 観戦', category: '競馬', note: '中京11R', done: false },
+            { id: 's3', date: '2026-12-07', time: '10:00', title: '週次ミーティング', category: '仕事', note: '進捗資料の共有', done: false },
+            { id: 's4', date: '2026-12-08', time: '18:30', title: 'ジムでランニング30分', category: '健康', note: '', done: false },
+          ],
+          health: {
+            profiles: [
+              { id: 'p1', name: 'Aちゃん', birthday: '1978-10-02', avatar: '🐈‍⬛', avatarImg: '' },
+              { id: 'p2', name: 'がんも', birthday: '2020-05-15', avatar: '🐱', avatarImg: '' }
+            ],
+            checkItems: ['漢方薬朝', 'ミヤリサン朝', 'サイリウム朝', '漢方薬昼', '漢方薬夜', 'ミヤリサン夜'],
+            records: {
+              p1: {
+                '2026-12-05': {
+                  ratings: { genki: 4, appetite: 5, poop: 4 },
+                  checks: { '漢方薬朝': true, 'ミヤリサン朝': true, 'サイリウム朝': true, '漢方薬昼': true, '漢方薬夜': true, 'ミヤリサン夜': true },
+                  water: 2000,
+                  memo: 'よく寝て元気いっぱい。',
+                  photos: []
+                },
+                '2026-12-06': {
+                  ratings: { genki: 5, appetite: 5, poop: 5 },
+                  checks: { '漢方薬朝': true, 'ミヤリサン朝': true, 'サイリウム朝': true, '漢方薬昼': true, '漢方薬夜': true, 'ミヤリサン夜': true },
+                  water: 1800,
+                  memo: '',
+                  photos: []
+                }
+              },
+              p2: {
+                '2026-12-06': {
+                  ratings: { genki: 5, appetite: 4, poop: 5 },
+                  checks: { '漢方薬朝': true, 'ミヤリサン朝': false, 'サイリウム朝': false, '漢方薬昼': false, '漢方薬夜': false, 'ミヤリサン夜': false },
+                  water: 350,
+                  memo: '朝ごはん完食',
+                  photos: []
+                }
+              }
+            }
+          },
+          diary: [
+            { id: 'd1', date: '2026-12-05', weather: '☀️ 晴れ', mood: '😊 良い', title: '冬の散歩が気持ちよかった', body: '午後から近所の公園まで歩いた。空気が澄んでいてリフレッシュできた。', tags: '散歩, 料理' },
+            { id: 'd2', date: '2026-12-06', weather: '☀️ 晴れ', mood: '😌 穏やか', title: '日曜日の朝、マルチアプリ整理', body: 'やりたいことや日々の記録を1つのツールにまとめて管理できるようにした。', tags: '日常, 整理' },
+          ],
+          memo: [
+            { id: 'm1', title: '年末年始の帰省チェック', content: '・新幹線の予約確認\n・お土産のリストアップ\n・ゴミ出し最終日の確認', color: 'yellow', pinned: true, updatedAt: '2026-12-06' },
+            { id: 'm2', title: '読みたい本リスト', content: '1. エンジニアリング組織論への招待\n2. 思考の整理学', color: 'blue', pinned: false, updatedAt: '2026-12-04' },
+            { id: 'm3', title: 'カフェ候補', content: '清澄白河のロースタリー、日曜午後は混むので午前中に行くのが良さそう。', color: 'green', pinned: false, updatedAt: '2026-12-02' },
+          ],
+          shopping: [
+            { id: 'sh1', name: '鶏もも肉', qty: '2枚', category: '食品', checked: false },
+            { id: 'sh2', name: '玉ねぎ', qty: '3個', category: '食品', checked: false },
+            { id: 'sh3', name: '牛乳', qty: '1本', category: '食品', checked: true },
+            { id: 'sh4', name: '食器用洗剤', qty: '1本', category: '日用品', checked: false },
+          ],
+          countup: {
+            counters: [
+              { id: 'c1', title: '毎日ストレッチ継続', startDate: '2026-11-20' },
+              { id: 'c2', title: 'カフェイン控えめ生活', startDate: '2026-11-29' },
+            ]
+          },
+          keiba: [
+            { id: 'k1', date: '2026-11-29', venue: '東京', raceNum: '12R', betType: '馬連', horseNum: '3-8', horseName: 'ジャパンカップ', bet: 2000, payout: 4600, note: '人気馬軸で的中' },
+            { id: 'k2', date: '2026-12-05', venue: '中京', raceNum: '11R', betType: 'ワイド', horseNum: '5-12', horseName: '中京記念', bet: 200, payout: 350, note: '手堅く的中' },
+            { id: 'k3', date: '2026-12-06', venue: '中京', raceNum: '11R', betType: '単勝', horseNum: '8', horseName: 'ペリエール', bet: 100, payout: 0, note: '' },
+            { id: 'k4', date: '2026-12-06', venue: '中京', raceNum: '11R', betType: '単勝', horseNum: '4', horseName: 'パイロマンサー', bet: 100, payout: 0, note: '' },
+            { id: 'k5', date: '2026-12-06', venue: '中京', raceNum: '5R', betType: '複勝', horseNum: '9', horseName: 'カンジュクトマト', bet: 100, payout: 0, note: '' },
+          ],
+          recipe: [
+            {
+              id: 'r1',
+              title: '基本の親子丼',
+              category: '和食',
+              time: 15,
+              servings: 2,
+              fav: true,
+              ingredients: ['鶏もも肉 200g', '玉ねぎ 1/2個', '卵 3個', 'めんつゆ(3倍濃縮) 大さじ3', '水 100ml', 'ご飯 2杯分'],
+              steps: '1. 鶏肉を一口大、玉ねぎを薄切りにする。\n2. フライパンに水とめんつゆを入れて沸かし、玉ねぎと鶏肉を中火で4分煮る。\n3. 溶き卵の2/3を回し入れて蓋をし、半熟になったら残りの卵を加えて火を止め、ご飯に乗せる。'
+            },
+            {
+              id: 'r2',
+              title: '濃厚ペペロンチーノ',
+              category: '洋食',
+              time: 12,
+              servings: 1,
+              fav: false,
+              ingredients: ['パスタ 100g', 'にんにく 2片', '鷹の爪 1本', 'オリーブオイル 大さじ2', '塩 適量'],
+              steps: '1. パスタを塩分1%のお湯で表示時間より1分短く茹でる。\n2. フライパンにオリーブオイル、スライスしたにんにく、鷹の爪を入れて弱火で香りを出す。\n3. 茹で汁おたま1杯を加えて乳化させ、パスタを絡めて完成。'
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const def = getDefaultData();
+            if (!parsed.health || Array.isArray(parsed.health) || !parsed.health.profiles) {
+              parsed.health = def.health;
+            }
+            return { ...def, ...parsed };
+          }
+        } catch (e) {}
+        return getDefaultData();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let currentApp = 'launcher';
+      let launcherQuery = '';
+
+      const uiState = {
+        scheduleFilter: 'すべて',
+        healthProfileId: 'p1',
+        healthTab: 'sheet',
+        healthDate: TODAY,
+        healthCalMonth: '2026-12',
+        healthMemoQuery: '',
+        diarySearch: '',
+        memoSearch: '',
+        shoppingFilter: 'すべて',
+        keibaFilter: 'すべて',
+        keibaView: 'calendar',
+        keibaMonth: '2026-12',
+        keibaSelectedDate: '2026-12-06',
+        recipeCategory: 'すべて',
+        recipeSearch: '',
+        stopwatch: { running: false, elapsedMs: 0, startTimestamp: 0, laps: [], intervalId: null }
+      };
+
+      const rootEl = document.getElementById('app-root');
+      const breadcrumbEl = document.getElementById('breadcrumb');
+      const quickDockEl = document.getElementById('quick-dock');
+      const quickDockItemsEl = document.getElementById('quick-dock-items');
+      const modalOverlay = document.getElementById('modal-overlay');
+      const modalBox = document.getElementById('modal-box');
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        inner.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function openModal(html) {
+        modalBox.innerHTML = html;
+        modalOverlay.classList.add('open');
+      }
+
+      function closeModal() {
+        modalOverlay.classList.remove('open');
+        modalBox.innerHTML = '';
+      }
+
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+
+      function navigate(appId) {
+        currentApp = appId;
+        const hd = document.getElementById('header-date');
+      if (hd) {
+        const w = ['日','月','火','水','木','金','土'][_now.getDay()];
+        hd.textContent = `${_now.getFullYear()}年${_now.getMonth()+1}月${_now.getDate()}日(${w})`;
+      }
+      render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('btn-home').addEventListener('click', () => navigate('launcher'));
+
+      document.getElementById('btn-reset-modal').addEventListener('click', () => {
+        openModal(`
+          <div class="row-between" style="margin-bottom:14px;">
+            <h3 style="margin:0; font-size:18px; font-weight:700;">データ管理</h3>
+            <button type="button" id="modal-close-x" style="font-size:20px; color:#64748b; padding:4px 8px;">✕</button>
+          </div>
+          <p style="font-size:13px; color:#475569; margin:0 0 14px;">入力したデータはブラウザ内に自動保存されます。バックアップファイル(.json)として保存・復元することもできます。</p>
+          <div class="stack">
+            <button type="button" id="btn-change-pin" class="btn-primary" style="background:#0f172a;">🔒 パスコードを変更 (4桁)</button>
+            <button type="button" id="btn-download-json" class="btn-primary" style="background:#4f46e5;">バックアップをファイル保存 (.json)</button>
+            <label style="display:block; text-align:center; padding:10px 16px; border-radius:12px; background:#eef2ff; color:#4338ca; font-weight:700; font-size:14px; cursor:pointer;">
+              バックアップから復元 (.json)
+              <input type="file" id="btn-import-json" accept=".json,application/json" class="hidden" />
+            </label>
+            <button type="button" id="btn-export-json" class="btn-primary" style="background:#f1f5f9; color:#334155;">データをJSONでコピー</button>
+            <button type="button" id="btn-confirm-reset" class="btn-primary" style="background:#fff1f2; color:#be123c;">サンプルデータに初期化</button>
+          </div>
+        `);
+        document.getElementById('modal-close-x').addEventListener('click', closeModal);
+        document.getElementById('btn-change-pin').addEventListener('click', () => {
+          openModal(`
+            <div class="row-between" style="margin-bottom:14px;"><h3 style="margin:0; font-size:17px; font-weight:700;">パスコードを変更</h3><button type="button" id="pin-m-close" style="font-size:18px; color:#64748b;">✕</button></div>
+            <form id="form-pin-change">
+              <div class="form-group">
+                <label class="form-label">新しい4桁の数字</label>
+                <input type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="new-pin-input" placeholder="例: 5678" required />
+              </div>
+              <button type="submit" class="btn-primary" style="background:#0f172a;">変更を保存</button>
+            </form>
+          `);
+          document.getElementById('pin-m-close').addEventListener('click', closeModal);
+          document.getElementById('form-pin-change').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const np = document.getElementById('new-pin-input').value.trim();
+            if (/^\d{4}$/.test(np)) {
+              try { localStorage.setItem(PIN_KEY, np); } catch (err) {}
+              closeModal();
+              showToast('パスコードを変更しました');
+            } else {
+              showToast('4桁の数字を入力してください');
+            }
+          });
+        });
+        document.getElementById('btn-download-json').addEventListener('click', () => {
+          const bom = '\uFEFF';
+          const blob = new Blob([bom + JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `lifehub_backup_${TODAY}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          closeModal();
+          showToast('バックアップファイルを保存しました');
+        });
+        document.getElementById('btn-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const cleaned = String(reader.result).replace(/^\uFEFF/, '');
+              const parsed = JSON.parse(cleaned);
+              state = { ...getDefaultData(), ...parsed };
+              saveState();
+              closeModal();
+              render();
+              showToast('バックアップから復元しました');
+            } catch (err) {
+              showToast('JSONファイルの読み込みに失敗しました');
+            }
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const text = JSON.stringify(state, null, 2);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('JSONデータをコピーしました')).catch(() => fallbackCopy(text));
+          } else {
+            fallbackCopy(text);
+          }
+          closeModal();
+        });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          state = getDefaultData();
+          saveState();
+          closeModal();
+          render();
+          showToast('サンプルデータに初期化しました');
+        });
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSONデータをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderQuickDock() {
+        if (currentApp === 'launcher') {
+          quickDockEl.classList.add('hidden');
+          breadcrumbEl.textContent = 'ランチャー';
+          return;
+        }
+        quickDockEl.classList.remove('hidden');
+        const activeMeta = APPS.find(a => a.id === currentApp);
+        breadcrumbEl.textContent = activeMeta ? activeMeta.name : 'ランチャー';
+
+        quickDockItemsEl.innerHTML = APPS.map(app => `
+          <button type="button" data-nav="${app.id}" class="dock-item ${app.id === currentApp ? 'active' : ''}">
+            <span>${app.emoji}</span>
+            <span>${app.name}</span>
+          </button>
+        `).join('');
+
+        quickDockItemsEl.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.nav === 'memory') openMemoryModal();
+            else navigate(btn.dataset.nav);
+          });
+        });
+      }
+
+      function getAppBadge(appId) {
+        switch (appId) {
+          case 'schedule': {
+            const c = state.schedule.filter(s => s.date === TODAY && !s.done).length;
+            return c > 0 ? `今日 ${c}件` : `${state.schedule.length}件`;
+          }
+          case 'health': {
+            const p = state.health.profiles[0];
+            const r = p && state.health.records[p.id] && state.health.records[p.id][TODAY];
+            return r ? `${r.water || 0} ml` : '今日の記録';
+          }
+          case 'diary': return `${state.diary.length}日分`;
+          case 'memo': return `${state.memo.length}枚`;
+          case 'shopping': {
+            const left = state.shopping.filter(s => !s.checked).length;
+            return left > 0 ? `残り ${left}点` : '完了';
+          }
+          case 'countup': return `${state.countup.counters.length}個稼働中`;
+          case 'keiba': {
+            const bet = state.keiba.reduce((a, b) => a + Number(b.bet || 0), 0);
+            const pay = state.keiba.reduce((a, b) => a + Number(b.payout || 0), 0);
+            return `回収率 ${bet > 0 ? Math.round((pay / bet) * 100) : 0}%`;
+          }
+          case 'recipe': return `${state.recipe.length}品`;
+          default: return '';
+        }
+      }
+
+      function openMemoryModal() {
+        let usedBytes = 0;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(state);
+          usedBytes = new Blob([raw]).size;
+        } catch (e) {
+          usedBytes = new Blob([JSON.stringify(state)]).size;
+        }
+        const limitBytes = 5 * 1024 * 1024; // 5MB typical localStorage limit
+        const pct = Math.min(100, (usedBytes / limitBytes) * 100).toFixed(2);
+        const kb = (usedBytes / 1024).toFixed(1);
+        const healthRecCount = Object.values(state.health.records || {}).reduce((s, m) => s + Object.keys(m || {}).length, 0);
+
+        openModal(`
+          <div class="row-between" style="margin-bottom:14px;">
+            <h3 style="margin:0; font-size:18px; font-weight:800;">🎄 メモリ使用率</h3>
+            <button type="button" id="mem-close" style="font-size:18px; color:#64748b;">✕</button>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px; margin-bottom:14px;">
+            <div class="row-between" style="font-size:13px; font-weight:700; margin-bottom:6px;">
+              <span>ブラウザ保存容量</span>
+              <span>${kb} KB / 5,120 KB (${pct}%)</span>
+            </div>
+            <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+              <div style="width:${Math.max(2, Number(pct))}%; height:100%; background:#4f46e5; border-radius:999px;"></div>
+            </div>
+          </div>
+          <div class="stack" style="font-size:13px; gap:8px; margin-bottom:14px;">
+            <div class="row-between"><span>📅 スケジュール</span><strong>${state.schedule.length} 件</strong></div>
+            <div class="row-between"><span>💚 健康管理</span><strong>${healthRecCount} 日分</strong></div>
+            <div class="row-between"><span>📖 日記</span><strong>${state.diary.length} 件</strong></div>
+            <div class="row-between"><span>📝 メモ帳</span><strong>${state.memo.length} 枚</strong></div>
+            <div class="row-between"><span>🛒 買い物リスト</span><strong>${state.shopping.length} 点</strong></div>
+            <div class="row-between"><span>📈 カウントアップ</span><strong>${state.countup.counters.length} 個</strong></div>
+            <div class="row-between"><span>🏆 競馬記録</span><strong>${state.keiba.length} 件</strong></div>
+            <div class="row-between"><span>🍴 レシピ</span><strong>${state.recipe.length} 品</strong></div>
+          </div>
+          <button type="button" id="mem-open-backup" class="btn-primary" style="background:#3c6596;">バックアップ管理を開く</button>
+        `);
+        document.getElementById('mem-close').addEventListener('click', closeModal);
+        document.getElementById('mem-open-backup').addEventListener('click', () => {
+          closeModal();
+          document.getElementById('btn-reset-modal').click();
+        });
+      }
+
+      function renderLauncher() {
+        const bowSvg = `
+          <svg viewBox="0 0 32 32" class="gift-bow">
+            <path d="M16 14 C10 6, 3 10, 6 16 C9 20, 14 16, 16 14 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+            <path d="M16 14 C22 6, 29 10, 26 16 C23 20, 18 16, 16 14 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="16" cy="14" r="3.2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+          </svg>
+        `;
+
+        rootEl.innerHTML = `
+          <div class="xmas-launcher">
+            <div class="xmas-title-row">
+              <h1 class="xmas-title"><span>🎄</span><span>Launcher</span></h1>
+              <span class="xmas-sub">❄ Merry Xmas</span>
+            </div>
+            <div class="gift-grid">
+              ${APPS.map(app => `
+                <button type="button" data-launch="${app.id}" class="gift-tile">
+                  <div class="gift-box" style="background:${app.boxBg};">
+                    ${bowSvg}
+                    <div class="gift-corner-ribbon"></div>
+                    <span class="gift-sparkle" style="top:14px; right:10px;">✦</span>
+                    <span class="gift-sparkle" style="bottom:10px; left:28px; font-size:9px;">✦</span>
+                    <div class="gift-icon-wrap">
+                      <svg viewBox="0 0 24 24" style="width:32px; height:32px;">${app.svg}</svg>
+                    </div>
+                  </div>
+                  <span class="gift-label">${app.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        rootEl.querySelectorAll('[data-launch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.launch === 'memory') {
+              openMemoryModal();
+            } else {
+              navigate(btn.dataset.launch);
+            }
+          });
+        });
+      }
+
+      // 1. SCHEDULE
+      function renderSchedule() {
+        const categories = ['すべて', '仕事', 'プライベート', '健康', '競馬', 'その他'];
+        const items = [...state.schedule]
+          .filter(s => uiState.scheduleFilter === 'すべて' || s.category === uiState.scheduleFilter)
+          .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+        rootEl.innerHTML = `
+          <div class="layout-split">
+            <div class="card">
+              <h2 style="margin:0 0 14px; font-size:16px; font-weight:800;">📅 予定を追加</h2>
+              <form id="form-schedule">
+                <div class="grid-2 form-group">
+                  <div>
+                    <label class="form-label">日付</label>
+                    <input type="date" id="sch-date" value="${TODAY}" required />
+                  </div>
+                  <div>
+                    <label class="form-label">時間</label>
+                    <input type="time" id="sch-time" value="12:00" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">タイトル</label>
+                  <input type="text" id="sch-title" placeholder="例：歯医者の予約" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">カテゴリ</label>
+                  <select id="sch-cat">
+                    <option value="プライベート">プライベート</option>
+                    <option value="仕事">仕事</option>
+                    <option value="健康">健康</option>
+                    <option value="競馬">競馬</option>
+                    <option value="その他">その他</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">メモ</label>
+                  <input type="text" id="sch-note" placeholder="場所や持ち物など" />
+                </div>
+                <button type="submit" class="btn-primary" style="background:#2563eb;">予定を登録</button>
+              </form>
+            </div>
+            <div class="stack">
+              <div class="row-wrap">
+                ${categories.map(c => `<button type="button" data-sch-filter="${c}" class="pill-btn ${uiState.scheduleFilter === c ? 'active' : ''}" style="${uiState.scheduleFilter === c ? 'background:#2563eb; border-color:#2563eb;' : ''}">${c}</button>`).join('')}
+              </div>
+              ${items.length === 0 ? `<div class="card" style="text-align:center; color:#94a3b8; padding:32px;">予定はありません</div>` : items.map(item => `
+                <div class="card row-between" style="opacity:${item.done ? '0.6' : '1'}; align-items:flex-start;">
+                  <div style="display:flex; gap:12px; align-items:flex-start; min-width:0;">
+                    <button type="button" data-sch-toggle="${item.id}" style="width:22px; height:22px; border-radius:6px; border:2px solid ${item.done ? '#2563eb' : '#cbd5e1'}; background:${item.done ? '#2563eb' : '#fff'}; color:#fff; font-size:12px; font-weight:700; flex-shrink:0; margin-top:2px;">${item.done ? '✓' : ''}</button>
+                    <div style="min-width:0;">
+                      <div class="row-wrap" style="gap:6px;">
+                        <span style="font-size:11px; font-weight:700; color:#2563eb; background:#eff6ff; padding:2px 8px; border-radius:6px;">${escapeHtml(item.date)} ${escapeHtml(item.time)}</span>
+                        <span style="font-size:11px; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:6px;">${escapeHtml(item.category)}</span>
+                      </div>
+                      <div style="font-weight:700; margin-top:4px; ${item.done ? 'text-decoration:line-through;' : ''}">${escapeHtml(item.title)}</div>
+                      ${item.note ? `<div style="font-size:12px; color:#64748b; margin-top:2px;">${escapeHtml(item.note)}</div>` : ''}
+                    </div>
+                  </div>
+                  <button type="button" data-sch-del="${item.id}" class="del-btn">🗑️</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('form-schedule').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.schedule.push({
+            id: uid('s'),
+            date: document.getElementById('sch-date').value,
+            time: document.getElementById('sch-time').value || '00:00',
+            title: document.getElementById('sch-title').value.trim(),
+            category: document.getElementById('sch-cat').value,
+            note: document.getElementById('sch-note').value.trim(),
+            done: false
+          });
+          saveState(); render(); showToast('予定を追加しました');
+        });
+        rootEl.querySelectorAll('[data-sch-filter]').forEach(b => b.addEventListener('click', () => { uiState.scheduleFilter = b.dataset.schFilter; render(); }));
+        rootEl.querySelectorAll('[data-sch-toggle]').forEach(b => b.addEventListener('click', () => {
+          const t = state.schedule.find(s => s.id === b.dataset.schToggle);
+          if (t) t.done = !t.done;
+          saveState(); render();
+        }));
+        rootEl.querySelectorAll('[data-sch-del]').forEach(b => b.addEventListener('click', () => {
+          state.schedule = state.schedule.filter(s => s.id !== b.dataset.schDel);
+          saveState(); render(); showToast('予定を削除しました');
+        }));
+      }
+
+      // 2. HEALTH (Dark Check-Sheet UI)
+      function renderHealth() {
+        const profiles = state.health.profiles;
+        if (!profiles.find(p => p.id === uiState.healthProfileId) && profiles[0]) uiState.healthProfileId = profiles[0].id;
+        const prof = profiles.find(p => p.id === uiState.healthProfileId) || profiles[0];
+        if (!state.health.records[prof.id]) state.health.records[prof.id] = {};
+        const profRecords = state.health.records[prof.id];
+        const curDate = uiState.healthDate;
+        if (!profRecords[curDate]) profRecords[curDate] = { ratings: {}, checks: {}, water: '', memo: '', photos: [] };
+        const rec = profRecords[curDate];
+
+        function calcAgeText(bday) {
+          if (!bday) return '';
+          const b = new Date(bday + 'T00:00:00');
+          const n = new Date(TODAY + 'T00:00:00');
+          let months = (n.getFullYear() - b.getFullYear()) * 12 + (n.getMonth() - b.getMonth());
+          if (n.getDate() < b.getDate()) months--;
+          return `${Math.floor(months / 12)}歳 ${months % 12}カ月`;
+        }
+
+        function formatSlashDate(dateStr) {
+          const d = new Date(dateStr + 'T00:00:00');
+          const w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+          return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}(${w})`;
+        }
+
+        const prevDates = Object.keys(profRecords).filter(d => d < curDate && profRecords[d].water !== '' && profRecords[d].water !== undefined).sort().reverse();
+        const prevWaterDate = prevDates[0];
+        const prevWaterVal = prevWaterDate ? profRecords[prevWaterDate].water : null;
+
+        const ratingLevels = [
+          { val: 1, label: 'とても悪い', bg: '#c94a6a', svg: '<path d="M9 9l2 2m0-2l-2 2M13 9l2 2m0-2l-2 2M8 16l1.5-1.5L11 16l1.5-1.5L14 16l1.5-1.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+          { val: 2, label: '悪い', bg: '#d97736', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><path d="M9 15.5c1.5-1.5 4.5-1.5 6 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' },
+          { val: 3, label: '普通', bg: '#d9a426', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><line x1="9" y1="15" x2="15" y2="15" stroke="white" stroke-width="1.8" stroke-linecap="round"/>' },
+          { val: 4, label: '良い', bg: '#89a2b2', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><path d="M9 14c1.5 1.8 4.5 1.8 6 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' },
+          { val: 5, label: 'とても良い', bg: '#5b7688', svg: '<path d="M8 10.5c.8-1 2.2-1 3 0M13 10.5c.8-1 2.2-1 3 0M8.5 14c1.8 2.2 5.2 2.2 7 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' }
+        ];
+        const ratingItems = [{ key: 'genki', title: '元気' }, { key: 'appetite', title: '食欲' }, { key: 'poop', title: 'うんち' }];
+
+        function renderSheetTab() {
+          return `
+            <div class="row-between" style="padding: 8px 4px;">
+              <button type="button" id="hl-prev-day" style="padding:8px 12px; color:#cbd5e1; font-size:20px;">‹</button>
+              <div style="text-align:center;">
+                <div style="font-size:18px; font-weight:800; color:#fff;">${formatSlashDate(curDate)}</div>
+                <button type="button" id="hl-today-btn" style="margin-top:6px; padding:4px 16px; border-radius:999px; background:#243947; color:#e2e8f0; font-size:12px; font-weight:700;">今日</button>
+              </div>
+              <button type="button" id="hl-next-day" style="padding:8px 12px; color:#cbd5e1; font-size:20px;">›</button>
+            </div>
+
+            <div class="health-card health-divider">
+              ${ratingItems.map(item => {
+                const sv = rec.ratings[item.key] || 0;
+                const so = ratingLevels.find(l => l.val === sv);
+                return `
+                  <div style="padding:16px;">
+                    <div class="row-between" style="margin-bottom:12px;">
+                      <span style="font-weight:700; font-size:15px;">${item.title}</span>
+                      <button type="button" data-hl-hist="${item.key}" data-hl-hist-label="${item.title}" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
+                    </div>
+                    <div class="row-between">
+                      <div style="display:flex; align-items:center; gap:8px;">
+                        ${ratingLevels.map(lv => `
+                          <button type="button" data-hl-rate="${item.key}" data-hl-val="${lv.val}" title="${lv.label}" class="face-btn ${sv === lv.val ? 'active' : ''}" style="background:${lv.bg};">
+                            <svg viewBox="0 0 24 24" style="width:28px; height:28px;">${lv.svg}</svg>
+                          </button>
+                        `).join('')}
+                      </div>
+                      <span style="font-size:12px; color:#cbd5e1; min-width:54px; text-align:right;">${so ? so.label : '未選択'}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              ${state.health.checkItems.map(ci => {
+                const checked = !!rec.checks[ci];
+                return `
+                  <div class="row-between" style="padding:14px 16px;">
+                    <button type="button" data-hl-check="${escapeHtml(ci)}" style="display:flex; align-items:center; gap:12px; flex:1; text-align:left;">
+                      <span style="width:26px; height:26px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; ${checked ? 'background:#89a2b2; color:#0d1b24;' : 'border:2px solid #64748b; color:transparent;'}">✓</span>
+                      <span style="font-size:15px; font-weight:600; color:${checked ? '#ffffff' : '#cbd5e1'};">${escapeHtml(ci)}</span>
+                    </button>
+                    <button type="button" data-hl-hist="check:${escapeHtml(ci)}" data-hl-hist-label="${escapeHtml(ci)}" style="font-size:12px; font-weight:600; color:#89a2b2; flex-shrink:0;">履歴 ›</button>
+                  </div>
+                `;
+              }).join('')}
+
+              <div style="padding:16px;">
+                <div class="row-between" style="margin-bottom:8px;">
+                  <span style="font-weight:700; font-size:15px;">水分摂取</span>
+                  <button type="button" data-hl-hist="water" data-hl-hist-label="水分摂取" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:14px; color:#94a3b8;">✎</span>
+                  <input type="number" id="hl-water-input" value="${rec.water !== undefined && rec.water !== '' ? rec.water : ''}" placeholder="0" style="width:110px; background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,0.2); border-radius:0; color:#fff; font-size:20px; font-weight:700; padding:2px 4px;" />
+                  <span style="font-size:14px; color:#94a3b8;">ml</span>
+                </div>
+                <div style="font-size:12px; color:#94a3b8; margin-top:8px;">
+                  ${prevWaterDate ? `前回: ${formatSlashDate(prevWaterDate)} ${Number(prevWaterVal).toLocaleString()} ml` : '前回の記録なし'}
+                </div>
+              </div>
+
+              <div style="padding:16px;">
+                <div class="row-between" style="margin-bottom:8px;">
+                  <span style="font-weight:700; font-size:15px;">メモ</span>
+                  <button type="button" data-hl-hist="memo" data-hl-hist-label="メモ" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
+                </div>
+                <div style="display:flex; align-items:flex-start; gap:8px;">
+                  <span style="font-size:14px; color:#94a3b8; margin-top:4px;">✎</span>
+                  <textarea id="hl-memo-input" rows="2" placeholder="未入力" style="background:transparent; border:none; color:#e2e8f0; padding:2px 0; resize:none;">${escapeHtml(rec.memo || '')}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="health-card" style="padding:16px; margin-top:12px;">
+              <div class="row-between" style="margin-bottom:12px;">
+                <span style="font-weight:700; font-size:15px;">写真</span>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span style="font-size:12px; color:#94a3b8;">${(rec.photos || []).length}/4枚</span>
+                  <button type="button" data-hl-hist="photos" data-hl-hist-label="写真" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
+                </div>
+              </div>
+              ${(rec.photos || []).length > 0 ? `
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;">
+                  ${rec.photos.map((srcUrl, idx) => `
+                    <div style="position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden;">
+                      <img src="${srcUrl}" alt="記録写真" style="width:100%; height:100%; object-fit:cover;" />
+                      <button type="button" data-hl-del-photo="${idx}" style="position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:999px; background:rgba(0,0,0,0.7); color:#fff; font-size:12px;">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+              ${(rec.photos || []).length < 4 ? `
+                <label style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; background:#243947; color:#e2e8f0; font-size:12px; font-weight:700; cursor:pointer;">
+                  <span>📷 写真を追加</span>
+                  <input type="file" id="hl-photo-file" accept="image/*" multiple class="hidden" />
+                </label>
+              ` : ''}
+            </div>
+
+            <div style="text-align:center; padding-top:8px;">
+              <button type="button" id="hl-manage-items" style="font-size:12px; color:#89a2b2; text-decoration:underline;">チェック項目を編集</button>
+            </div>
+          `;
+        }
+
+        function renderCalendarTab() {
+          const [cy, cm] = uiState.healthCalMonth.split('-').map(Number);
+          const firstDay = new Date(cy, cm - 1, 1).getDay();
+          const daysInMonth = new Date(cy, cm, 0).getDate();
+          let cells = '';
+          for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dStr = `${cy}-${String(cm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dr = profRecords[dStr];
+            const has = dr && (Object.keys(dr.ratings || {}).length > 0 || Object.values(dr.checks || {}).some(Boolean) || dr.water || dr.memo);
+            const isSel = dStr === curDate;
+            cells += `
+              <button type="button" data-hl-cal-day="${dStr}" style="height:46px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:${isSel ? '#5b7688' : 'transparent'}; color:${isSel ? '#fff' : '#e2e8f0'}; font-weight:${isSel ? '700' : '500'};">
+                <span style="font-size:14px;">${d}</span>
+                ${has ? `<span style="width:6px; height:6px; border-radius:999px; margin-top:2px; background:${isSel ? '#fff' : '#89a2b2'};"></span>` : ''}
+              </button>
+            `;
+          }
+          return `
+            <div class="health-card" style="padding:16px;">
+              <div class="row-between" style="margin-bottom:12px;">
+                <button type="button" id="hl-cal-prev" style="padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.1); color:#e2e8f0; font-size:12px;">‹ 前の月</button>
+                <span style="font-weight:700; color:#fff;">${cy}年${cm}月</span>
+                <button type="button" id="hl-cal-next" style="padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.1); color:#e2e8f0; font-size:12px;">次の月 ›</button>
+              </div>
+              <div class="keiba-cal-grid" style="text-align:center; font-size:12px; color:#94a3b8; margin-bottom:6px;">
+                <span style="color:#fb7185;">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+              </div>
+              <div class="keiba-cal-grid">${cells}</div>
+            </div>
+          `;
+        }
+
+        function renderMemoSearchTab() {
+          const q = uiState.healthMemoQuery.trim().toLowerCase();
+          const matched = Object.keys(profRecords).filter(d => profRecords[d].memo && (!q || profRecords[d].memo.toLowerCase().includes(q))).sort().reverse();
+          return `
+            <div class="stack">
+              <input type="text" id="hl-memo-search-inp" value="${escapeHtml(uiState.healthMemoQuery)}" placeholder="🔍 メモをキーワード検索..." style="background:#13232d; border-color:rgba(255,255,255,0.12); color:#fff;" />
+              ${matched.length === 0 ? `<div class="health-card" style="padding:24px; text-align:center; color:#94a3b8; font-size:13px;">該当するメモがありません</div>` : matched.map(d => `
+                <button type="button" data-hl-jump="${d}" class="health-card" style="padding:14px; text-align:left;">
+                  <div style="font-size:12px; font-weight:700; color:#89a2b2; margin-bottom:4px;">${formatSlashDate(d)}</div>
+                  <div style="font-size:14px; color:#e2e8f0; white-space:pre-line;">${escapeHtml(profRecords[d].memo)}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        rootEl.innerHTML = `
+          <div class="health-shell stack">
+            <div class="row-between">
+              <h2 style="margin:0; font-size:20px; font-weight:800; color:#fff;">健康管理</h2>
+              <button type="button" id="hl-edit-profile" style="font-size:12px; font-weight:600; color:#89a2b2;">プロフィール編集</button>
+            </div>
+            <div class="grid-2">
+              ${profiles.map(p => `
+                <button type="button" data-hl-prof="${p.id}" style="padding:8px 12px; border-radius:999px; font-size:14px; font-weight:700; ${p.id === prof.id ? 'background:#89a2b2; color:#0d1b24;' : 'border:1px solid rgba(255,255,255,0.2); color:#cbd5e1;'}">${escapeHtml(p.name)}</button>
+              `).join('')}
+            </div>
+            <div class="health-card" style="padding:16px;">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <label style="width:56px; height:56px; border-radius:999px; background:rgba(255,255,255,0.1); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; flex-shrink:0; border:1px solid rgba(255,255,255,0.2);">
+                  ${prof.avatarImg ? `<img src="${prof.avatarImg}" alt="${escapeHtml(prof.name)}" style="width:100%; height:100%; object-fit:cover;" />` : `<span>${prof.avatar || '🐾'}</span>`}
+                  <input type="file" id="hl-avatar-file" accept="image/*" class="hidden" />
+                </label>
+                <div>
+                  <div style="font-weight:800; font-size:18px; color:#fff;">${escapeHtml(prof.name)}</div>
+                  <div style="font-size:12px; color:#cbd5e1;">${calcAgeText(prof.birthday)}</div>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">アイコンをタップで変更できます</div>
+                </div>
+              </div>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">誕生日 ${prof.birthday ? prof.birthday.replace(/-/g, '/') : '未設定'}</div>
+            </div>
+            <div class="row-wrap">
+              ${[{ id: 'sheet', label: 'チェックシート' }, { id: 'calendar', label: 'カレンダー' }, { id: 'search', label: 'メモ検索' }].map(t => `
+                <button type="button" data-hl-tab="${t.id}" style="padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; ${uiState.healthTab === t.id ? 'background:#243947; color:#fff; border:1px solid rgba(255,255,255,0.2);' : 'color:#94a3b8;'}">${t.label}</button>
+              `).join('')}
+            </div>
+            ${uiState.healthTab === 'sheet' ? renderSheetTab() : uiState.healthTab === 'calendar' ? renderCalendarTab() : renderMemoSearchTab()}
+          </div>
+        `;
+
+        rootEl.querySelectorAll('[data-hl-prof]').forEach(b => b.addEventListener('click', () => { uiState.healthProfileId = b.dataset.hlProf; render(); }));
+        const avatarInput = document.getElementById('hl-avatar-file');
+        if (avatarInput) avatarInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => { prof.avatarImg = r.result; saveState(); render(); showToast('アイコンを変更しました'); };
+          r.readAsDataURL(f);
+        });
+        document.getElementById('hl-edit-profile').addEventListener('click', () => {
+          openModal(`
+            <div class="row-between" style="margin-bottom:14px;"><h3 style="margin:0; font-size:17px; font-weight:700;">プロフィール編集</h3><button type="button" id="hp-close" style="font-size:18px; color:#64748b;">✕</button></div>
+            <form id="form-hp">
+              <div class="form-group"><label class="form-label">名前</label><input type="text" id="hp-name" value="${escapeHtml(prof.name)}" required /></div>
+              <div class="form-group"><label class="form-label">誕生日</label><input type="date" id="hp-bday" value="${escapeHtml(prof.birthday || '')}" /></div>
+              <button type="submit" class="btn-primary" style="background:#5b7688;">保存する</button>
+            </form>
+          `);
+          document.getElementById('hp-close').addEventListener('click', closeModal);
+          document.getElementById('form-hp').addEventListener('submit', (e) => {
+            e.preventDefault();
+            prof.name = document.getElementById('hp-name').value.trim();
+            prof.birthday = document.getElementById('hp-bday').value;
+            saveState(); closeModal(); render(); showToast('プロフィールを更新しました');
+          });
+        });
+        rootEl.querySelectorAll('[data-hl-tab]').forEach(b => b.addEventListener('click', () => { uiState.healthTab = b.dataset.hlTab; render(); }));
+
+        if (uiState.healthTab === 'sheet') {
+          function shiftDay(delta) {
+            const d = new Date(curDate + 'T00:00:00');
+            d.setDate(d.getDate() + delta);
+            uiState.healthDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            render();
+          }
+          document.getElementById('hl-prev-day').addEventListener('click', () => shiftDay(-1));
+          document.getElementById('hl-next-day').addEventListener('click', () => shiftDay(1));
+          document.getElementById('hl-today-btn').addEventListener('click', () => { uiState.healthDate = TODAY; render(); });
+          rootEl.querySelectorAll('[data-hl-rate]').forEach(b => b.addEventListener('click', () => {
+            const k = b.dataset.hlRate, v = Number(b.dataset.hlVal);
+            rec.ratings[k] = rec.ratings[k] === v ? 0 : v;
+            saveState(); render();
+          }));
+          rootEl.querySelectorAll('[data-hl-check]').forEach(b => b.addEventListener('click', () => {
+            const k = b.dataset.hlCheck;
+            rec.checks[k] = !rec.checks[k];
+            saveState(); render();
+          }));
+          document.getElementById('hl-water-input').addEventListener('input', (e) => { rec.water = e.target.value === '' ? '' : Number(e.target.value); saveState(); });
+          document.getElementById('hl-memo-input').addEventListener('input', (e) => { rec.memo = e.target.value; saveState(); });
+          const photoInput = document.getElementById('hl-photo-file');
+          if (photoInput) photoInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []).slice(0, 4 - (rec.photos || []).length);
+            if (!files.length) return;
+            let loaded = 0;
+            files.forEach(file => {
+              const r = new FileReader();
+              r.onload = () => {
+                if (!rec.photos) rec.photos = [];
+                if (rec.photos.length < 4) rec.photos.push(r.result);
+                if (++loaded === files.length) { saveState(); render(); showToast('写真を追加しました'); }
+              };
+              r.readAsDataURL(file);
+            });
+          });
+          rootEl.querySelectorAll('[data-hl-del-photo]').forEach(b => b.addEventListener('click', () => { rec.photos.splice(Number(b.dataset.hlDelPhoto), 1); saveState(); render(); }));
+          rootEl.querySelectorAll('[data-hl-hist]').forEach(b => b.addEventListener('click', () => {
+            const hKey = b.dataset.hlHist, hLabel = b.dataset.hlHistLabel;
+            const rows = Object.keys(profRecords).sort().reverse().map(d => {
+              const r = profRecords[d];
+              let vt = '';
+              if (hKey === 'water' && r.water !== '' && r.water !== undefined) vt = `${Number(r.water).toLocaleString()} ml`;
+              else if (hKey === 'memo' && r.memo) vt = r.memo;
+              else if (hKey === 'photos' && (r.photos || []).length > 0) vt = `${r.photos.length}枚`;
+              else if (hKey.startsWith('check:')) {
+                const ck = hKey.slice(6);
+                if (r.checks && r.checks[ck] !== undefined) vt = r.checks[ck] ? '✓ 完了' : '未';
+              } else if (r.ratings && r.ratings[hKey]) {
+                const lv = ratingLevels.find(l => l.val === r.ratings[hKey]);
+                vt = lv ? lv.label : '';
+              }
+              return vt ? `<div class="row-between" style="padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px;"><span style="color:#64748b;">${formatSlashDate(d)}</span><span style="font-weight:700;">${escapeHtml(vt)}</span></div>` : '';
+            }).filter(Boolean);
+            openModal(`<div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:16px; font-weight:700;">${escapeHtml(prof.name)}・${escapeHtml(hLabel)}の履歴</h3><button type="button" id="hh-close" style="font-size:18px; color:#64748b;">✕</button></div><div>${rows.length ? rows.join('') : '<p style="color:#94a3b8; text-align:center;">履歴はまだありません</p>'}</div>`);
+            document.getElementById('hh-close').addEventListener('click', closeModal);
+          }));
+          document.getElementById('hl-manage-items').addEventListener('click', () => {
+            openModal(`
+              <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:16px; font-weight:700;">チェック項目の編集</h3><button type="button" id="hci-close" style="font-size:18px; color:#64748b;">✕</button></div>
+              <form id="form-hci" style="display:flex; gap:8px; margin-bottom:12px;">
+                <input type="text" id="hci-new" placeholder="新しい項目（例：ビタミンC）" required />
+                <button type="submit" class="btn-primary" style="width:auto; background:#5b7688; flex-shrink:0;">追加</button>
+              </form>
+              <div class="stack">${state.health.checkItems.map((ci, i) => `<div class="row-between" style="padding:8px 12px; background:#f8fafc; border-radius:10px; font-size:13px;"><span>${escapeHtml(ci)}</span><button type="button" data-hci-del="${i}" style="color:#e11d48; font-weight:700; font-size:12px;">削除</button></div>`).join('')}</div>
+            `);
+            document.getElementById('hci-close').addEventListener('click', closeModal);
+            document.getElementById('form-hci').addEventListener('submit', (e) => {
+              e.preventDefault();
+              const val = document.getElementById('hci-new').value.trim();
+              if (val && !state.health.checkItems.includes(val)) { state.health.checkItems.push(val); saveState(); closeModal(); render(); showToast('項目を追加しました'); }
+            });
+            modalBox.querySelectorAll('[data-hci-del]').forEach(b => b.addEventListener('click', () => { state.health.checkItems.splice(Number(b.dataset.hciDel), 1); saveState(); closeModal(); render(); }));
+          });
+        }
+        if (uiState.healthTab === 'calendar') {
+          const [cy, cm] = uiState.healthCalMonth.split('-').map(Number);
+          document.getElementById('hl-cal-prev').addEventListener('click', () => { const d = new Date(cy, cm - 2, 1); uiState.healthCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
+          document.getElementById('hl-cal-next').addEventListener('click', () => { const d = new Date(cy, cm, 1); uiState.healthCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
+          rootEl.querySelectorAll('[data-hl-cal-day]').forEach(b => b.addEventListener('click', () => { uiState.healthDate = b.dataset.hlCalDay; uiState.healthTab = 'sheet'; render(); }));
+        }
+        if (uiState.healthTab === 'search') {
+          document.getElementById('hl-memo-search-inp').addEventListener('input', (e) => {
+            uiState.healthMemoQuery = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const el = document.getElementById('hl-memo-search-inp');
+            el.focus(); el.setSelectionRange(pos, pos);
+          });
+          rootEl.querySelectorAll('[data-hl-jump]').forEach(b => b.addEventListener('click', () => { uiState.healthDate = b.dataset.hlJump; uiState.healthTab = 'sheet'; render(); }));
+        }
+      }
+
+      // 3. DIARY
+      function renderDiary() {
+        const q = uiState.diarySearch.trim().toLowerCase();
+        const entries = [...state.diary].filter(d => !q || d.title.toLowerCase().includes(q) || d.body.toLowerCase().includes(q) || d.tags.toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+        rootEl.innerHTML = `
+          <div class="layout-split">
+            <div class="card">
+              <h2 style="margin:0 0 14px; font-size:16px; font-weight:800;">📖 今日の日記を書く</h2>
+              <form id="form-diary">
+                <div class="grid-2 form-group">
+                  <div><label class="form-label">日付</label><input type="date" id="dy-date" value="${TODAY}" required /></div>
+                  <div><label class="form-label">天気</label><select id="dy-weather"><option>☀️ 晴れ</option><option>☁️ 曇り</option><option>🌧️ 雨</option><option>❄️ 雪</option></select></div>
+                </div>
+                <div class="form-group"><label class="form-label">気分</label><select id="dy-mood"><option>😊 良い</option><option>😌 穏やか</option><option>🔥 やる気</option><option>😴 疲れた</option></select></div>
+                <div class="form-group"><label class="form-label">タイトル</label><input type="text" id="dy-title" placeholder="今日の出来事" required /></div>
+                <div class="form-group"><label class="form-label">本文</label><textarea id="dy-body" rows="4" placeholder="感じたことや振り返り..." required></textarea></div>
+                <div class="form-group"><label class="form-label">タグ (カンマ区切り)</label><input type="text" id="dy-tags" placeholder="日常, 読書" /></div>
+                <button type="submit" class="btn-primary" style="background:#f59e0b;">日記を保存</button>
+              </form>
+            </div>
+            <div class="stack">
+              <input id="dy-search" type="text" value="${escapeHtml(uiState.diarySearch)}" placeholder="🔍 日記を検索..." />
+              ${entries.length === 0 ? `<div class="card" style="text-align:center; color:#94a3b8; padding:32px;">該当する日記がありません</div>` : entries.map(e => `
+                <article class="card">
+                  <div class="row-between" style="align-items:flex-start;">
+                    <div>
+                      <div class="row-wrap" style="font-size:12px; color:#64748b; margin-bottom:4px;">
+                        <span style="font-weight:700; color:#b45309; background:#fffbeb; padding:2px 8px; border-radius:6px;">${escapeHtml(e.date)}</span>
+                        <span>${escapeHtml(e.weather)}</span><span>${escapeHtml(e.mood)}</span>
+                      </div>
+                      <h3 style="margin:0; font-size:16px; font-weight:800;">${escapeHtml(e.title)}</h3>
+                    </div>
+                    <button type="button" data-dy-del="${e.id}" class="del-btn">🗑️</button>
+                  </div>
+                  <p style="font-size:14px; color:#334155; white-space:pre-line; margin:10px 0 0;">${escapeHtml(e.body)}</p>
+                  ${e.tags ? `<div class="row-wrap" style="margin-top:10px;">${e.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span style="font-size:11px; background:#f1f5f9; color:#475569; padding:2px 8px; border-radius:999px;">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('dy-search').addEventListener('input', (e) => {
+          uiState.diarySearch = e.target.value; const pos = e.target.selectionStart; render();
+          const el = document.getElementById('dy-search'); el.focus(); el.setSelectionRange(pos, pos);
+        });
+        document.getElementById('form-diary').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.diary.push({ id: uid('d'), date: document.getElementById('dy-date').value, weather: document.getElementById('dy-weather').value, mood: document.getElementById('dy-mood').value, title: document.getElementById('dy-title').value.trim(), body: document.getElementById('dy-body').value.trim(), tags: document.getElementById('dy-tags').value.trim() });
+          saveState(); render(); showToast('日記を保存しました');
+        });
+        rootEl.querySelectorAll('[data-dy-del]').forEach(b => b.addEventListener('click', () => { state.diary = state.diary.filter(d => d.id !== b.dataset.dyDel); saveState(); render(); showToast('日記を削除しました'); }));
+      }
+
+      // 4. MEMO
+      function renderMemo() {
+        const q = uiState.memoSearch.trim().toLowerCase();
+        const cMap = { yellow: 'background:#fffbeb; border-color:#fde68a;', blue: 'background:#f0f9ff; border-color:#bae6fd;', green: 'background:#ecfdf5; border-color:#a7f3d0;', white: 'background:#ffffff; border-color:#e2e8f0;' };
+        const items = [...state.memo].filter(m => !q || m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q)).sort((a, b) => Number(b.pinned) - Number(a.pinned));
+        rootEl.innerHTML = `
+          <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+            <input id="memo-search" type="text" value="${escapeHtml(uiState.memoSearch)}" placeholder="🔍 メモを検索..." style="flex:1; min-width:200px;" />
+            <button type="button" id="btn-new-memo" class="btn-primary" style="width:auto; background:#eab308;">＋ 新しいメモ</button>
+          </div>
+          <div class="grid-3" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
+            ${items.length === 0 ? `<div class="card" style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:32px;">メモがありません</div>` : items.map(m => `
+              <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; ${cMap[m.color] || cMap.white}">
+                <div>
+                  <div class="row-between" style="align-items:flex-start; margin-bottom:8px;">
+                    <h3 style="margin:0; font-size:15px; font-weight:800;">${escapeHtml(m.title)}</h3>
+                    <div style="display:flex; gap:4px; flex-shrink:0;">
+                      <button type="button" data-memo-pin="${m.id}" style="padding:4px; font-size:14px; opacity:${m.pinned ? '1' : '0.35'};">📌</button>
+                      <button type="button" data-memo-del="${m.id}" class="del-btn">🗑️</button>
+                    </div>
+                  </div>
+                  <p style="font-size:13px; color:#334155; white-space:pre-line; margin:0;">${escapeHtml(m.content)}</p>
+                </div>
+                <div class="row-between" style="margin-top:14px; padding-top:8px; border-top:1px solid rgba(0,0,0,0.06); font-size:11px; color:#64748b;">
+                  <span>更新: ${escapeHtml(m.updatedAt)}</span>
+                  <button type="button" data-memo-edit="${m.id}" style="font-weight:700; color:#334155;">編集</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById('memo-search').addEventListener('input', (e) => {
+          uiState.memoSearch = e.target.value; const pos = e.target.selectionStart; render();
+          const el = document.getElementById('memo-search'); el.focus(); el.setSelectionRange(pos, pos);
+        });
+        function openMemoModal(existing) {
+          openModal(`
+            <div class="row-between" style="margin-bottom:14px;"><h3 style="margin:0; font-size:17px; font-weight:700;">${existing ? 'メモを編集' : '新しいメモ'}</h3><button type="button" id="m-close" style="font-size:18px; color:#64748b;">✕</button></div>
+            <form id="form-memo-modal">
+              <div class="form-group"><label class="form-label">タイトル</label><input type="text" id="mm-title" value="${existing ? escapeHtml(existing.title) : ''}" required /></div>
+              <div class="form-group"><label class="form-label">内容</label><textarea id="mm-content" rows="5" required>${existing ? escapeHtml(existing.content) : ''}</textarea></div>
+              <div class="form-group"><label class="form-label">カラー</label><select id="mm-color"><option value="yellow" ${existing?.color === 'yellow' ? 'selected' : ''}>イエロー</option><option value="blue" ${existing?.color === 'blue' ? 'selected' : ''}>ブルー</option><option value="green" ${existing?.color === 'green' ? 'selected' : ''}>グリーン</option><option value="white" ${existing?.color === 'white' ? 'selected' : ''}>ホワイト</option></select></div>
+              <button type="submit" class="btn-primary" style="background:#eab308;">保存する</button>
+            </form>
+          `);
+          document.getElementById('m-close').addEventListener('click', closeModal);
+          document.getElementById('form-memo-modal').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('mm-title').value.trim(), content = document.getElementById('mm-content').value.trim(), color = document.getElementById('mm-color').value;
+            if (existing) { existing.title = title; existing.content = content; existing.color = color; existing.updatedAt = TODAY; }
+            else state.memo.unshift({ id: uid('m'), title, content, color, pinned: false, updatedAt: TODAY });
+            saveState(); closeModal(); render(); showToast('メモを保存しました');
+          });
+        }
+        document.getElementById('btn-new-memo').addEventListener('click', () => openMemoModal(null));
+        rootEl.querySelectorAll('[data-memo-edit]').forEach(b => b.addEventListener('click', () => { const t = state.memo.find(m => m.id === b.dataset.memoEdit); if (t) openMemoModal(t); }));
+        rootEl.querySelectorAll('[data-memo-pin]').forEach(b => b.addEventListener('click', () => { const t = state.memo.find(m => m.id === b.dataset.memoPin); if (t) t.pinned = !t.pinned; saveState(); render(); }));
+        rootEl.querySelectorAll('[data-memo-del]').forEach(b => b.addEventListener('click', () => { state.memo = state.memo.filter(m => m.id !== b.dataset.memoDel); saveState(); render(); showToast('メモを削除しました'); }));
+      }
+
+      // 5. SHOPPING
+      function renderShopping() {
+        const total = state.shopping.length, doneCount = state.shopping.filter(s => s.checked).length;
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+        const filtered = state.shopping.filter(s => uiState.shoppingFilter === '未購入' ? !s.checked : uiState.shoppingFilter === '購入済み' ? s.checked : true);
+        rootEl.innerHTML = `
+          <div class="stack">
+            <div class="card">
+              <div class="row-between" style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;"><span>購入進捗: ${doneCount} / ${total} 点</span><span>${pct}%</span></div>
+              <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;"><div style="width:${pct}%; height:100%; background:#ec4899; transition:width 0.25s;"></div></div>
+            </div>
+            <div class="card">
+              <form id="form-shopping" style="display:flex; flex-wrap:wrap; gap:8px;">
+                <input type="text" id="sp-name" placeholder="買うもの（例：トマト）" required style="flex:2; min-width:160px;" />
+                <input type="text" id="sp-qty" placeholder="数量 (2個)" style="flex:1; min-width:90px;" />
+                <select id="sp-cat" style="flex:1; min-width:100px;"><option>食品</option><option>日用品</option><option>その他</option></select>
+                <button type="submit" class="btn-primary" style="width:auto; background:#ec4899;">追加</button>
+              </form>
+            </div>
+            <div class="row-between">
+              <div class="row-wrap">${['すべて', '未購入', '購入済み'].map(f => `<button type="button" data-sp-filter="${f}" class="pill-btn ${uiState.shoppingFilter === f ? 'active' : ''}" style="${uiState.shoppingFilter === f ? 'background:#ec4899; border-color:#ec4899;' : ''}">${f}</button>`).join('')}</div>
+              ${doneCount > 0 ? `<button type="button" id="btn-sp-clear" style="font-size:12px; font-weight:700; color:#e11d48;">購入済みを一括削除</button>` : ''}
+            </div>
+            <div class="card" style="padding:0; overflow:hidden;">
+              ${filtered.length === 0 ? `<div style="padding:32px; text-align:center; color:#94a3b8; font-size:14px;">リストは空です</div>` : filtered.map((item, idx) => `
+                <div class="row-between" style="padding:12px 16px; ${idx > 0 ? 'border-top:1px solid #f1f5f9;' : ''}">
+                  <button type="button" data-sp-toggle="${item.id}" style="display:flex; align-items:center; gap:10px; flex:1; text-align:left; min-width:0;">
+                    <span style="width:20px; height:20px; border-radius:6px; border:2px solid ${item.checked ? '#ec4899' : '#cbd5e1'}; background:${item.checked ? '#ec4899' : '#fff'}; color:#fff; font-size:12px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${item.checked ? '✓' : ''}</span>
+                    <span style="font-size:14px; font-weight:600; ${item.checked ? 'text-decoration:line-through; color:#94a3b8;' : ''}">${escapeHtml(item.name)}</span>
+                    ${item.qty ? `<span style="font-size:12px; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:6px;">${escapeHtml(item.qty)}</span>` : ''}
+                    <span style="font-size:11px; color:#94a3b8;">${escapeHtml(item.category)}</span>
+                  </button>
+                  <button type="button" data-sp-del="${item.id}" class="del-btn">🗑️</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('form-shopping').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.shopping.unshift({ id: uid('sh'), name: document.getElementById('sp-name').value.trim(), qty: document.getElementById('sp-qty').value.trim(), category: document.getElementById('sp-cat').value, checked: false });
+          saveState(); render(); showToast('買い物リストに追加しました');
+        });
+        rootEl.querySelectorAll('[data-sp-filter]').forEach(b => b.addEventListener('click', () => { uiState.shoppingFilter = b.dataset.spFilter; render(); }));
+        rootEl.querySelectorAll('[data-sp-toggle]').forEach(b => b.addEventListener('click', () => { const t = state.shopping.find(s => s.id === b.dataset.spToggle); if (t) t.checked = !t.checked; saveState(); render(); }));
+        rootEl.querySelectorAll('[data-sp-del]').forEach(b => b.addEventListener('click', () => { state.shopping = state.shopping.filter(s => s.id !== b.dataset.spDel); saveState(); render(); }));
+        const cb = document.getElementById('btn-sp-clear');
+        if (cb) cb.addEventListener('click', () => { state.shopping = state.shopping.filter(s => !s.checked); saveState(); render(); showToast('購入済みを削除しました'); });
+      }
+
+      // 6. COUNTUP
+      function formatMs(ms) {
+        const ts = Math.floor(ms / 1000);
+        return `${String(Math.floor(ts / 3600)).padStart(2, '0')}:${String(Math.floor((ts % 3600) / 60)).padStart(2, '0')}:${String(ts % 60).padStart(2, '0')}.${String(Math.floor((ms % 1000) / 10)).padStart(2, '0')}`;
+      }
+      function daysSince(dateStr) {
+        return Math.max(0, Math.floor((new Date(TODAY + 'T00:00:00') - new Date(dateStr + 'T00:00:00')) / 86400000));
+      }
+      function renderCountup() {
+        const sw = uiState.stopwatch;
+        const cur = sw.running ? (sw.elapsedMs + (Date.now() - sw.startTimestamp)) : sw.elapsedMs;
+        rootEl.innerHTML = `
+          <div class="layout-half">
+            <div class="card">
+              <h2 style="margin:0 0 14px; font-size:16px; font-weight:800;">⏱️ ストップウォッチ</h2>
+              <div style="background:#0f172a; color:#fff; border-radius:16px; padding:24px; text-align:center; margin-bottom:14px;">
+                <div id="sw-display" style="font-family:ui-monospace,monospace; font-size:32px; font-weight:800;">${formatMs(cur)}</div>
+              </div>
+              <div class="grid-3" style="margin-bottom:12px;">
+                <button type="button" id="sw-start-stop" class="btn-primary" style="background:${sw.running ? '#f59e0b' : '#7c3aed'};">${sw.running ? '一時停止' : 'スタート'}</button>
+                <button type="button" id="sw-lap" class="btn-primary" style="background:#f1f5f9; color:#1e293b;">ラップ</button>
+                <button type="button" id="sw-reset" class="btn-primary" style="background:#fff1f2; color:#be123c;">リセット</button>
+              </div>
+              ${sw.laps.length ? `<div class="stack" style="max-height:170px; overflow-y:auto; gap:6px;">${sw.laps.map((l, i) => `<div class="row-between" style="padding:6px 10px; background:#f8fafc; border-radius:8px; font-size:12px;"><span style="color:#64748b; font-weight:700;">Lap ${sw.laps.length - i}</span><span style="font-family:monospace; font-weight:700;">${formatMs(l)}</span></div>`).join('')}</div>` : ''}
+            </div>
+            <div class="card">
+              <h2 style="margin:0 0 14px; font-size:16px; font-weight:800;">🔥 継続日数カウントアップ</h2>
+              <form id="form-countup" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                <input type="text" id="cu-title" placeholder="継続したいこと（例：読書）" required style="flex:2; min-width:140px;" />
+                <input type="date" id="cu-date" value="${TODAY}" required style="flex:1; min-width:125px;" />
+                <button type="submit" class="btn-primary" style="width:auto; background:#7c3aed;">追加</button>
+              </form>
+              <div class="stack">
+                ${state.countup.counters.map(c => `
+                  <div class="row-between" style="padding:12px; border:1px solid #e2e8f0; border-radius:14px; background:#f8fafc;">
+                    <div><div style="font-weight:700; font-size:14px;">${escapeHtml(c.title)}</div><div style="font-size:11px; color:#64748b;">開始日: ${escapeHtml(c.startDate)}</div></div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div><span style="font-size:20px; font-weight:800; color:#7c3aed;">${daysSince(c.startDate)}</span><span style="font-size:12px; color:#475569;">日目</span></div>
+                      <button type="button" data-cu-reset="${c.id}" title="今日から再スタート" style="padding:4px; font-size:14px;">↺</button>
+                      <button type="button" data-cu-del="${c.id}" class="del-btn">🗑️</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('sw-start-stop').addEventListener('click', () => {
+          if (sw.running) { sw.elapsedMs += Date.now() - sw.startTimestamp; sw.running = false; clearInterval(sw.intervalId); sw.intervalId = null; }
+          else {
+            sw.startTimestamp = Date.now(); sw.running = true; clearInterval(sw.intervalId);
+            sw.intervalId = setInterval(() => { const d = document.getElementById('sw-display'); if (d && currentApp === 'countup') d.textContent = formatMs(sw.elapsedMs + (Date.now() - sw.startTimestamp)); }, 40);
+          }
+          render();
+        });
+        document.getElementById('sw-lap').addEventListener('click', () => { const v = sw.running ? (sw.elapsedMs + (Date.now() - sw.startTimestamp)) : sw.elapsedMs; if (v > 0) { sw.laps.unshift(v); render(); } });
+        document.getElementById('sw-reset').addEventListener('click', () => { clearInterval(sw.intervalId); sw.intervalId = null; sw.running = false; sw.elapsedMs = 0; sw.laps = []; render(); });
+        document.getElementById('form-countup').addEventListener('submit', (e) => { e.preventDefault(); state.countup.counters.unshift({ id: uid('c'), title: document.getElementById('cu-title').value.trim(), startDate: document.getElementById('cu-date').value }); saveState(); render(); showToast('カウンターを追加しました'); });
+        rootEl.querySelectorAll('[data-cu-reset]').forEach(b => b.addEventListener('click', () => { const t = state.countup.counters.find(c => c.id === b.dataset.cuReset); if (t) t.startDate = TODAY; saveState(); render(); showToast('開始日を今日にリセットしました'); }));
+        rootEl.querySelectorAll('[data-cu-del]').forEach(b => b.addEventListener('click', () => { state.countup.counters = state.countup.counters.filter(c => c.id !== b.dataset.cuDel); saveState(); render(); }));
+      }
+
+      // 7. KEIBA (Calendar + Daily Cards UI)
+      function renderKeiba() {
+        const totalBet = state.keiba.reduce((s, r) => s + Number(r.bet || 0), 0);
+        const totalPay = state.keiba.reduce((s, r) => s + Number(r.payout || 0), 0);
+        const profit = totalPay - totalBet;
+        const roi = totalBet > 0 ? ((totalPay / totalBet) * 100).toFixed(1) : '0.0';
+        const hitCount = state.keiba.filter(r => Number(r.payout) > 0).length;
+
+        const [curYear, curMonth] = uiState.keibaMonth.split('-').map(Number);
+        const monthRecords = state.keiba.filter(r => r.date && r.date.startsWith(uiState.keibaMonth));
+        const monthBet = monthRecords.reduce((s, r) => s + Number(r.bet || 0), 0);
+        const monthPay = monthRecords.reduce((s, r) => s + Number(r.payout || 0), 0);
+        const monthRoi = monthBet > 0 ? Math.round((monthPay / monthBet) * 100) : 0;
+
+        const firstDay = new Date(curYear, curMonth - 1, 1).getDay();
+        const daysInMonth = new Date(curYear, curMonth, 0).getDate();
+        const dailyTotals = {};
+        monthRecords.forEach(r => {
+          if (!dailyTotals[r.date]) dailyTotals[r.date] = { bet: 0, pay: 0 };
+          dailyTotals[r.date].bet += Number(r.bet || 0);
+          dailyTotals[r.date].pay += Number(r.payout || 0);
+        });
+
+        const selectedDate = uiState.keibaSelectedDate;
+        const selRecords = state.keiba.filter(r => r.date === selectedDate);
+        const selBet = selRecords.reduce((s, r) => s + Number(r.bet || 0), 0);
+        const selPay = selRecords.reduce((s, r) => s + Number(r.payout || 0), 0);
+
+        function formatJpDate(ds) {
+          if (!ds) return '';
+          const d = new Date(ds + 'T00:00:00');
+          return `${d.getMonth() + 1}月${d.getDate()}日(${['日','月','火','水','木','金','土'][d.getDay()]})`;
+        }
+
+        function renderKeibaCard(r) {
+          const bet = Number(r.bet || 0), pay = Number(r.payout || 0), diff = pay - bet;
+          const titleLine = r.venue ? `${escapeHtml(r.venue)} ${escapeHtml(r.raceNum || '')}` : escapeHtml(r.race || 'レース');
+          return `
+            <div class="card">
+              <div class="row-wrap" style="margin-bottom:8px;">
+                <span style="font-weight:800; font-size:14px;">${titleLine}</span>
+                <span style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#f1f5f9; color:#475569;">${escapeHtml(r.betType)}</span>
+                ${uiState.keibaView === 'list' ? `<span style="font-size:12px; color:#94a3b8; margin-left:auto;">${escapeHtml(r.date)}</span>` : ''}
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                <span style="min-width:26px; height:26px; padding:0 6px; border-radius:999px; background:#5b7688; color:#fff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;">${escapeHtml(r.horseNum || '-')}</span>
+                <span style="font-weight:800; font-size:16px;">${escapeHtml(r.horseName || r.note || '買い目記録')}</span>
+              </div>
+              <div class="row-wrap" style="font-size:13px; margin-bottom:10px; gap:12px;">
+                <span style="color:#475569;">投資 <strong style="color:#0f172a;">¥${bet.toLocaleString()}</strong></span>
+                <span style="color:#475569;">払戻 <strong style="color:#0f172a;">¥${pay.toLocaleString()}</strong></span>
+                <span style="font-weight:800; color:${diff >= 0 ? '#059669' : '#e11d48'};">${diff >= 0 ? '+¥' + diff.toLocaleString() : '-¥' + Math.abs(diff).toLocaleString()}</span>
+              </div>
+              <div class="row-wrap">
+                <button type="button" data-kb-edit="${r.id}" class="pill-btn" style="color:#5b7688;">編集</button>
+                <button type="button" data-kb-del="${r.id}" class="pill-btn" style="color:#e11d48;">削除</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const listFiltered = [...state.keiba].filter(r => uiState.keibaFilter === '的中のみ' ? Number(r.payout) > 0 : uiState.keibaFilter === 'すべて' ? true : r.betType === uiState.keibaFilter).sort((a, b) => b.date.localeCompare(a.date));
+
+        let calendarCells = '';
+        for (let i = 0; i < firstDay; i++) calendarCells += `<div></div>`;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dStr = `${curYear}-${String(curMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const info = dailyTotals[dStr];
+          const isSel = dStr === selectedDate;
+          calendarCells += `
+            <button type="button" data-kb-day="${dStr}" class="keiba-day-btn ${isSel ? 'selected' : ''}">
+              <span style="font-size:14px; font-weight:${isSel ? '800' : '500'}; color:${isSel ? '#5b7688' : '#0f172a'}; ${isSel ? 'text-decoration:underline;' : ''}">${day}</span>
+              ${info ? `<span style="font-size:10px; font-weight:700; color:#e11d48; line-height:1.2;">¥${info.bet.toLocaleString()}</span><span style="font-size:10px; font-weight:700; color:#5b7688; line-height:1.2;">¥${info.pay.toLocaleString()}</span>` : ''}
+            </button>
+          `;
+        }
+
+        rootEl.innerHTML = `
+          <div class="keiba-shell stack">
+            <div class="grid-2">
+              <div class="card"><div style="font-size:12px; color:#64748b;">総投資額</div><div style="font-size:22px; font-weight:800; margin-top:4px;">¥${totalBet.toLocaleString()}</div></div>
+              <div class="card"><div style="font-size:12px; color:#64748b;">総払戻額</div><div style="font-size:22px; font-weight:800; margin-top:4px;">¥${totalPay.toLocaleString()}</div></div>
+              <div class="card"><div style="font-size:12px; color:#64748b;">回収率</div><div style="font-size:22px; font-weight:800; margin-top:4px; color:${Number(roi) >= 100 ? '#059669' : '#e11d48'};">${roi}%</div></div>
+              <div class="card"><div style="font-size:12px; color:#64748b;">的中</div><div style="font-size:22px; font-weight:800; margin-top:4px;">${hitCount}件 <span style="font-size:12px; font-weight:500; color:#64748b;">/ ${state.keiba.length}件</span></div></div>
+            </div>
+            <div style="text-align:right; font-size:14px; font-weight:800;">
+              <span style="color:#475569; margin-right:6px;">収支</span>
+              <span style="color:${profit >= 0 ? '#059669' : '#e11d48'};">${profit >= 0 ? '+¥' + profit.toLocaleString() : '-¥' + Math.abs(profit).toLocaleString()}</span>
+            </div>
+            <div class="card">
+              <div style="font-weight:800; font-size:16px;">${curYear}年${curMonth}月</div>
+              <div style="font-size:14px; color:#334155; margin-top:4px;">投資 ¥${monthBet.toLocaleString()} → 払戻 ¥${monthPay.toLocaleString()}</div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-top:4px;">回収率 <span style="color:${monthRoi >= 100 ? '#059669' : '#e11d48'};">${monthRoi}%</span></div>
+            </div>
+            <div class="row-between">
+              <button type="button" id="btn-kb-add" style="padding:10px 20px; border-radius:999px; background:#5b7688; color:#fff; font-weight:700; font-size:14px;">+ 記録を追加</button>
+              <div style="background:#fff; border:1px solid #e2e8f0; border-radius:999px; padding:4px; display:inline-flex; gap:4px;">
+                <button type="button" data-kb-view="calendar" style="padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; ${uiState.keibaView === 'calendar' ? 'background:#5b7688; color:#fff;' : 'color:#475569;'}">カレンダー</button>
+                <button type="button" data-kb-view="list" style="padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; ${uiState.keibaView === 'list' ? 'background:#5b7688; color:#fff;' : 'color:#475569;'}">一覧</button>
+              </div>
+            </div>
+            ${uiState.keibaView === 'calendar' ? `
+              <div class="row-between">
+                <button type="button" id="btn-kb-prev" class="pill-btn" style="color:#5b7688;">‹ 前の月</button>
+                <div style="font-weight:800; font-size:16px;">${curYear}年${curMonth}月</div>
+                <button type="button" id="btn-kb-next" class="pill-btn" style="color:#5b7688;">次の月 ›</button>
+              </div>
+              <div class="card">
+                <div class="keiba-cal-grid" style="text-align:center; font-size:12px; font-weight:700; padding-bottom:8px; margin-bottom:4px; border-bottom:1px solid #f1f5f9;">
+                  <span style="color:#e11d48;">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+                </div>
+                <div class="keiba-cal-grid">${calendarCells}</div>
+              </div>
+              <div>
+                <div class="row-between" style="margin-bottom:10px;">
+                  <h3 style="margin:0; font-size:15px; font-weight:800;">${formatJpDate(selectedDate)}の記録</h3>
+                  <span style="font-size:12px; color:#64748b;">投資 ¥${selBet.toLocaleString()} → 払戻 ¥${selPay.toLocaleString()}</span>
+                </div>
+                <div class="stack">${selRecords.length ? selRecords.map(renderKeibaCard).join('') : `<div class="card" style="text-align:center; color:#94a3b8; padding:24px;">この日の記録はありません</div>`}</div>
+              </div>
+            ` : `
+              <div class="row-wrap">${['すべて', '的中のみ', '単勝', '複勝', '馬連', 'ワイド', '3連複', '3連単'].map(f => `<button type="button" data-kb-filter="${f}" class="pill-btn ${uiState.keibaFilter === f ? 'active' : ''}" style="${uiState.keibaFilter === f ? 'background:#5b7688; border-color:#5b7688;' : ''}">${f}</button>`).join('')}</div>
+              <div class="stack">${listFiltered.length ? listFiltered.map(renderKeibaCard).join('') : `<div class="card" style="text-align:center; color:#94a3b8; padding:24px;">該当する記録がありません</div>`}</div>
+            `}
+          </div>
+        `;
+
+        function openKeibaModal(existing) {
+          const dVal = existing ? existing.date : (uiState.keibaSelectedDate || TODAY);
+          openModal(`
+            <div class="row-between" style="margin-bottom:14px;"><h3 style="margin:0; font-size:17px; font-weight:700;">${existing ? '競馬記録を編集' : '競馬記録を追加'}</h3><button type="button" id="kb-m-close" style="font-size:18px; color:#64748b;">✕</button></div>
+            <form id="form-keiba-modal">
+              <div class="grid-2 form-group">
+                <div><label class="form-label">日付</label><input type="date" id="kbm-date" value="${escapeHtml(dVal)}" required /></div>
+                <div><label class="form-label">券種</label><select id="kbm-type">${['単勝', '複勝', '枠連', '馬連', 'ワイド', '馬単', '3連複', '3連単', 'WIN5'].map(t => `<option value="${t}" ${existing?.betType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+              </div>
+              <div class="grid-2 form-group">
+                <div><label class="form-label">競馬場</label><select id="kbm-venue">${['中京', '東京', '中山', '京都', '阪神', '小倉', '新潟', '福島', '札幌', '函館', '地方/その他'].map(v => `<option value="${v}" ${existing?.venue === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+                <div><label class="form-label">レース番号</label><select id="kbm-rnum">${Array.from({ length: 12 }, (_, i) => (i + 1) + 'R').map(rn => `<option value="${rn}" ${(existing?.raceNum || '11R') === rn ? 'selected' : ''}>${rn}</option>`).join('')}</select></div>
+              </div>
+              <div class="grid-2 form-group">
+                <div><label class="form-label">馬番</label><input type="text" id="kbm-hnum" value="${existing ? escapeHtml(existing.horseNum || '') : ''}" placeholder="例: 8" required /></div>
+                <div><label class="form-label">馬名 / 買い目</label><input type="text" id="kbm-hname" value="${existing ? escapeHtml(existing.horseName || existing.race || '') : ''}" placeholder="例: ペリエール" required /></div>
+              </div>
+              <div class="grid-2 form-group">
+                <div><label class="form-label">投資額 (円)</label><input type="number" min="0" step="100" id="kbm-bet" value="${existing ? existing.bet : 100}" required /></div>
+                <div><label class="form-label">払戻額 (円)</label><input type="number" min="0" step="10" id="kbm-pay" value="${existing ? existing.payout : 0}" required /></div>
+              </div>
+              <div class="form-group"><label class="form-label">メモ (任意)</label><input type="text" id="kbm-note" value="${existing ? escapeHtml(existing.note || '') : ''}" /></div>
+              <button type="submit" class="btn-primary" style="background:#5b7688;">保存する</button>
+            </form>
+          `);
+          document.getElementById('kb-m-close').addEventListener('click', closeModal);
+          document.getElementById('form-keiba-modal').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dv = document.getElementById('kbm-date').value;
+            const payload = { date: dv, betType: document.getElementById('kbm-type').value, venue: document.getElementById('kbm-venue').value, raceNum: document.getElementById('kbm-rnum').value, horseNum: document.getElementById('kbm-hnum').value.trim(), horseName: document.getElementById('kbm-hname').value.trim(), bet: parseInt(document.getElementById('kbm-bet').value, 10) || 0, payout: parseInt(document.getElementById('kbm-pay').value, 10) || 0, note: document.getElementById('kbm-note').value.trim() };
+            if (existing) Object.assign(existing, payload); else state.keiba.push({ id: uid('k'), ...payload });
+            uiState.keibaSelectedDate = dv; uiState.keibaMonth = dv.slice(0, 7);
+            saveState(); closeModal(); render(); showToast(existing ? '記録を更新しました' : '記録を追加しました');
+          });
+        }
+        document.getElementById('btn-kb-add').addEventListener('click', () => openKeibaModal(null));
+        rootEl.querySelectorAll('[data-kb-view]').forEach(b => b.addEventListener('click', () => { uiState.keibaView = b.dataset.kbView; render(); }));
+        const pb = document.getElementById('btn-kb-prev'), nb = document.getElementById('btn-kb-next');
+        if (pb) pb.addEventListener('click', () => { const d = new Date(curYear, curMonth - 2, 1); uiState.keibaMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
+        if (nb) nb.addEventListener('click', () => { const d = new Date(curYear, curMonth, 1); uiState.keibaMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
+        rootEl.querySelectorAll('[data-kb-day]').forEach(b => b.addEventListener('click', () => { uiState.keibaSelectedDate = b.dataset.kbDay; render(); }));
+        rootEl.querySelectorAll('[data-kb-filter]').forEach(b => b.addEventListener('click', () => { uiState.keibaFilter = b.dataset.kbFilter; render(); }));
+        rootEl.querySelectorAll('[data-kb-edit]').forEach(b => b.addEventListener('click', () => { const t = state.keiba.find(k => k.id === b.dataset.kbEdit); if (t) openKeibaModal(t); }));
+        rootEl.querySelectorAll('[data-kb-del]').forEach(b => b.addEventListener('click', () => { state.keiba = state.keiba.filter(k => k.id !== b.dataset.kbDel); saveState(); render(); showToast('記録を削除しました'); }));
+      }
+
+      // 8. RECIPE
+      function renderRecipe() {
+        const categories = ['すべて', 'お気に入り', '和食', '洋食', '中華', 'スイーツ', '時短'];
+        const q = uiState.recipeSearch.trim().toLowerCase();
+        const filtered = state.recipe.filter(r => (uiState.recipeCategory === 'すべて' || (uiState.recipeCategory === 'お気に入り' && r.fav) || r.category === uiState.recipeCategory) && (!q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.toLowerCase().includes(q))));
+        rootEl.innerHTML = `
+          <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <input id="rc-search" type="text" value="${escapeHtml(uiState.recipeSearch)}" placeholder="🔍 料理名や材料で検索..." style="flex:1; min-width:200px;" />
+            <button type="button" id="btn-new-recipe" class="btn-primary" style="width:auto; background:#f43f5e;">＋ レシピを追加</button>
+          </div>
+          <div class="row-wrap" style="margin-bottom:14px;">
+            ${categories.map(c => `<button type="button" data-rc-cat="${c}" class="pill-btn ${uiState.recipeCategory === c ? 'active' : ''}" style="${uiState.recipeCategory === c ? 'background:#f43f5e; border-color:#f43f5e;' : ''}">${c}</button>`).join('')}
+          </div>
+          <div class="grid-2">
+            ${filtered.length === 0 ? `<div class="card" style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:32px;">該当するレシピがありません</div>` : filtered.map(r => `
+              <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="row-between" style="align-items:flex-start;">
+                    <div>
+                      <span style="font-size:11px; font-weight:700; background:#fff1f2; color:#e11d48; padding:2px 8px; border-radius:6px;">${escapeHtml(r.category)}</span>
+                      <h3 style="margin:6px 0 4px; font-size:16px; font-weight:800;">${escapeHtml(r.title)}</h3>
+                    </div>
+                    <button type="button" data-rc-fav="${r.id}" style="font-size:20px; color:${r.fav ? '#f59e0b' : '#cbd5e1'};">★</button>
+                  </div>
+                  <div style="font-size:12px; color:#64748b;">⏱ ${r.time}分 ・ 🍽 ${r.servings}人前 ・ 材料 ${r.ingredients.length}品</div>
+                </div>
+                <div class="row-between" style="margin-top:14px; padding-top:10px; border-top:1px solid #f1f5f9;">
+                  <button type="button" data-rc-open="${r.id}" style="font-size:12px; font-weight:700; color:#e11d48;">作り方を見る</button>
+                  <button type="button" data-rc-del="${r.id}" class="del-btn">🗑️</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById('rc-search').addEventListener('input', (e) => {
+          uiState.recipeSearch = e.target.value; const pos = e.target.selectionStart; render();
+          const el = document.getElementById('rc-search'); el.focus(); el.setSelectionRange(pos, pos);
+        });
+        rootEl.querySelectorAll('[data-rc-cat]').forEach(b => b.addEventListener('click', () => { uiState.recipeCategory = b.dataset.rcCat; render(); }));
+        rootEl.querySelectorAll('[data-rc-fav]').forEach(b => b.addEventListener('click', () => { const t = state.recipe.find(r => r.id === b.dataset.rcFav); if (t) t.fav = !t.fav; saveState(); render(); }));
+        rootEl.querySelectorAll('[data-rc-del]').forEach(b => b.addEventListener('click', () => { state.recipe = state.recipe.filter(r => r.id !== b.dataset.rcDel); saveState(); render(); showToast('レシピを削除しました'); }));
+        rootEl.querySelectorAll('[data-rc-open]').forEach(b => b.addEventListener('click', () => {
+          const r = state.recipe.find(x => x.id === b.dataset.rcOpen);
+          if (!r) return;
+          openModal(`
+            <div class="row-between" style="align-items:flex-start; margin-bottom:12px;">
+              <div><span style="font-size:11px; font-weight:700; background:#fff1f2; color:#e11d48; padding:2px 8px; border-radius:6px;">${escapeHtml(r.category)}</span><h3 style="margin:6px 0 2px; font-size:18px; font-weight:800;">${escapeHtml(r.title)}</h3><div style="font-size:12px; color:#64748b;">⏱ ${r.time}分 / 🍽 ${r.servings}人前</div></div>
+              <button type="button" id="rc-modal-close" style="font-size:18px; color:#64748b;">✕</button>
+            </div>
+            <div style="margin-bottom:14px;">
+              <div class="row-between" style="margin-bottom:6px;"><strong style="font-size:12px; color:#475569;">材料</strong><button type="button" id="btn-push-shopping" style="font-size:12px; font-weight:700; color:#db2777;">🛒 買い物リストへ送る</button></div>
+              <ul style="background:#f8fafc; border-radius:12px; padding:12px 16px; margin:0; list-style:none; font-size:13px;">${r.ingredients.map(i => `<li style="margin-bottom:4px;">・${escapeHtml(i)}</li>`).join('')}</ul>
+            </div>
+            <div><strong style="font-size:12px; color:#475569;">作り方</strong><p style="font-size:13px; white-space:pre-line; margin:6px 0 0;">${escapeHtml(r.steps)}</p></div>
+          `);
+          document.getElementById('rc-modal-close').addEventListener('click', closeModal);
+          document.getElementById('btn-push-shopping').addEventListener('click', () => {
+            r.ingredients.forEach(ing => {
+              const p = ing.trim().split(/\s+/);
+              state.shopping.unshift({ id: uid('sh'), name: p[0] || ing, qty: p.slice(1).join(' '), category: '食品', checked: false });
+            });
+            saveState(); closeModal(); showToast(`${r.ingredients.length}品の材料を買い物リストに追加しました`);
+          });
+        }));
+        document.getElementById('btn-new-recipe').addEventListener('click', () => {
+          openModal(`
+            <div class="row-between" style="margin-bottom:14px;"><h3 style="margin:0; font-size:17px; font-weight:700;">新しいレシピを追加</h3><button type="button" id="rc-add-close" style="font-size:18px; color:#64748b;">✕</button></div>
+            <form id="form-recipe-modal">
+              <div class="form-group"><label class="form-label">料理名</label><input type="text" id="rm-title" required /></div>
+              <div class="grid-3 form-group">
+                <div><label class="form-label">カテゴリ</label><select id="rm-cat"><option>和食</option><option>洋食</option><option>中華</option><option>スイーツ</option><option>時短</option></select></div>
+                <div><label class="form-label">時間(分)</label><input type="number" id="rm-time" value="15" required /></div>
+                <div><label class="form-label">人前</label><input type="number" id="rm-serv" value="2" required /></div>
+              </div>
+              <div class="form-group"><label class="form-label">材料 (1行に1つ)</label><textarea id="rm-ing" rows="3" placeholder="豚バラ肉 200g" required></textarea></div>
+              <div class="form-group"><label class="form-label">作り方</label><textarea id="rm-steps" rows="4" required></textarea></div>
+              <button type="submit" class="btn-primary" style="background:#f43f5e;">レシピを登録</button>
+            </form>
+          `);
+          document.getElementById('rc-add-close').addEventListener('click', closeModal);
+          document.getElementById('form-recipe-modal').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.recipe.unshift({ id: uid('r'), title: document.getElementById('rm-title').value.trim(), category: document.getElementById('rm-cat').value, time: parseInt(document.getElementById('rm-time').value, 10) || 10, servings: parseInt(document.getElementById('rm-serv').value, 10) || 1, fav: false, ingredients: document.getElementById('rm-ing').value.split('\n').map(s => s.trim()).filter(Boolean), steps: document.getElementById('rm-steps').value.trim() });
+            saveState(); closeModal(); render(); showToast('レシピを追加しました');
+          });
+        });
+      }
+
+      function render() {
+        document.body.classList.toggle('xmas-mode', currentApp === 'launcher');
+        renderQuickDock();
+        switch (currentApp) {
+          case 'launcher': renderLauncher(); break;
+          case 'schedule': renderSchedule(); break;
+          case 'health': renderHealth(); break;
+          case 'diary': renderDiary(); break;
+          case 'memo': renderMemo(); break;
+          case 'shopping': renderShopping(); break;
+          case 'countup': renderCountup(); break;
+          case 'keiba': renderKeiba(); break;
+          case 'recipe': renderRecipe(); break;
+          default: renderLauncher();
+        }
+      }
+
+      // Lock Screen Logic
+      const lockScreenEl = document.getElementById('lock-screen');
+      const lockMsgEl = document.getElementById('lock-msg');
+      const pinDots = Array.from(document.querySelectorAll('#pin-dots .pin-dot'));
+      let enteredPin = '';
+
+      function getSavedPin() {
+        try {
+          return localStorage.getItem(PIN_KEY) || '1234';
+        } catch (e) {
+          return '1234';
+        }
+      }
+
+      function updatePinDots() {
+        pinDots.forEach((dot, idx) => {
+          dot.classList.toggle('filled', idx < enteredPin.length);
+        });
+      }
+
+      function lockNow() {
+        enteredPin = '';
+        updatePinDots();
+        lockMsgEl.textContent = 'パスコードを入力してください';
+        lockMsgEl.style.color = '#cbd5e1';
+        lockScreenEl.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-lock-now').addEventListener('click', lockNow);
+
+      document.querySelectorAll('[data-pin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (enteredPin.length >= 4) return;
+          enteredPin += btn.dataset.pin;
+          updatePinDots();
+          if (enteredPin.length === 4) {
+            if (enteredPin === getSavedPin()) {
+              setTimeout(() => {
+                lockScreenEl.classList.add('hidden');
+                enteredPin = '';
+                updatePinDots();
+              }, 120);
+            } else {
+              lockMsgEl.textContent = 'パスコードが違います（初期値: 1234）';
+              lockMsgEl.style.color = '#fda4af';
+              setTimeout(() => {
+                enteredPin = '';
+                updatePinDots();
+              }, 260);
+            }
+          }
+        });
+      });
+
+      document.getElementById('pin-back').addEventListener('click', () => {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDots();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
