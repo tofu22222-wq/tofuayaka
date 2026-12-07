@@ -384,36 +384,167 @@
       white-space: nowrap;
     }
 
-    /* Health Dark Theme */
-    .health-shell {
-      max-width: 560px;
-      margin: 0 auto;
-      background: #0d1b24;
-      color: #f1f5f9;
-      border-radius: 26px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(13, 27, 36, 0.35);
+    /* Health */
+    .th-shell {
+      margin: -20px -16px calc(-150px - env(safe-area-inset-bottom, 20px));
+      min-height: calc(100vh - 56px);
+      background: #edf2f4;
+      color: #24343d;
+      font-family: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      padding: 20px 16px calc(96px + env(safe-area-inset-bottom, 20px));
     }
-    .health-card {
-      background: #13232d;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
+    .th-inner { max-width: 672px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .th-title { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 800; color: #24343d; }
+    .th-profile-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .th-profile-tab, .th-tab {
+      min-height: 42px; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700;
+      background: #ffffff; color: #476878; border: 1px solid #cbd9df;
     }
-    .health-divider > * + * { border-top: 1px solid rgba(255, 255, 255, 0.08); }
-    .face-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0.85;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+    .th-profile-tab[aria-selected="true"], .th-tab[aria-selected="true"] { background: #5B7E91; border-color: #5B7E91; color: #ffffff; }
+    .th-card { background: #ffffff; border: 1px solid #dce5e9; border-radius: 14px; box-shadow: 0 1px 3px rgba(36, 52, 61, 0.06); }
+    .th-profile-card { padding: 16px; display: flex; align-items: center; gap: 14px; }
+    .th-icon-button {
+      width: 64px; height: 64px; flex: 0 0 64px; border-radius: 999px; overflow: hidden; background: #dce8ed;
+      display: flex; align-items: center; justify-content: center; color: #476878; border: 1px solid #cbd9df;
     }
-    .face-btn.active {
-      opacity: 1;
-      transform: scale(1.06);
-      box-shadow: 0 0 0 2px #13232d, 0 0 0 4px #89a2b2;
+    .th-icon-button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .th-profile-name { font-size: 19px; font-weight: 800; line-height: 1.3; }
+    .th-profile-meta { font-size: 13px; color: #607682; margin-top: 3px; }
+    .th-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .th-datebar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px; }
+    .th-date-center { text-align: center; }
+    .th-date { font-size: 18px; font-weight: 800; }
+    .th-today { margin-top: 4px; padding: 4px 16px; border-radius: 999px; background: #dce8ed; color: #476878; font-size: 12px; font-weight: 700; }
+    .th-arrow { width: 44px; height: 44px; border-radius: 999px; color: #476878; font-size: 26px; line-height: 1; }
+    .th-arrow:hover, .th-today:hover { background: #edf2f4; }
+    .th-items { overflow: hidden; }
+    .th-item { padding: 14px 16px; background: #ffffff; }
+    .th-item + .th-item { border-top: 1px solid #e3ebef; }
+    .th-item.th-dragging { position: relative; z-index: 3; box-shadow: 0 8px 24px rgba(36, 52, 61, 0.18); opacity: 0.96; }
+    .th-item-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .th-item-label { font-size: 15px; font-weight: 700; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+    .th-history-link { flex-shrink: 0; color: #5B7E91; font-size: 12px; font-weight: 700; padding: 4px 0 4px 8px; }
+    .th-rating-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .th-faces { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+    .th-face {
+      width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      background: #d7e1e6; color: #ffffff; flex: 0 0 auto;
+    }
+    .th-face svg { width: 27px; height: 27px; display: block; }
+    .th-face.th-filled { background: var(--th-face-color); }
+    .th-face.th-selected { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #476878; }
+    .th-rating-label { font-size: 12px; color: #607682; min-width: 58px; text-align: right; }
+    .th-check-row { display: flex; align-items: center; gap: 12px; }
+    .th-check-button {
+      width: 28px; height: 28px; flex: 0 0 28px; border-radius: 999px; border: 2px solid #9db4bf; color: transparent;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: #ffffff;
+    }
+    .th-check-button[aria-checked="true"] { background: #5B7E91; border-color: #5B7E91; color: #ffffff; }
+    .th-check-label { flex: 1; font-size: 15px; font-weight: 600; }
+    .th-number-row { display: flex; align-items: center; gap: 8px; }
+    .th-number-input { width: 130px; max-width: 55%; font-size: 20px; font-weight: 700; color: #24343d; border-color: #cbd9df; }
+    .th-unit { color: #607682; font-size: 14px; }
+    .th-previous { margin-top: 8px; font-size: 12px; color: #607682; }
+    .th-memo-input { min-height: 72px; resize: vertical; border-color: #cbd9df; color: #24343d; }
+    .th-number-input:focus, .th-memo-input:focus, .th-search-input:focus { border-color: #5B7E91; box-shadow: 0 0 0 2px rgba(91, 126, 145, 0.18); }
+    .th-photo-card { padding: 16px; }
+    .th-photo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .th-photo-title { font-size: 15px; font-weight: 700; }
+    .th-photo-meta { display: flex; align-items: center; gap: 12px; color: #607682; font-size: 12px; }
+    .th-photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .th-photo-thumb { aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: #dce8ed; padding: 0; }
+    .th-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .th-add-photo {
+      margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+      background: #dce8ed; color: #476878; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .th-selector { width: 100%; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+    .th-selector-name { font-weight: 800; font-size: 15px; }
+    .th-selector-period { color: #607682; font-size: 12px; margin-left: 8px; }
+    .th-selector-chevron { color: #5B7E91; font-weight: 800; }
+    .th-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+    .th-chip { padding: 6px 11px; border-radius: 999px; background: #edf2f4; color: #476878; font-size: 12px; font-weight: 700; border: 1px solid transparent; }
+    .th-chip[aria-pressed="true"] { background: #5B7E91; color: #ffffff; border-color: #5B7E91; }
+    .th-calendar { padding: 16px; }
+    .th-monthbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .th-month-button { padding: 6px 12px; border-radius: 999px; background: #dce8ed; color: #476878; font-size: 12px; font-weight: 700; }
+    .th-month-title { font-weight: 800; }
+    .th-weekdays, .th-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .th-weekdays { text-align: center; font-size: 12px; color: #607682; margin-bottom: 6px; }
+    .th-weekdays .th-sunday { color: #c94a6a; }
+    .th-weekdays .th-saturday { color: #3c6596; }
+    .th-day {
+      min-height: 54px; border-radius: 10px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start; gap: 3px; color: #24343d; border: 2px solid transparent; background: transparent;
+    }
+    .th-day:hover { background: #edf2f4; }
+    .th-day.th-selected-day { background: #dce8ed; }
+    .th-day.th-today-day { border-color: #5B7E91; }
+    .th-day-number { font-size: 14px; line-height: 1.2; }
+    .th-day.th-sunday .th-day-number { color: #c94a6a; }
+    .th-day.th-saturday .th-day-number { color: #3c6596; }
+    .th-day-value { min-height: 18px; display: flex; align-items: center; justify-content: center; color: #476878; font-size: 11px; font-weight: 700; max-width: 100%; overflow: hidden; white-space: normal; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+    .th-mini-face { width: 19px; height: 19px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #ffffff; }
+    .th-mini-face svg { width: 14px; height: 14px; }
+    .th-dot { width: 7px; height: 7px; border-radius: 999px; background: #5B7E91; }
+    .th-back-row { display: flex; align-items: center; gap: 10px; }
+    .th-back { padding: 7px 12px; border-radius: 999px; background: #ffffff; border: 1px solid #cbd9df; color: #476878; font-weight: 700; font-size: 13px; }
+    .th-history-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .th-record-list { overflow: hidden; }
+    .th-record-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; text-align: left; background: #ffffff; }
+    .th-record-row + .th-record-row { border-top: 1px solid #e3ebef; }
+    .th-record-date { color: #607682; font-size: 13px; flex-shrink: 0; }
+    .th-record-value { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+    .th-record-rating { display: flex; align-items: center; gap: 8px; }
+    .th-record-faces { display: flex; gap: 3px; }
+    .th-record-faces .th-face { width: 24px; height: 24px; }
+    .th-record-faces .th-face svg { width: 17px; height: 17px; }
+    .th-empty { padding: 24px 16px; text-align: center; color: #607682; font-size: 13px; }
+    .th-search-form { display: flex; gap: 8px; }
+    .th-search-input { flex: 1; min-width: 0; border-color: #cbd9df; }
+    .th-search-button { flex-shrink: 0; padding: 9px 18px; border-radius: 12px; background: #5B7E91; color: #ffffff; font-weight: 700; }
+    .th-search-result { width: 100%; padding: 14px 16px; text-align: left; }
+    .th-search-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: #607682; font-size: 12px; }
+    .th-profile-badge { padding: 2px 8px; border-radius: 999px; background: #dce8ed; color: #476878; font-weight: 700; }
+    .th-search-text { white-space: pre-line; overflow-wrap: anywhere; }
+    .th-photo-history-group { padding: 16px; }
+    .th-photo-history-date { display: inline-block; margin-bottom: 10px; color: #476878; font-weight: 800; }
+    .th-csv-button {
+      position: fixed; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 35; width: 52px; height: 52px; border-radius: 999px; background: #ffffff; color: #476878;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(36, 52, 61, 0.22); border: 1px solid #dce5e9;
+    }
+    .th-csv-button svg { width: 24px; height: 24px; }
+    .th-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .th-confirm-cancel, .th-confirm-ok { padding: 9px 16px; border-radius: 999px; font-weight: 700; }
+    .th-confirm-cancel { background: #edf2f4; color: #476878; }
+    .th-confirm-ok { background: #5B7E91; color: #ffffff; }
+    .th-viewer { position: fixed; inset: 0; z-index: 80; background: rgba(10, 18, 24, 0.96); color: #ffffff; display: flex; flex-direction: column; }
+    .th-viewer-bar { min-height: 58px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .th-viewer-meta { font-size: 13px; font-weight: 700; }
+    .th-viewer-actions { display: flex; align-items: center; gap: 8px; }
+    .th-viewer-button { min-width: 40px; height: 40px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #ffffff; font-weight: 700; }
+    .th-viewer-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; display: flex; align-items: center; justify-content: center; }
+    .th-viewer-image { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; transform-origin: center center; will-change: transform; }
+    .th-viewer-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); color: #ffffff; font-size: 28px; line-height: 1;
+    }
+    .th-viewer-prev { left: 12px; }
+    .th-viewer-next { right: 12px; }
+    .th-viewer-nav:disabled { opacity: 0.35; cursor: default; }
+    @media (max-width: 420px) {
+      .th-shell { padding-left: 12px; padding-right: 12px; }
+      .th-face { width: 36px; height: 36px; }
+      .th-face svg { width: 24px; height: 24px; }
+      .th-faces { gap: 5px; }
+      .th-rating-label { min-width: 48px; }
+      .th-day { min-height: 50px; }
+      .th-record-row { align-items: flex-start; }
+      .th-record-faces .th-face { width: 20px; height: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .th-shell *, .th-viewer * { transition: none !important; }
     }
 
     /* Keiba Theme */
@@ -496,6 +627,7 @@
       padding: 16px;
     }
     .modal-overlay.open { display: flex; }
+    .modal-overlay.th-confirm-open { z-index: 90; }
     .modal-box {
       background: #ffffff;
       color: #0f172a;
@@ -512,7 +644,7 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
+      z-index: 95;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -724,11 +856,18 @@
 
       const uiState = {
         scheduleFilter: 'すべて',
-        healthProfileId: 'p1',
+        healthProfileId: 'a',
         healthTab: 'sheet',
+        healthView: 'tabs',
         healthDate: TODAY,
-        healthCalMonth: '2026-12',
+        healthCalMonth: TODAY.slice(0, 7),
+        healthCalendarItem: 'genki',
+        healthCalendarSelectorOpen: false,
+        healthHistoryItem: 'genki',
+        healthHistoryMonth: TODAY.slice(0, 7),
+        healthHistorySelectorOpen: false,
         healthMemoQuery: '',
+        healthMemoSubmittedQuery: '',
         diarySearch: '',
         memoSearch: '',
         shoppingFilter: 'すべて',
@@ -841,9 +980,11 @@
             }
           });
         });
-        document.getElementById('btn-download-json').addEventListener('click', () => {
+        document.getElementById('btn-download-json').addEventListener('click', async () => {
           const bom = '\uFEFF';
-          const blob = new Blob([bom + JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+          let healthImagesExport = [];
+          try { healthImagesExport = await healthExportImages(); } catch (e) {}
+          const blob = new Blob([bom + JSON.stringify({ ...state, healthV2: healthData, healthImages: healthImagesExport }, null, 2)], { type: 'application/json;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -859,12 +1000,35 @@
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
             try {
               const cleaned = String(reader.result).replace(/^\uFEFF/, '');
               const parsed = JSON.parse(cleaned);
+              if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid backup');
+              const importedHealthV2 = parsed.healthV2;
+              const importedHealthImages = parsed.healthImages;
+              delete parsed.healthV2;
+              delete parsed.healthImages;
               state = { ...getDefaultData(), ...parsed };
               saveState();
+              if (importedHealthV2 && typeof importedHealthV2 === 'object' && !Array.isArray(importedHealthV2)) {
+                healthData = healthSanitizeData(importedHealthV2);
+                healthData.legacyMigrated = true;
+                healthData.legacyImagesMigrated = true;
+                healthSaveData();
+                await healthReplaceImages(importedHealthImages);
+              } else {
+                healthData = healthDefaultData();
+                healthMigrateLegacyRecords(state.health, true);
+                healthData.legacyMigrated = true;
+                healthSaveData();
+                await healthReplaceImages([]);
+                healthImagesLoaded = true;
+                await healthMigrateLegacyImages(state.health);
+                healthData.legacyImagesMigrated = true;
+                healthSaveData();
+                healthRedactLegacyImages();
+              }
               closeModal();
               render();
               showToast('バックアップから復元しました');
@@ -874,8 +1038,10 @@
           };
           reader.readAsText(file, 'UTF-8');
         });
-        document.getElementById('btn-export-json').addEventListener('click', () => {
-          const text = JSON.stringify(state, null, 2);
+        document.getElementById('btn-export-json').addEventListener('click', async () => {
+          let healthImagesExport = [];
+          try { healthImagesExport = await healthExportImages(); } catch (e) {}
+          const text = JSON.stringify({ ...state, healthV2: healthData, healthImages: healthImagesExport }, null, 2);
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(() => showToast('JSONデータをコピーしました')).catch(() => fallbackCopy(text));
           } else {
@@ -883,9 +1049,24 @@
           }
           closeModal();
         });
-        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        document.getElementById('btn-confirm-reset').addEventListener('click', async () => {
+          try {
+            await healthDbClear();
+          } catch (e) {
+            showToast('初期化できませんでした');
+            return;
+          }
           state = getDefaultData();
           saveState();
+          healthData = healthDefaultData();
+          healthMigrateLegacyRecords(state.health, false);
+          healthData.legacyMigrated = true;
+          healthData.legacyImagesMigrated = true;
+          healthSaveData();
+          healthImages.forEach(image => healthForgetImageUrl(image.id));
+          healthImages = [];
+          healthImagesLoaded = true;
+          healthImagesPromise = null;
           closeModal();
           render();
           showToast('サンプルデータに初期化しました');
@@ -938,9 +1119,8 @@
             return c > 0 ? `今日 ${c}件` : `${state.schedule.length}件`;
           }
           case 'health': {
-            const p = state.health.profiles[0];
-            const r = p && state.health.records[p.id] && state.health.records[p.id][TODAY];
-            return r ? `${r.water || 0} ml` : '今日の記録';
+            const water = healthRecord('a', TODAY).water;
+            return water !== undefined ? `${Number(water).toLocaleString()} ml` : '今日の記録';
           }
           case 'diary': return `${state.diary.length}日分`;
           case 'memo': return `${state.memo.length}枚`;
@@ -962,7 +1142,7 @@
       function openMemoryModal() {
         let usedBytes = 0;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(state);
+          const raw = (localStorage.getItem(STORAGE_KEY) || JSON.stringify(state)) + (localStorage.getItem(HEALTH_STORAGE_KEY) || '');
           usedBytes = new Blob([raw]).size;
         } catch (e) {
           usedBytes = new Blob([JSON.stringify(state)]).size;
@@ -970,7 +1150,8 @@
         const limitBytes = 5 * 1024 * 1024; // 5MB typical localStorage limit
         const pct = Math.min(100, (usedBytes / limitBytes) * 100).toFixed(2);
         const kb = (usedBytes / 1024).toFixed(1);
-        const healthRecCount = Object.values(state.health.records || {}).reduce((s, m) => s + Object.keys(m || {}).length, 0);
+        const healthRecCount = Object.values(healthData.records || {}).reduce((s, m) => s + Object.keys(m || {}).length, 0);
+        usedBytes += healthImages.reduce((sum, image) => sum + (image.blob instanceof Blob ? image.blob.size : 0), 0);
 
         openModal(`
           <div class="row-between" style="margin-bottom:14px;">
@@ -1142,355 +1323,1544 @@
         }));
       }
 
-      // 2. HEALTH (Dark Check-Sheet UI)
-      function renderHealth() {
-        const profiles = state.health.profiles;
-        if (!profiles.find(p => p.id === uiState.healthProfileId) && profiles[0]) uiState.healthProfileId = profiles[0].id;
-        const prof = profiles.find(p => p.id === uiState.healthProfileId) || profiles[0];
-        if (!state.health.records[prof.id]) state.health.records[prof.id] = {};
-        const profRecords = state.health.records[prof.id];
-        const curDate = uiState.healthDate;
-        if (!profRecords[curDate]) profRecords[curDate] = { ratings: {}, checks: {}, water: '', memo: '', photos: [] };
-        const rec = profRecords[curDate];
+      // 2. HEALTH
+      const HEALTH_STORAGE_KEY = 'lifehub_health_tofu_v1';
+      const HEALTH_DB_NAME = 'lifehub_health_tofu_v1';
+      const HEALTH_DB_STORE = 'images';
+      const HEALTH_PROFILES = [
+        { id: 'a', name: 'Aちゃん' },
+        { id: 'ganmo', name: 'がんも' }
+      ];
+      const HEALTH_RATING_LEVELS = [
+        { val: 1, label: 'とても悪い', color: '#c94a6a', svg: '<path d="M9 9l2 2m0-2l-2 2M13 9l2 2m0-2l-2 2M8 16l1.5-1.5L11 16l1.5-1.5L14 16l1.5-1.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+        { val: 2, label: '悪い', color: '#d97736', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><path d="M9 15.5c1.5-1.5 4.5-1.5 6 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' },
+        { val: 3, label: 'ふつう', color: '#d9a426', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><line x1="9" y1="15" x2="15" y2="15" stroke="white" stroke-width="1.8" stroke-linecap="round"/>' },
+        { val: 4, label: '良い', color: '#7fa6b8', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><path d="M9 14c1.5 1.8 4.5 1.8 6 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' },
+        { val: 5, label: 'とても良い', color: '#5B7E91', svg: '<path d="M8 10.5c.8-1 2.2-1 3 0M13 10.5c.8-1 2.2-1 3 0M8.5 14c1.8 2.2 5.2 2.2 7 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' }
+      ];
+      const HEALTH_CATALOG = {
+        a: [
+          { key: 'genki', label: '元気', type: 'rating' },
+          { key: 'appetite', label: '食欲', type: 'rating' },
+          { key: 'poop', label: 'うんち', type: 'rating' },
+          { key: 'kanpo_morning', label: '漢方薬朝', type: 'check' },
+          { key: 'miyarisan_morning', label: 'ミヤリサン朝', type: 'check' },
+          { key: 'psyllium_morning', label: 'サイリウム朝', type: 'check' },
+          { key: 'kanpo_noon', label: '漢方薬昼', type: 'check' },
+          { key: 'kanpo_night', label: '漢方薬夜', type: 'check' },
+          { key: 'miyarisan_night', label: 'ミヤリサン夜', type: 'check' },
+          { key: 'water', label: '水分摂取', type: 'number', unit: 'ml', step: '1' },
+          { key: 'memo', label: 'メモ', type: 'memo' }
+        ],
+        ganmo: [
+          { key: 'genki', label: '元気', type: 'rating' },
+          { key: 'appetite', label: '食欲', type: 'rating' },
+          { key: 'pee', label: 'おしっこ', type: 'check' },
+          { key: 'poop', label: 'うんち', type: 'check' },
+          { key: 'toilet_sheet', label: 'トイレシート交換', type: 'check' },
+          { key: 'nefguard_morning', label: 'ネフガード朝', type: 'check' },
+          { key: 'miyarisan_morning', label: 'ミヤリサン朝', type: 'check' },
+          { key: 'psyllium_morning', label: 'サイリウム朝', type: 'check' },
+          { key: 'benazepril_night', label: 'ベナゼプリル夜', type: 'check' },
+          { key: 'biofermin_night', label: 'ビオフェルミン夜', type: 'check' },
+          { key: 'miyarisan_night', label: 'ミヤリサン夜', type: 'check' },
+          { key: 'psyllium_night', label: 'サイリウム夜', type: 'check' },
+          { key: 'night_food', label: '夜食', type: 'check' },
+          { key: 'snack', label: 'おやつ', type: 'check' },
+          { key: 'nail_clip', label: '爪切り', type: 'check' },
+          { key: 'ear_clean', label: '耳掃除', type: 'check' },
+          { key: 'vomit', label: '嘔吐', type: 'number', unit: '回', step: '1' },
+          { key: 'weight', label: '体重', type: 'number', unit: 'kg', step: '0.1' },
+          { key: 'toilet_clean', label: 'トイレ掃除', type: 'check' },
+          { key: 'memo', label: 'メモ', type: 'memo' }
+        ]
+      };
 
-        function calcAgeText(bday) {
-          if (!bday) return '';
-          const b = new Date(bday + 'T00:00:00');
-          const n = new Date(TODAY + 'T00:00:00');
-          let months = (n.getFullYear() - b.getFullYear()) * 12 + (n.getMonth() - b.getMonth());
-          if (n.getDate() < b.getDate()) months--;
-          return `${Math.floor(months / 12)}歳 ${months % 12}カ月`;
+      function healthCatalog(profileId) {
+        return HEALTH_CATALOG[profileId] || HEALTH_CATALOG.a;
+      }
+
+      function healthItem(profileId, key) {
+        return healthCatalog(profileId).find(item => item.key === key) || null;
+      }
+
+      function healthDefaultData() {
+        return {
+          version: 1,
+          profiles: {
+            a: { name: 'Aちゃん', birthday: '1978-10-02' },
+            ganmo: { name: 'がんも', joined: '2017-01-20' }
+          },
+          records: { a: {}, ganmo: {} },
+          orders: {
+            a: HEALTH_CATALOG.a.map(item => item.key),
+            ganmo: HEALTH_CATALOG.ganmo.map(item => item.key)
+          },
+          legacyMigrated: false,
+          legacyImagesMigrated: false
+        };
+      }
+
+      function healthIsDate(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
+        const d = new Date(value + 'T00:00:00');
+        return !Number.isNaN(d.getTime()) && healthDateKey(d) === value;
+      }
+
+      function healthDateKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      }
+
+      function healthSanitizeValue(item, value) {
+        if (!item || value === null || value === undefined || value === '') return undefined;
+        if (item.type === 'rating') {
+          const n = Number(value);
+          return Number.isInteger(n) && n >= 1 && n <= 5 ? n : undefined;
         }
-
-        function formatSlashDate(dateStr) {
-          const d = new Date(dateStr + 'T00:00:00');
-          const w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
-          return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}(${w})`;
+        if (item.type === 'check') return value === true || value === 1 || value === '1' ? true : undefined;
+        if (item.type === 'number') {
+          const n = Number(value);
+          return Number.isFinite(n) ? n : undefined;
         }
-
-        const prevDates = Object.keys(profRecords).filter(d => d < curDate && profRecords[d].water !== '' && profRecords[d].water !== undefined).sort().reverse();
-        const prevWaterDate = prevDates[0];
-        const prevWaterVal = prevWaterDate ? profRecords[prevWaterDate].water : null;
-
-        const ratingLevels = [
-          { val: 1, label: 'とても悪い', bg: '#c94a6a', svg: '<path d="M9 9l2 2m0-2l-2 2M13 9l2 2m0-2l-2 2M8 16l1.5-1.5L11 16l1.5-1.5L14 16l1.5-1.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
-          { val: 2, label: '悪い', bg: '#d97736', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><path d="M9 15.5c1.5-1.5 4.5-1.5 6 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' },
-          { val: 3, label: '普通', bg: '#d9a426', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><line x1="9" y1="15" x2="15" y2="15" stroke="white" stroke-width="1.8" stroke-linecap="round"/>' },
-          { val: 4, label: '良い', bg: '#89a2b2', svg: '<circle cx="9.5" cy="10" r="1.1" fill="white"/><circle cx="14.5" cy="10" r="1.1" fill="white"/><path d="M9 14c1.5 1.8 4.5 1.8 6 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' },
-          { val: 5, label: 'とても良い', bg: '#5b7688', svg: '<path d="M8 10.5c.8-1 2.2-1 3 0M13 10.5c.8-1 2.2-1 3 0M8.5 14c1.8 2.2 5.2 2.2 7 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>' }
-        ];
-        const ratingItems = [{ key: 'genki', title: '元気' }, { key: 'appetite', title: '食欲' }, { key: 'poop', title: 'うんち' }];
-
-        function renderSheetTab() {
-          return `
-            <div class="row-between" style="padding: 8px 4px;">
-              <button type="button" id="hl-prev-day" style="padding:8px 12px; color:#cbd5e1; font-size:20px;">‹</button>
-              <div style="text-align:center;">
-                <div style="font-size:18px; font-weight:800; color:#fff;">${formatSlashDate(curDate)}</div>
-                <button type="button" id="hl-today-btn" style="margin-top:6px; padding:4px 16px; border-radius:999px; background:#243947; color:#e2e8f0; font-size:12px; font-weight:700;">今日</button>
-              </div>
-              <button type="button" id="hl-next-day" style="padding:8px 12px; color:#cbd5e1; font-size:20px;">›</button>
-            </div>
-
-            <div class="health-card health-divider">
-              ${ratingItems.map(item => {
-                const sv = rec.ratings[item.key] || 0;
-                const so = ratingLevels.find(l => l.val === sv);
-                return `
-                  <div style="padding:16px;">
-                    <div class="row-between" style="margin-bottom:12px;">
-                      <span style="font-weight:700; font-size:15px;">${item.title}</span>
-                      <button type="button" data-hl-hist="${item.key}" data-hl-hist-label="${item.title}" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
-                    </div>
-                    <div class="row-between">
-                      <div style="display:flex; align-items:center; gap:8px;">
-                        ${ratingLevels.map(lv => `
-                          <button type="button" data-hl-rate="${item.key}" data-hl-val="${lv.val}" title="${lv.label}" class="face-btn ${sv === lv.val ? 'active' : ''}" style="background:${lv.bg};">
-                            <svg viewBox="0 0 24 24" style="width:28px; height:28px;">${lv.svg}</svg>
-                          </button>
-                        `).join('')}
-                      </div>
-                      <span style="font-size:12px; color:#cbd5e1; min-width:54px; text-align:right;">${so ? so.label : '未選択'}</span>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-
-              ${state.health.checkItems.map(ci => {
-                const checked = !!rec.checks[ci];
-                return `
-                  <div class="row-between" style="padding:14px 16px;">
-                    <button type="button" data-hl-check="${escapeHtml(ci)}" style="display:flex; align-items:center; gap:12px; flex:1; text-align:left;">
-                      <span style="width:26px; height:26px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; ${checked ? 'background:#89a2b2; color:#0d1b24;' : 'border:2px solid #64748b; color:transparent;'}">✓</span>
-                      <span style="font-size:15px; font-weight:600; color:${checked ? '#ffffff' : '#cbd5e1'};">${escapeHtml(ci)}</span>
-                    </button>
-                    <button type="button" data-hl-hist="check:${escapeHtml(ci)}" data-hl-hist-label="${escapeHtml(ci)}" style="font-size:12px; font-weight:600; color:#89a2b2; flex-shrink:0;">履歴 ›</button>
-                  </div>
-                `;
-              }).join('')}
-
-              <div style="padding:16px;">
-                <div class="row-between" style="margin-bottom:8px;">
-                  <span style="font-weight:700; font-size:15px;">水分摂取</span>
-                  <button type="button" data-hl-hist="water" data-hl-hist-label="水分摂取" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:14px; color:#94a3b8;">✎</span>
-                  <input type="number" id="hl-water-input" value="${rec.water !== undefined && rec.water !== '' ? rec.water : ''}" placeholder="0" style="width:110px; background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,0.2); border-radius:0; color:#fff; font-size:20px; font-weight:700; padding:2px 4px;" />
-                  <span style="font-size:14px; color:#94a3b8;">ml</span>
-                </div>
-                <div style="font-size:12px; color:#94a3b8; margin-top:8px;">
-                  ${prevWaterDate ? `前回: ${formatSlashDate(prevWaterDate)} ${Number(prevWaterVal).toLocaleString()} ml` : '前回の記録なし'}
-                </div>
-              </div>
-
-              <div style="padding:16px;">
-                <div class="row-between" style="margin-bottom:8px;">
-                  <span style="font-weight:700; font-size:15px;">メモ</span>
-                  <button type="button" data-hl-hist="memo" data-hl-hist-label="メモ" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
-                </div>
-                <div style="display:flex; align-items:flex-start; gap:8px;">
-                  <span style="font-size:14px; color:#94a3b8; margin-top:4px;">✎</span>
-                  <textarea id="hl-memo-input" rows="2" placeholder="未入力" style="background:transparent; border:none; color:#e2e8f0; padding:2px 0; resize:none;">${escapeHtml(rec.memo || '')}</textarea>
-                </div>
-              </div>
-            </div>
-
-            <div class="health-card" style="padding:16px; margin-top:12px;">
-              <div class="row-between" style="margin-bottom:12px;">
-                <span style="font-weight:700; font-size:15px;">写真</span>
-                <div style="display:flex; align-items:center; gap:12px;">
-                  <span style="font-size:12px; color:#94a3b8;">${(rec.photos || []).length}/4枚</span>
-                  <button type="button" data-hl-hist="photos" data-hl-hist-label="写真" style="font-size:12px; font-weight:600; color:#89a2b2;">履歴 ›</button>
-                </div>
-              </div>
-              ${(rec.photos || []).length > 0 ? `
-                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;">
-                  ${rec.photos.map((srcUrl, idx) => `
-                    <div style="position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden;">
-                      <img src="${srcUrl}" alt="記録写真" style="width:100%; height:100%; object-fit:cover;" />
-                      <button type="button" data-hl-del-photo="${idx}" style="position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:999px; background:rgba(0,0,0,0.7); color:#fff; font-size:12px;">×</button>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
-              ${(rec.photos || []).length < 4 ? `
-                <label style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; background:#243947; color:#e2e8f0; font-size:12px; font-weight:700; cursor:pointer;">
-                  <span>📷 写真を追加</span>
-                  <input type="file" id="hl-photo-file" accept="image/*" multiple class="hidden" />
-                </label>
-              ` : ''}
-            </div>
-
-            <div style="text-align:center; padding-top:8px;">
-              <button type="button" id="hl-manage-items" style="font-size:12px; color:#89a2b2; text-decoration:underline;">チェック項目を編集</button>
-            </div>
-          `;
+        if (item.type === 'memo') {
+          const text = String(value);
+          return text === '' ? undefined : text;
         }
+        return undefined;
+      }
 
-        function renderCalendarTab() {
-          const [cy, cm] = uiState.healthCalMonth.split('-').map(Number);
-          const firstDay = new Date(cy, cm - 1, 1).getDay();
-          const daysInMonth = new Date(cy, cm, 0).getDate();
-          let cells = '';
-          for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
-          for (let d = 1; d <= daysInMonth; d++) {
-            const dStr = `${cy}-${String(cm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const dr = profRecords[dStr];
-            const has = dr && (Object.keys(dr.ratings || {}).length > 0 || Object.values(dr.checks || {}).some(Boolean) || dr.water || dr.memo);
-            const isSel = dStr === curDate;
-            cells += `
-              <button type="button" data-hl-cal-day="${dStr}" style="height:46px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:${isSel ? '#5b7688' : 'transparent'}; color:${isSel ? '#fff' : '#e2e8f0'}; font-weight:${isSel ? '700' : '500'};">
-                <span style="font-size:14px;">${d}</span>
-                ${has ? `<span style="width:6px; height:6px; border-radius:999px; margin-top:2px; background:${isSel ? '#fff' : '#89a2b2'};"></span>` : ''}
-              </button>
-            `;
+      function healthSanitizeData(raw) {
+        const data = healthDefaultData();
+        if (!raw || typeof raw !== 'object') return data;
+        if (raw.profiles && raw.profiles.a && healthIsDate(raw.profiles.a.birthday)) {
+          data.profiles.a.birthday = raw.profiles.a.birthday;
+        }
+        data.profiles.ganmo.joined = '2017-01-20';
+        HEALTH_PROFILES.forEach(profile => {
+          const sourceRecords = raw.records && raw.records[profile.id] && typeof raw.records[profile.id] === 'object'
+            ? raw.records[profile.id] : {};
+          Object.keys(sourceRecords).forEach(date => {
+            if (!healthIsDate(date) || !sourceRecords[date] || typeof sourceRecords[date] !== 'object') return;
+            const day = {};
+            healthCatalog(profile.id).forEach(item => {
+              const value = healthSanitizeValue(item, sourceRecords[date][item.key]);
+              if (value !== undefined) day[item.key] = value;
+            });
+            if (Object.keys(day).length) data.records[profile.id][date] = day;
+          });
+          const catalogKeys = healthCatalog(profile.id).map(item => item.key);
+          const savedOrder = raw.orders && Array.isArray(raw.orders[profile.id]) ? raw.orders[profile.id] : [];
+          data.orders[profile.id] = savedOrder.filter((key, index) => catalogKeys.includes(key) && savedOrder.indexOf(key) === index)
+            .concat(catalogKeys.filter(key => !savedOrder.includes(key)));
+        });
+        data.legacyMigrated = raw.legacyMigrated === true;
+        data.legacyImagesMigrated = raw.legacyImagesMigrated === true;
+        return data;
+      }
+
+      function healthSaveData() {
+        try {
+          localStorage.setItem(HEALTH_STORAGE_KEY, JSON.stringify(healthData));
+          return true;
+        } catch (e) {
+          showToast('健康管理を保存できませんでした');
+          return false;
+        }
+      }
+
+      function healthLegacyProfile(legacy, profileId) {
+        const profiles = legacy && Array.isArray(legacy.profiles) ? legacy.profiles : [];
+        if (profileId === 'a') return profiles.find(p => p && (p.id === 'p1' || p.name === 'Aちゃん')) || profiles[0] || null;
+        return profiles.find(p => p && (p.id === 'p2' || p.name === 'がんも' || p.name === 'がんもちゃん')) || profiles[1] || null;
+      }
+
+      function healthMigrateLegacyRecords(legacy, overwrite) {
+        if (!legacy || typeof legacy !== 'object') return false;
+        let changed = false;
+        const legacyA = healthLegacyProfile(legacy, 'a');
+        if (legacyA && healthIsDate(legacyA.birthday)) {
+          if (healthData.profiles.a.birthday !== legacyA.birthday) changed = true;
+          healthData.profiles.a.birthday = legacyA.birthday;
+        }
+        HEALTH_PROFILES.forEach(profile => {
+          const legacyProfile = healthLegacyProfile(legacy, profile.id);
+          const legacyRecords = legacy.records && legacyProfile && legacy.records[legacyProfile.id]
+            ? legacy.records[legacyProfile.id] : {};
+          Object.keys(legacyRecords || {}).forEach(date => {
+            if (!healthIsDate(date)) return;
+            const source = legacyRecords[date] || {};
+            const candidates = {};
+            if (source.ratings && typeof source.ratings === 'object') {
+              candidates.genki = source.ratings.genki;
+              candidates.appetite = source.ratings.appetite;
+              if (profile.id === 'a') candidates.poop = source.ratings.poop;
+              else if (Number(source.ratings.poop) > 0) candidates.poop = true;
+            }
+            if (source.checks && typeof source.checks === 'object') {
+              healthCatalog(profile.id).filter(item => item.type === 'check').forEach(item => {
+                if (source.checks[item.label] === true) candidates[item.key] = true;
+              });
+            }
+            if (profile.id === 'a' && source.water !== '' && source.water !== undefined) candidates.water = source.water;
+            if (source.memo) candidates.memo = source.memo;
+            healthCatalog(profile.id).forEach(item => {
+              if (!Object.prototype.hasOwnProperty.call(candidates, item.key)) return;
+              const value = healthSanitizeValue(item, candidates[item.key]);
+              if (value === undefined) return;
+              if (!healthData.records[profile.id][date]) healthData.records[profile.id][date] = {};
+              if (overwrite || healthData.records[profile.id][date][item.key] === undefined) {
+                if (healthData.records[profile.id][date][item.key] !== value) changed = true;
+                healthData.records[profile.id][date][item.key] = value;
+              }
+            });
+          });
+        });
+        return changed;
+      }
+
+      function healthLoadData() {
+        let parsed = null;
+        try {
+          const raw = localStorage.getItem(HEALTH_STORAGE_KEY);
+          if (raw) parsed = JSON.parse(raw);
+        } catch (e) {}
+        const data = healthSanitizeData(parsed);
+        return data;
+      }
+
+      let healthData = healthLoadData();
+      if (!healthData.legacyMigrated) {
+        healthMigrateLegacyRecords(state.health, false);
+        healthData.legacyMigrated = true;
+        healthSaveData();
+      }
+
+      let healthImages = [];
+      let healthImagesLoaded = false;
+      let healthImagesPromise = null;
+      const healthObjectUrls = new Map();
+
+      function healthDbOpen() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
           }
-          return `
-            <div class="health-card" style="padding:16px;">
-              <div class="row-between" style="margin-bottom:12px;">
-                <button type="button" id="hl-cal-prev" style="padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.1); color:#e2e8f0; font-size:12px;">‹ 前の月</button>
-                <span style="font-weight:700; color:#fff;">${cy}年${cm}月</span>
-                <button type="button" id="hl-cal-next" style="padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.1); color:#e2e8f0; font-size:12px;">次の月 ›</button>
-              </div>
-              <div class="keiba-cal-grid" style="text-align:center; font-size:12px; color:#94a3b8; margin-bottom:6px;">
-                <span style="color:#fb7185;">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
-              </div>
-              <div class="keiba-cal-grid">${cells}</div>
-            </div>
-          `;
-        }
+          const request = indexedDB.open(HEALTH_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(HEALTH_DB_STORE)) db.createObjectStore(HEALTH_DB_STORE, { keyPath: 'id' });
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
 
-        function renderMemoSearchTab() {
-          const q = uiState.healthMemoQuery.trim().toLowerCase();
-          const matched = Object.keys(profRecords).filter(d => profRecords[d].memo && (!q || profRecords[d].memo.toLowerCase().includes(q))).sort().reverse();
-          return `
-            <div class="stack">
-              <input type="text" id="hl-memo-search-inp" value="${escapeHtml(uiState.healthMemoQuery)}" placeholder="🔍 メモをキーワード検索..." style="background:#13232d; border-color:rgba(255,255,255,0.12); color:#fff;" />
-              ${matched.length === 0 ? `<div class="health-card" style="padding:24px; text-align:center; color:#94a3b8; font-size:13px;">該当するメモがありません</div>` : matched.map(d => `
-                <button type="button" data-hl-jump="${d}" class="health-card" style="padding:14px; text-align:left;">
-                  <div style="font-size:12px; font-weight:700; color:#89a2b2; margin-bottom:4px;">${formatSlashDate(d)}</div>
-                  <div style="font-size:14px; color:#e2e8f0; white-space:pre-line;">${escapeHtml(profRecords[d].memo)}</div>
-                </button>
-              `).join('')}
-            </div>
-          `;
+      async function healthDbAll() {
+        const db = await healthDbOpen();
+        try {
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(HEALTH_DB_STORE, 'readonly');
+            const request = tx.objectStore(HEALTH_DB_STORE).getAll();
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject(request.error);
+          });
+        } finally {
+          db.close();
         }
+      }
 
-        rootEl.innerHTML = `
-          <div class="health-shell stack">
-            <div class="row-between">
-              <h2 style="margin:0; font-size:20px; font-weight:800; color:#fff;">健康管理</h2>
-              <button type="button" id="hl-edit-profile" style="font-size:12px; font-weight:600; color:#89a2b2;">プロフィール編集</button>
+      async function healthDbPut(record) {
+        const db = await healthDbOpen();
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(HEALTH_DB_STORE, 'readwrite');
+            tx.objectStore(HEALTH_DB_STORE).put(record);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
+        } finally {
+          db.close();
+        }
+      }
+
+      async function healthDbDelete(id) {
+        const db = await healthDbOpen();
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(HEALTH_DB_STORE, 'readwrite');
+            tx.objectStore(HEALTH_DB_STORE).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
+        } finally {
+          db.close();
+        }
+      }
+
+      async function healthDbClear() {
+        const db = await healthDbOpen();
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(HEALTH_DB_STORE, 'readwrite');
+            tx.objectStore(HEALTH_DB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
+        } finally {
+          db.close();
+        }
+      }
+
+      function healthImageUrl(record) {
+        if (!record) return '';
+        if (healthObjectUrls.has(record.id)) return healthObjectUrls.get(record.id);
+        let url = '';
+        if (record.blob instanceof Blob) url = URL.createObjectURL(record.blob);
+        else if (typeof record.dataUrl === 'string') url = record.dataUrl;
+        if (url) healthObjectUrls.set(record.id, url);
+        return url;
+      }
+
+      function healthForgetImageUrl(id) {
+        const url = healthObjectUrls.get(id);
+        if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
+        healthObjectUrls.delete(id);
+      }
+
+      async function healthDataUrlToBlob(dataUrl) {
+        const comma = dataUrl.indexOf(',');
+        if (comma < 0) throw new Error('Invalid data URL');
+        const header = dataUrl.slice(0, comma);
+        const mime = (header.match(/^data:([^;]+)/) || [])[1] || 'application/octet-stream';
+        const payload = dataUrl.slice(comma + 1);
+        if (/;base64$/i.test(header)) {
+          const binary = atob(payload);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return new Blob([bytes], { type: mime });
+        }
+        return new Blob([decodeURIComponent(payload)], { type: mime });
+      }
+
+      async function healthMigrateLegacyImages(legacy) {
+        if (!legacy || typeof legacy !== 'object') return;
+        for (const profile of HEALTH_PROFILES) {
+          const legacyProfile = healthLegacyProfile(legacy, profile.id);
+          if (legacyProfile && typeof legacyProfile.avatarImg === 'string' && legacyProfile.avatarImg.startsWith('data:image/')) {
+            const existingIcon = healthImages.find(image => image.kind === 'icon' && image.profile === profile.id);
+            if (!existingIcon) {
+              const blob = await healthDataUrlToBlob(legacyProfile.avatarImg);
+              const record = {
+                id: `legacy-icon-${profile.id}`, kind: 'icon', profile: profile.id, date: '', blob,
+                createdAt: 0, order: 0
+              };
+              await healthDbPut(record);
+              healthImages = healthImages.filter(image => image.id !== record.id).concat(record);
+            }
+          }
+          const legacyRecords = legacy.records && legacyProfile && legacy.records[legacyProfile.id]
+            ? legacy.records[legacyProfile.id] : {};
+          for (const date of Object.keys(legacyRecords || {}).sort()) {
+            if (!healthIsDate(date)) continue;
+            const photos = Array.isArray(legacyRecords[date].photos) ? legacyRecords[date].photos.slice(0, 4) : [];
+            for (let index = 0; index < photos.length; index++) {
+              const src = photos[index];
+              if (typeof src !== 'string' || !src.startsWith('data:image/')) continue;
+              const id = `legacy-photo-${profile.id}-${date}-${index}`;
+              if (healthImages.some(image => image.id === id)) continue;
+              const currentCount = healthImages.filter(image => image.kind === 'photo' && image.profile === profile.id && image.date === date).length;
+              if (currentCount >= 4) continue;
+              const blob = await healthDataUrlToBlob(src);
+              const record = {
+                id, kind: 'photo', profile: profile.id, date, blob,
+                createdAt: index, order: index
+              };
+              await healthDbPut(record);
+              healthImages.push(record);
+            }
+          }
+        }
+      }
+
+      function healthEnsureImages() {
+        if (healthImagesLoaded) return Promise.resolve(healthImages);
+        if (healthImagesPromise) return healthImagesPromise;
+        healthImagesPromise = (async () => {
+          healthImages = await healthDbAll();
+          healthImagesLoaded = true;
+          if (!healthData.legacyImagesMigrated) {
+            try {
+              await healthMigrateLegacyImages(state.health);
+              healthData.legacyImagesMigrated = true;
+              healthSaveData();
+              healthRedactLegacyImages();
+            } catch (e) {}
+          }
+          return healthImages;
+        })().catch(error => {
+          healthImagesPromise = null;
+          throw error;
+        });
+        return healthImagesPromise;
+      }
+
+      function healthRedactLegacyImages() {
+        let changed = false;
+        const legacy = state.health;
+        if (!legacy || typeof legacy !== 'object') return;
+        (legacy.profiles || []).forEach(profile => {
+          if (profile && profile.avatarImg) { profile.avatarImg = ''; changed = true; }
+        });
+        Object.values(legacy.records || {}).forEach(profileRecords => {
+          Object.values(profileRecords || {}).forEach(day => {
+            if (day && Array.isArray(day.photos) && day.photos.length) { day.photos = []; changed = true; }
+          });
+        });
+        if (changed) saveState();
+      }
+
+      function healthBlobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function healthExportImages() {
+        await healthEnsureImages();
+        const exported = [];
+        for (const image of healthImages) {
+          const blob = image.blob instanceof Blob ? image.blob : null;
+          const dataUrl = blob ? await healthBlobToDataUrl(blob) : image.dataUrl;
+          if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) continue;
+          exported.push({
+            id: image.id, kind: image.kind, profile: image.profile, date: image.date || '',
+            createdAt: image.createdAt || 0, order: image.order || 0, dataUrl
+          });
+        }
+        return exported;
+      }
+
+      async function healthReplaceImages(imported) {
+        const records = [];
+        const counts = {};
+        for (const image of Array.isArray(imported) ? imported : []) {
+          if (!image || typeof image !== 'object') continue;
+          if (!['photo', 'icon'].includes(image.kind)) continue;
+          if (!HEALTH_PROFILES.some(profile => profile.id === image.profile)) continue;
+          if (image.kind === 'photo' && !healthIsDate(image.date)) continue;
+          if (typeof image.dataUrl !== 'string' || !image.dataUrl.startsWith('data:image/')) continue;
+          const countKey = `${image.kind}:${image.profile}:${image.date || ''}`;
+          counts[countKey] = (counts[countKey] || 0) + 1;
+          if (image.kind === 'photo' && counts[countKey] > 4) continue;
+          if (image.kind === 'icon' && counts[countKey] > 1) continue;
+          records.push({
+            id: typeof image.id === 'string' && image.id ? image.id : uid('health_image'),
+            kind: image.kind, profile: image.profile, date: image.kind === 'photo' ? image.date : '',
+            blob: await healthDataUrlToBlob(image.dataUrl),
+            createdAt: Number(image.createdAt) || 0, order: Number(image.order) || 0
+          });
+        }
+        await healthDbClear();
+        for (const record of records) await healthDbPut(record);
+        healthImages.forEach(image => healthForgetImageUrl(image.id));
+        healthImages = records;
+        healthImagesLoaded = true;
+        healthImagesPromise = null;
+      }
+
+      healthEnsureImages().then(() => {
+        if (currentApp === 'health' && !document.activeElement?.closest?.('[data-th-number], [data-th-memo], #th-search-input')) render();
+      }).catch(() => {});
+
+      window.addEventListener('storage', event => {
+        if (event.key !== HEALTH_STORAGE_KEY || !event.newValue) return;
+        try {
+          healthData = healthSanitizeData(JSON.parse(event.newValue));
+          if (currentApp === 'health' && !document.activeElement?.closest?.('[data-th-number], [data-th-memo], #th-search-input')) render();
+        } catch (e) {}
+      });
+
+      function healthProfile(profileId) {
+        return HEALTH_PROFILES.find(profile => profile.id === profileId) || HEALTH_PROFILES[0];
+      }
+
+      function healthRecord(profileId, date) {
+        return (healthData.records[profileId] && healthData.records[profileId][date]) || {};
+      }
+
+      function healthSetValue(profileId, date, item, value) {
+        const clean = healthSanitizeValue(item, value);
+        if (!healthData.records[profileId]) healthData.records[profileId] = {};
+        if (clean === undefined) {
+          if (healthData.records[profileId][date]) {
+            delete healthData.records[profileId][date][item.key];
+            if (!Object.keys(healthData.records[profileId][date]).length) delete healthData.records[profileId][date];
+          }
+        } else {
+          if (!healthData.records[profileId][date]) healthData.records[profileId][date] = {};
+          healthData.records[profileId][date][item.key] = clean;
+        }
+        healthSaveData();
+      }
+
+      function healthFormatDate(dateStr, withWeekday) {
+        if (!healthIsDate(dateStr)) return '';
+        const d = new Date(dateStr + 'T00:00:00');
+        const base = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        if (!withWeekday) return base;
+        return `${base}(${['日', '月', '火', '水', '木', '金', '土'][d.getDay()]})`;
+      }
+
+      function healthShiftDate(dateStr, days) {
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + days);
+        return healthDateKey(d);
+      }
+
+      function healthAgeText(dateStr) {
+        if (!healthIsDate(dateStr)) return '';
+        const start = new Date(dateStr + 'T00:00:00');
+        const now = new Date(TODAY + 'T00:00:00');
+        let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+        if (now.getDate() < start.getDate()) months--;
+        if (months < 0) months = 0;
+        return `${Math.floor(months / 12)}歳${months % 12}カ月`;
+      }
+
+      function healthFaceSvg(level) {
+        return `<svg viewBox="0 0 24 24" aria-hidden="true">${level.svg}</svg>`;
+      }
+
+      function healthRatingFaces(value, interactive, itemKey) {
+        return HEALTH_RATING_LEVELS.map(level => {
+          const filled = value >= level.val;
+          const selected = value === level.val;
+          const attrs = interactive
+            ? `type="button" data-th-rate="${escapeHtml(itemKey)}" data-th-value="${level.val}" aria-label="${escapeHtml(level.label)}" aria-pressed="${selected}" title="${escapeHtml(level.label)}"`
+            : 'aria-hidden="true"';
+          const tag = interactive ? 'button' : 'span';
+          return `<${tag} ${attrs} class="th-face ${filled ? 'th-filled' : ''} ${selected ? 'th-selected' : ''}" style="--th-face-color:${level.color};">${healthFaceSvg(level)}</${tag}>`;
+        }).join('');
+      }
+
+      function healthValueText(item, value) {
+        if (value === undefined || value === null || value === '') return '';
+        if (item.type === 'rating') {
+          const level = HEALTH_RATING_LEVELS.find(entry => entry.val === Number(value));
+          return level ? level.label : '';
+        }
+        if (item.type === 'check') return value ? '済' : '';
+        if (item.type === 'number') return `${Number(value)} ${item.unit}`;
+        return String(value);
+      }
+
+      function healthPhotos(profileId, date) {
+        return healthImages
+          .filter(image => image.kind === 'photo' && image.profile === profileId && (!date || image.date === date))
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.order || 0) - (b.order || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+      }
+
+      function healthIcon(profileId) {
+        return healthImages.find(image => image.kind === 'icon' && image.profile === profileId) || null;
+      }
+
+      async function healthDownscaleImage(file) {
+        if (!file || !String(file.type || '').startsWith('image/') || file.size > 20 * 1024 * 1024) {
+          throw new Error('Invalid image');
+        }
+        const sourceUrl = URL.createObjectURL(file);
+        try {
+          const image = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = sourceUrl;
+          });
+          const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+          const width = Math.max(1, Math.round(image.naturalWidth * scale));
+          const height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext('2d');
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, width, height);
+          context.drawImage(image, 0, 0, width, height);
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+          if (!blob) throw new Error('Image conversion failed');
+          return blob;
+        } finally {
+          URL.revokeObjectURL(sourceUrl);
+        }
+      }
+
+      function healthConfirm(title, message, okLabel) {
+        return new Promise(resolve => {
+          modalOverlay.classList.add('th-confirm-open');
+          openModal(`
+            <h3 style="margin:0 0 10px; font-size:17px; font-weight:800;">${escapeHtml(title)}</h3>
+            ${message ? `<p style="margin:0; font-size:14px; color:#475569;">${escapeHtml(message)}</p>` : ''}
+            <div class="th-confirm-actions">
+              <button type="button" id="th-confirm-cancel" class="th-confirm-cancel">キャンセル</button>
+              <button type="button" id="th-confirm-ok" class="th-confirm-ok">${escapeHtml(okLabel)}</button>
             </div>
-            <div class="grid-2">
-              ${profiles.map(p => `
-                <button type="button" data-hl-prof="${p.id}" style="padding:8px 12px; border-radius:999px; font-size:14px; font-weight:700; ${p.id === prof.id ? 'background:#89a2b2; color:#0d1b24;' : 'border:1px solid rgba(255,255,255,0.2); color:#cbd5e1;'}">${escapeHtml(p.name)}</button>
-              `).join('')}
+          `);
+          let settled = false;
+          const finish = value => {
+            if (settled) return;
+            settled = true;
+            modalOverlay.classList.remove('th-confirm-open');
+            modalOverlay.removeEventListener('click', overlayClick);
+            closeModal();
+            resolve(value);
+          };
+          const overlayClick = event => { if (event.target === modalOverlay) finish(false); };
+          modalOverlay.addEventListener('click', overlayClick);
+          document.getElementById('th-confirm-cancel').addEventListener('click', () => finish(false));
+          document.getElementById('th-confirm-ok').addEventListener('click', () => finish(true));
+        });
+      }
+
+      let healthViewer = null;
+
+      function healthCloseViewer() {
+        const viewer = document.getElementById('th-viewer');
+        if (viewer) viewer.remove();
+        healthViewer = null;
+      }
+
+      function healthOpenViewer(items, index, context) {
+        if (!items.length) return;
+        healthViewer = {
+          items: items.slice(),
+          index: Math.max(0, Math.min(index, items.length - 1)),
+          context: context || 'day',
+          scale: 1,
+          x: 0,
+          y: 0
+        };
+        healthRenderViewer();
+      }
+
+      function healthRenderViewer() {
+        healthCloseViewerKeepState();
+        if (!healthViewer) return;
+        const item = healthViewer.items[healthViewer.index];
+        if (!item) {
+          healthViewer = null;
+          return;
+        }
+        const viewer = document.createElement('div');
+        viewer.id = 'th-viewer';
+        viewer.className = 'th-viewer';
+        viewer.setAttribute('role', 'dialog');
+        viewer.setAttribute('aria-modal', 'true');
+        viewer.setAttribute('aria-label', '写真');
+        viewer.innerHTML = `
+          <div class="th-viewer-bar">
+            <div class="th-viewer-meta">${healthFormatDate(item.date, true)} ${healthViewer.index + 1}/${healthViewer.items.length}</div>
+            <div class="th-viewer-actions">
+              ${healthViewer.context === 'history' ? '<button type="button" id="th-viewer-open-day" class="th-viewer-button">この日のシートを開く</button>' : ''}
+              <button type="button" id="th-viewer-delete" class="th-viewer-button">削除</button>
+              <button type="button" id="th-viewer-close" class="th-viewer-button" aria-label="閉じる">×</button>
             </div>
-            <div class="health-card" style="padding:16px;">
-              <div style="display:flex; align-items:center; gap:14px;">
-                <label style="width:56px; height:56px; border-radius:999px; background:rgba(255,255,255,0.1); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer; flex-shrink:0; border:1px solid rgba(255,255,255,0.2);">
-                  ${prof.avatarImg ? `<img src="${prof.avatarImg}" alt="${escapeHtml(prof.name)}" style="width:100%; height:100%; object-fit:cover;" />` : `<span>${prof.avatar || '🐾'}</span>`}
-                  <input type="file" id="hl-avatar-file" accept="image/*" class="hidden" />
-                </label>
-                <div>
-                  <div style="font-weight:800; font-size:18px; color:#fff;">${escapeHtml(prof.name)}</div>
-                  <div style="font-size:12px; color:#cbd5e1;">${calcAgeText(prof.birthday)}</div>
-                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">アイコンをタップで変更できます</div>
-                </div>
-              </div>
-              <div style="font-size:12px; color:#cbd5e1; margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">誕生日 ${prof.birthday ? prof.birthday.replace(/-/g, '/') : '未設定'}</div>
-            </div>
-            <div class="row-wrap">
-              ${[{ id: 'sheet', label: 'チェックシート' }, { id: 'calendar', label: 'カレンダー' }, { id: 'search', label: 'メモ検索' }].map(t => `
-                <button type="button" data-hl-tab="${t.id}" style="padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; ${uiState.healthTab === t.id ? 'background:#243947; color:#fff; border:1px solid rgba(255,255,255,0.2);' : 'color:#94a3b8;'}">${t.label}</button>
-              `).join('')}
-            </div>
-            ${uiState.healthTab === 'sheet' ? renderSheetTab() : uiState.healthTab === 'calendar' ? renderCalendarTab() : renderMemoSearchTab()}
+          </div>
+          <div id="th-viewer-stage" class="th-viewer-stage">
+            <button type="button" id="th-viewer-prev" class="th-viewer-nav th-viewer-prev" aria-label="前の写真" ${healthViewer.index === 0 ? 'disabled' : ''}>‹</button>
+            <img id="th-viewer-image" class="th-viewer-image" src="${escapeHtml(healthImageUrl(item))}" alt="記録写真" draggable="false" />
+            <button type="button" id="th-viewer-next" class="th-viewer-nav th-viewer-next" aria-label="次の写真" ${healthViewer.index === healthViewer.items.length - 1 ? 'disabled' : ''}>›</button>
           </div>
         `;
+        document.body.appendChild(viewer);
+        healthBindViewer(viewer);
+      }
 
-        rootEl.querySelectorAll('[data-hl-prof]').forEach(b => b.addEventListener('click', () => { uiState.healthProfileId = b.dataset.hlProf; render(); }));
-        const avatarInput = document.getElementById('hl-avatar-file');
-        if (avatarInput) avatarInput.addEventListener('change', (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = () => { prof.avatarImg = r.result; saveState(); render(); showToast('アイコンを変更しました'); };
-          r.readAsDataURL(f);
-        });
-        document.getElementById('hl-edit-profile').addEventListener('click', () => {
-          openModal(`
-            <div class="row-between" style="margin-bottom:14px;"><h3 style="margin:0; font-size:17px; font-weight:700;">プロフィール編集</h3><button type="button" id="hp-close" style="font-size:18px; color:#64748b;">✕</button></div>
-            <form id="form-hp">
-              <div class="form-group"><label class="form-label">名前</label><input type="text" id="hp-name" value="${escapeHtml(prof.name)}" required /></div>
-              <div class="form-group"><label class="form-label">誕生日</label><input type="date" id="hp-bday" value="${escapeHtml(prof.birthday || '')}" /></div>
-              <button type="submit" class="btn-primary" style="background:#5b7688;">保存する</button>
-            </form>
-          `);
-          document.getElementById('hp-close').addEventListener('click', closeModal);
-          document.getElementById('form-hp').addEventListener('submit', (e) => {
-            e.preventDefault();
-            prof.name = document.getElementById('hp-name').value.trim();
-            prof.birthday = document.getElementById('hp-bday').value;
-            saveState(); closeModal(); render(); showToast('プロフィールを更新しました');
-          });
-        });
-        rootEl.querySelectorAll('[data-hl-tab]').forEach(b => b.addEventListener('click', () => { uiState.healthTab = b.dataset.hlTab; render(); }));
+      function healthCloseViewerKeepState() {
+        const viewer = document.getElementById('th-viewer');
+        if (viewer) viewer.remove();
+      }
 
-        if (uiState.healthTab === 'sheet') {
-          function shiftDay(delta) {
-            const d = new Date(curDate + 'T00:00:00');
-            d.setDate(d.getDate() + delta);
-            uiState.healthDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            render();
-          }
-          document.getElementById('hl-prev-day').addEventListener('click', () => shiftDay(-1));
-          document.getElementById('hl-next-day').addEventListener('click', () => shiftDay(1));
-          document.getElementById('hl-today-btn').addEventListener('click', () => { uiState.healthDate = TODAY; render(); });
-          rootEl.querySelectorAll('[data-hl-rate]').forEach(b => b.addEventListener('click', () => {
-            const k = b.dataset.hlRate, v = Number(b.dataset.hlVal);
-            rec.ratings[k] = rec.ratings[k] === v ? 0 : v;
-            saveState(); render();
-          }));
-          rootEl.querySelectorAll('[data-hl-check]').forEach(b => b.addEventListener('click', () => {
-            const k = b.dataset.hlCheck;
-            rec.checks[k] = !rec.checks[k];
-            saveState(); render();
-          }));
-          document.getElementById('hl-water-input').addEventListener('input', (e) => { rec.water = e.target.value === '' ? '' : Number(e.target.value); saveState(); });
-          document.getElementById('hl-memo-input').addEventListener('input', (e) => { rec.memo = e.target.value; saveState(); });
-          const photoInput = document.getElementById('hl-photo-file');
-          if (photoInput) photoInput.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files || []).slice(0, 4 - (rec.photos || []).length);
-            if (!files.length) return;
-            let loaded = 0;
-            files.forEach(file => {
-              const r = new FileReader();
-              r.onload = () => {
-                if (!rec.photos) rec.photos = [];
-                if (rec.photos.length < 4) rec.photos.push(r.result);
-                if (++loaded === files.length) { saveState(); render(); showToast('写真を追加しました'); }
-              };
-              r.readAsDataURL(file);
-            });
-          });
-          rootEl.querySelectorAll('[data-hl-del-photo]').forEach(b => b.addEventListener('click', () => { rec.photos.splice(Number(b.dataset.hlDelPhoto), 1); saveState(); render(); }));
-          rootEl.querySelectorAll('[data-hl-hist]').forEach(b => b.addEventListener('click', () => {
-            const hKey = b.dataset.hlHist, hLabel = b.dataset.hlHistLabel;
-            const rows = Object.keys(profRecords).sort().reverse().map(d => {
-              const r = profRecords[d];
-              let vt = '';
-              if (hKey === 'water' && r.water !== '' && r.water !== undefined) vt = `${Number(r.water).toLocaleString()} ml`;
-              else if (hKey === 'memo' && r.memo) vt = r.memo;
-              else if (hKey === 'photos' && (r.photos || []).length > 0) vt = `${r.photos.length}枚`;
-              else if (hKey.startsWith('check:')) {
-                const ck = hKey.slice(6);
-                if (r.checks && r.checks[ck] !== undefined) vt = r.checks[ck] ? '✓ 完了' : '未';
-              } else if (r.ratings && r.ratings[hKey]) {
-                const lv = ratingLevels.find(l => l.val === r.ratings[hKey]);
-                vt = lv ? lv.label : '';
+      function healthViewerMove(delta) {
+        if (!healthViewer) return;
+        const next = healthViewer.index + delta;
+        if (next < 0 || next >= healthViewer.items.length) return;
+        healthViewer.index = next;
+        healthViewer.scale = 1;
+        healthViewer.x = 0;
+        healthViewer.y = 0;
+        healthRenderViewer();
+      }
+
+      function healthBindViewer(viewer) {
+        const stage = viewer.querySelector('#th-viewer-stage');
+        const image = viewer.querySelector('#th-viewer-image');
+        const applyTransform = () => {
+          image.style.transform = `translate(${healthViewer.x}px, ${healthViewer.y}px) scale(${healthViewer.scale})`;
+        };
+        applyTransform();
+        viewer.querySelector('#th-viewer-close').addEventListener('click', healthCloseViewer);
+        viewer.querySelector('#th-viewer-prev').addEventListener('click', () => healthViewerMove(-1));
+        viewer.querySelector('#th-viewer-next').addEventListener('click', () => healthViewerMove(1));
+        const openDay = viewer.querySelector('#th-viewer-open-day');
+        if (openDay) openDay.addEventListener('click', () => {
+          const item = healthViewer.items[healthViewer.index];
+          uiState.healthProfileId = item.profile;
+          uiState.healthDate = item.date;
+          uiState.healthTab = 'sheet';
+          uiState.healthView = 'tabs';
+          healthCloseViewer();
+          render();
+        });
+        viewer.querySelector('#th-viewer-delete').addEventListener('click', async () => {
+          const item = healthViewer.items[healthViewer.index];
+          const confirmed = await healthConfirm('削除しますか？', '', '削除');
+          if (!confirmed) return;
+          try {
+            await healthDbDelete(item.id);
+            healthImages = healthImages.filter(imageRecord => imageRecord.id !== item.id);
+            healthForgetImageUrl(item.id);
+            if (healthViewer) {
+              healthViewer.items = healthViewer.items.filter(imageRecord => imageRecord.id !== item.id);
+              if (!healthViewer.items.length) healthCloseViewer();
+              else {
+                healthViewer.index = Math.min(healthViewer.index, healthViewer.items.length - 1);
+                healthViewer.scale = 1;
+                healthViewer.x = 0;
+                healthViewer.y = 0;
+                healthRenderViewer();
               }
-              return vt ? `<div class="row-between" style="padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px;"><span style="color:#64748b;">${formatSlashDate(d)}</span><span style="font-weight:700;">${escapeHtml(vt)}</span></div>` : '';
-            }).filter(Boolean);
-            openModal(`<div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:16px; font-weight:700;">${escapeHtml(prof.name)}・${escapeHtml(hLabel)}の履歴</h3><button type="button" id="hh-close" style="font-size:18px; color:#64748b;">✕</button></div><div>${rows.length ? rows.join('') : '<p style="color:#94a3b8; text-align:center;">履歴はまだありません</p>'}</div>`);
-            document.getElementById('hh-close').addEventListener('click', closeModal);
-          }));
-          document.getElementById('hl-manage-items').addEventListener('click', () => {
-            openModal(`
-              <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:16px; font-weight:700;">チェック項目の編集</h3><button type="button" id="hci-close" style="font-size:18px; color:#64748b;">✕</button></div>
-              <form id="form-hci" style="display:flex; gap:8px; margin-bottom:12px;">
-                <input type="text" id="hci-new" placeholder="新しい項目（例：ビタミンC）" required />
-                <button type="submit" class="btn-primary" style="width:auto; background:#5b7688; flex-shrink:0;">追加</button>
-              </form>
-              <div class="stack">${state.health.checkItems.map((ci, i) => `<div class="row-between" style="padding:8px 12px; background:#f8fafc; border-radius:10px; font-size:13px;"><span>${escapeHtml(ci)}</span><button type="button" data-hci-del="${i}" style="color:#e11d48; font-weight:700; font-size:12px;">削除</button></div>`).join('')}</div>
-            `);
-            document.getElementById('hci-close').addEventListener('click', closeModal);
-            document.getElementById('form-hci').addEventListener('submit', (e) => {
-              e.preventDefault();
-              const val = document.getElementById('hci-new').value.trim();
-              if (val && !state.health.checkItems.includes(val)) { state.health.checkItems.push(val); saveState(); closeModal(); render(); showToast('項目を追加しました'); }
+            }
+            if (currentApp === 'health') render();
+          } catch (e) {
+            showToast('写真を削除できませんでした');
+          }
+        });
+
+        const pointers = new Map();
+        let startX = 0;
+        let startY = 0;
+        let startImageX = 0;
+        let startImageY = 0;
+        let startDistance = 0;
+        let startScale = 1;
+        let moved = false;
+        let lastTapAt = 0;
+        let lastTapX = 0;
+        let lastTapY = 0;
+
+        stage.addEventListener('pointerdown', event => {
+          if (event.target.closest('button')) return;
+          stage.setPointerCapture(event.pointerId);
+          pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          if (pointers.size === 1) {
+            startX = event.clientX;
+            startY = event.clientY;
+            startImageX = healthViewer.x;
+            startImageY = healthViewer.y;
+            moved = false;
+          } else if (pointers.size === 2) {
+            const points = Array.from(pointers.values());
+            startDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+            startScale = healthViewer.scale;
+            moved = true;
+          }
+        });
+        stage.addEventListener('pointermove', event => {
+          if (!pointers.has(event.pointerId)) return;
+          pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          if (pointers.size === 2) {
+            const points = Array.from(pointers.values());
+            const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+            if (startDistance > 0) {
+              healthViewer.scale = Math.max(1, Math.min(4, startScale * distance / startDistance));
+              if (healthViewer.scale === 1) {
+                healthViewer.x = 0;
+                healthViewer.y = 0;
+              }
+              applyTransform();
+            }
+            moved = true;
+            return;
+          }
+          const dx = event.clientX - startX;
+          const dy = event.clientY - startY;
+          if (Math.hypot(dx, dy) > 6) moved = true;
+          if (healthViewer.scale > 1) {
+            healthViewer.x = startImageX + dx;
+            healthViewer.y = startImageY + dy;
+            applyTransform();
+          }
+        });
+        const finishPointer = event => {
+          if (!pointers.has(event.pointerId)) return;
+          const wasPinch = pointers.size > 1;
+          pointers.delete(event.pointerId);
+          if (wasPinch) {
+            const remaining = Array.from(pointers.values())[0];
+            if (remaining) {
+              startX = remaining.x;
+              startY = remaining.y;
+              startImageX = healthViewer.x;
+              startImageY = healthViewer.y;
+            }
+            return;
+          }
+          const dx = event.clientX - startX;
+          const dy = event.clientY - startY;
+          if (!moved) {
+            const now = Date.now();
+            if (now - lastTapAt < 350 && Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 40) {
+              healthViewer.scale = healthViewer.scale > 1 ? 1 : 2.5;
+              healthViewer.x = 0;
+              healthViewer.y = 0;
+              applyTransform();
+              lastTapAt = 0;
+            } else {
+              lastTapAt = now;
+              lastTapX = event.clientX;
+              lastTapY = event.clientY;
+            }
+            return;
+          }
+          if (healthViewer.scale === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            healthViewerMove(dx < 0 ? 1 : -1);
+          }
+        };
+        stage.addEventListener('pointerup', finishPointer);
+        stage.addEventListener('pointercancel', finishPointer);
+        stage.addEventListener('wheel', event => {
+          event.preventDefault();
+          const factor = event.deltaY < 0 ? 1.12 : 0.89;
+          healthViewer.scale = Math.max(1, Math.min(4, healthViewer.scale * factor));
+          if (healthViewer.scale === 1) {
+            healthViewer.x = 0;
+            healthViewer.y = 0;
+          }
+          applyTransform();
+        }, { passive: false });
+        viewer.addEventListener('keydown', event => {
+          if (event.key === 'Escape') healthCloseViewer();
+          if (event.key === 'ArrowLeft') healthViewerMove(-1);
+          if (event.key === 'ArrowRight') healthViewerMove(1);
+        });
+        viewer.tabIndex = -1;
+        viewer.focus({ preventScroll: true });
+      }
+
+      function healthCsvEscape(value) {
+        let text = String(value === undefined || value === null ? '' : value);
+        if (/^\s*[=+\-@]/.test(text)) text = `'${text}`;
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      }
+
+      function healthBuildCsv() {
+        const rows = [['日付', '対象', '項目', '値']];
+        const dates = Array.from(new Set(HEALTH_PROFILES.flatMap(profile => Object.keys(healthData.records[profile.id] || {})))).sort();
+        dates.forEach(date => {
+          HEALTH_PROFILES.forEach(profile => {
+            const day = healthRecord(profile.id, date);
+            healthCatalog(profile.id).forEach(item => {
+              if (day[item.key] === undefined) return;
+              rows.push([healthFormatDate(date, false), profile.name, item.label, healthValueText(item, day[item.key])]);
             });
-            modalBox.querySelectorAll('[data-hci-del]').forEach(b => b.addEventListener('click', () => { state.health.checkItems.splice(Number(b.dataset.hciDel), 1); saveState(); closeModal(); render(); }));
           });
+        });
+        return '\uFEFF' + rows.map(row => row.map(healthCsvEscape).join(',')).join('\r\n') + '\r\n';
+      }
+
+      async function healthDownloadCsv() {
+        const filename = `健康管理_${TODAY}.csv`;
+        const blob = new Blob([healthBuildCsv()], { type: 'text/csv;charset=utf-8' });
+        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (isTouch && navigator.share && typeof File !== 'undefined') {
+          const file = new File([blob], filename, { type: 'text/csv;charset=utf-8' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: filename });
+              return;
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
         }
-        if (uiState.healthTab === 'calendar') {
-          const [cy, cm] = uiState.healthCalMonth.split('-').map(Number);
-          document.getElementById('hl-cal-prev').addEventListener('click', () => { const d = new Date(cy, cm - 2, 1); uiState.healthCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
-          document.getElementById('hl-cal-next').addEventListener('click', () => { const d = new Date(cy, cm, 1); uiState.healthCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
-          rootEl.querySelectorAll('[data-hl-cal-day]').forEach(b => b.addEventListener('click', () => { uiState.healthDate = b.dataset.hlCalDay; uiState.healthTab = 'sheet'; render(); }));
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function healthOrderedItems(profileId) {
+        const order = healthData.orders[profileId] || [];
+        return order.map(key => healthItem(profileId, key)).filter(Boolean);
+      }
+
+      function healthPreviousNumeric(profileId, date, item) {
+        const dates = Object.keys(healthData.records[profileId] || {})
+          .filter(candidate => candidate < date && healthRecord(profileId, candidate)[item.key] !== undefined)
+          .sort()
+          .reverse();
+        if (!dates.length) return null;
+        return { date: dates[0], value: healthRecord(profileId, dates[0])[item.key] };
+      }
+
+      function healthRenderItem(profileId, date, item) {
+        const day = healthRecord(profileId, date);
+        const value = day[item.key];
+        let control = '';
+        if (item.type === 'rating') {
+          const level = HEALTH_RATING_LEVELS.find(entry => entry.val === value);
+          control = `
+            <div class="th-rating-row">
+              <div class="th-faces" role="group" aria-label="${escapeHtml(item.label)}">${healthRatingFaces(value || 0, true, item.key)}</div>
+              <span class="th-rating-label">${level ? escapeHtml(level.label) : ''}</span>
+            </div>`;
+        } else if (item.type === 'check') {
+          control = `
+            <div class="th-check-row">
+              <button type="button" class="th-check-button" data-th-check="${escapeHtml(item.key)}" role="checkbox" aria-checked="${value === true}" aria-label="${escapeHtml(item.label)}">✓</button>
+              <span class="th-check-label th-item-label" data-th-drag-label>${escapeHtml(item.label)}</span>
+            </div>`;
+          return `
+            <div class="th-item" data-th-item="${escapeHtml(item.key)}">
+              <div class="th-item-head" style="margin-bottom:0;">
+                <div style="flex:1; min-width:0;">${control}</div>
+                <button type="button" class="th-history-link" data-th-history="${escapeHtml(item.key)}">履歴 ›</button>
+              </div>
+            </div>`;
+        } else if (item.type === 'number') {
+          const previous = healthPreviousNumeric(profileId, date, item);
+          control = `
+            <div class="th-number-row">
+              <input class="th-number-input" data-th-number="${escapeHtml(item.key)}" type="number" inputmode="decimal" step="${escapeHtml(item.step || '1')}" value="${value === undefined ? '' : escapeHtml(value)}" aria-label="${escapeHtml(item.label)}" />
+              <span class="th-unit">${escapeHtml(item.unit)}</span>
+            </div>
+            ${previous ? `<div class="th-previous">前回: ${healthFormatDate(previous.date, false)} ${escapeHtml(healthValueText(item, previous.value))}</div>` : ''}`;
+        } else if (item.type === 'memo') {
+          control = `<textarea class="th-memo-input" data-th-memo rows="3" aria-label="メモ">${escapeHtml(value || '')}</textarea>`;
         }
-        if (uiState.healthTab === 'search') {
-          document.getElementById('hl-memo-search-inp').addEventListener('input', (e) => {
-            uiState.healthMemoQuery = e.target.value;
-            const pos = e.target.selectionStart;
+        return `
+          <div class="th-item" data-th-item="${escapeHtml(item.key)}">
+            <div class="th-item-head">
+              <span class="th-item-label" data-th-drag-label>${escapeHtml(item.label)}</span>
+              <button type="button" class="th-history-link" data-th-history="${escapeHtml(item.key)}">履歴 ›</button>
+            </div>
+            ${control}
+          </div>`;
+      }
+
+      function healthRenderSheet(profileId, date) {
+        const photos = healthPhotos(profileId, date);
+        return `
+          <div class="th-card th-datebar">
+            <button type="button" id="th-prev-day" class="th-arrow" aria-label="前日">‹</button>
+            <div class="th-date-center">
+              <div class="th-date">${healthFormatDate(date, true)}</div>
+              <button type="button" id="th-today" class="th-today">今日</button>
+            </div>
+            <button type="button" id="th-next-day" class="th-arrow" aria-label="翌日">›</button>
+          </div>
+          <div class="th-card th-items" id="th-items">
+            ${healthOrderedItems(profileId).map(item => healthRenderItem(profileId, date, item)).join('')}
+          </div>
+          <div class="th-card th-photo-card">
+            <div class="th-photo-head">
+              <span class="th-photo-title">写真</span>
+              <span class="th-photo-meta">
+                <span>${photos.length}/4枚</span>
+                <button type="button" class="th-history-link" id="th-photo-history">履歴 ›</button>
+              </span>
+            </div>
+            ${photos.length ? `<div class="th-photo-grid">${photos.map((photo, index) => `
+              <button type="button" class="th-photo-thumb" data-th-photo-index="${index}" aria-label="写真を開く">
+                <img src="${escapeHtml(healthImageUrl(photo))}" alt="記録写真" />
+              </button>`).join('')}</div>` : ''}
+            ${photos.length < 4 ? `
+              <label class="th-add-photo">
+                <span>写真を追加</span>
+                <input type="file" id="th-photo-file" accept="image/*" multiple class="hidden" />
+              </label>` : ''}
+          </div>`;
+      }
+
+      function healthCalendarCells(profileId, month, item, selectedDate) {
+        const [year, monthNumber] = month.split('-').map(Number);
+        const firstDay = new Date(year, monthNumber - 1, 1).getDay();
+        const daysInMonth = new Date(year, monthNumber, 0).getDate();
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) cells += '<span></span>';
+        for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber++) {
+          const date = `${year}-${String(monthNumber).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`;
+          const weekday = new Date(date + 'T00:00:00').getDay();
+          const value = healthRecord(profileId, date)[item.key];
+          let valueHtml = '';
+          if (value !== undefined) {
+            if (item.type === 'rating') {
+              const level = HEALTH_RATING_LEVELS.find(entry => entry.val === value);
+              if (level) valueHtml = `<span class="th-mini-face" style="background:${level.color};" aria-label="${escapeHtml(level.label)}">${healthFaceSvg(level)}</span>`;
+            } else if (item.type === 'check') {
+              valueHtml = '<span aria-label="済">✓</span>';
+            } else if (item.type === 'number') {
+              valueHtml = escapeHtml(healthValueText(item, value));
+            } else if (item.type === 'memo') {
+              valueHtml = '<span class="th-dot" aria-label="メモあり"></span>';
+            }
+          }
+          cells += `
+            <button type="button" class="th-day ${weekday === 0 ? 'th-sunday' : ''} ${weekday === 6 ? 'th-saturday' : ''} ${date === selectedDate ? 'th-selected-day' : ''} ${date === TODAY ? 'th-today-day' : ''}" data-th-calendar-day="${date}" aria-label="${healthFormatDate(date, true)}">
+              <span class="th-day-number">${dayNumber}</span>
+              <span class="th-day-value">${valueHtml}</span>
+            </button>`;
+        }
+        return cells;
+      }
+
+      function healthRenderCalendar(profileId, month, item, selectedDate, prefix) {
+        const [year, monthNumber] = month.split('-').map(Number);
+        return `
+          <div class="th-card th-calendar">
+            <div class="th-monthbar">
+              <button type="button" class="th-month-button" data-th-month-prev="${prefix}">‹ 前の月</button>
+              <span class="th-month-title">${year}年${monthNumber}月</span>
+              <button type="button" class="th-month-button" data-th-month-next="${prefix}">次の月 ›</button>
+            </div>
+            <div class="th-weekdays" aria-hidden="true">
+              <span class="th-sunday">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="th-saturday">土</span>
+            </div>
+            <div class="th-days">${healthCalendarCells(profileId, month, item, selectedDate)}</div>
+          </div>`;
+      }
+
+      function healthRenderItemSelector(profileId, selectedKey, open, prefix) {
+        const item = healthItem(profileId, selectedKey) || healthCatalog(profileId)[0];
+        return `
+          <div class="th-card">
+            <button type="button" class="th-selector" data-th-selector="${prefix}" aria-expanded="${open}">
+              <span><span class="th-selector-name">${escapeHtml(item.label)}</span><span class="th-selector-period">全期間</span></span>
+              <span class="th-selector-chevron" aria-hidden="true">${open ? '⌃' : '⌄'}</span>
+            </button>
+            ${open ? `<div class="th-chips">${healthCatalog(profileId).map(candidate => `
+              <button type="button" class="th-chip" data-th-chip="${prefix}:${escapeHtml(candidate.key)}" aria-pressed="${candidate.key === item.key}">${escapeHtml(candidate.label)}</button>
+            `).join('')}</div>` : ''}
+          </div>`;
+      }
+
+      function healthRenderCalendarTab(profileId) {
+        const item = healthItem(profileId, uiState.healthCalendarItem) || healthCatalog(profileId)[0];
+        uiState.healthCalendarItem = item.key;
+        return `
+          ${healthRenderItemSelector(profileId, item.key, uiState.healthCalendarSelectorOpen, 'calendar')}
+          ${healthRenderCalendar(profileId, uiState.healthCalMonth, item, uiState.healthDate, 'calendar')}`;
+      }
+
+      function healthRenderMemoSearch() {
+        const query = uiState.healthMemoSubmittedQuery.trim().toLowerCase();
+        const results = [];
+        if (query) {
+          HEALTH_PROFILES.forEach(profile => {
+            Object.keys(healthData.records[profile.id] || {}).forEach(date => {
+              const memo = healthRecord(profile.id, date).memo;
+              if (typeof memo === 'string' && memo.toLowerCase().includes(query)) {
+                results.push({ profileId: profile.id, profileName: profile.name, date, memo });
+              }
+            });
+          });
+          results.sort((a, b) => b.date.localeCompare(a.date) || a.profileId.localeCompare(b.profileId));
+        }
+        const shown = results.slice(0, 200);
+        return `
+          <form id="th-search-form" class="th-search-form">
+            <input id="th-search-input" class="th-search-input" type="search" value="${escapeHtml(uiState.healthMemoQuery)}" aria-label="メモ検索" />
+            <button type="submit" class="th-search-button">検索</button>
+          </form>
+          ${query ? (shown.length ? shown.map(result => `
+            <button type="button" class="th-card th-search-result" data-th-search-result="${result.profileId}:${result.date}">
+              <span class="th-search-meta"><span>${healthFormatDate(result.date, true)}</span><span class="th-profile-badge">${escapeHtml(result.profileName)}</span></span>
+              <span class="th-search-text">${escapeHtml(result.memo)}</span>
+            </button>`).join('') : '<div class="th-card th-empty">該当するメモがありません</div>') : ''}`;
+      }
+
+      function healthRenderItemHistory(profileId) {
+        const item = healthItem(profileId, uiState.healthHistoryItem) || healthCatalog(profileId)[0];
+        uiState.healthHistoryItem = item.key;
+        const profile = healthProfile(profileId);
+        const dates = Object.keys(healthData.records[profileId] || {})
+          .filter(date => healthRecord(profileId, date)[item.key] !== undefined)
+          .sort()
+          .reverse();
+        return `
+          <div class="th-back-row">
+            <button type="button" class="th-back" data-th-back>‹ 戻る</button>
+            <h2 class="th-history-title">${escapeHtml(item.label)}・${escapeHtml(profile.name)}</h2>
+          </div>
+          ${healthRenderItemSelector(profileId, item.key, uiState.healthHistorySelectorOpen, 'history')}
+          ${healthRenderCalendar(profileId, uiState.healthHistoryMonth, item, uiState.healthDate, 'history')}
+          <div class="th-card th-record-list">
+            ${dates.length ? dates.map(date => {
+              const value = healthRecord(profileId, date)[item.key];
+              let valueHtml = '';
+              if (item.type === 'rating') {
+                const level = HEALTH_RATING_LEVELS.find(entry => entry.val === value);
+                valueHtml = `<span class="th-record-rating"><span class="th-record-faces">${healthRatingFaces(value, false, item.key)}</span><span>${level ? escapeHtml(level.label) : ''}</span></span>`;
+              } else if (item.type === 'check') {
+                valueHtml = '<span aria-label="済">✓</span>';
+              } else {
+                valueHtml = escapeHtml(healthValueText(item, value));
+              }
+              return `
+                <button type="button" class="th-record-row" data-th-record-day="${date}">
+                  <span class="th-record-date">${healthFormatDate(date, true)}</span>
+                  <span class="th-record-value">${valueHtml}</span>
+                </button>`;
+            }).join('') : '<div class="th-empty">記録がありません</div>'}
+          </div>`;
+      }
+
+      function healthRenderPhotoHistory(profileId) {
+        const profile = healthProfile(profileId);
+        const photos = healthPhotos(profileId).slice().sort((a, b) =>
+          b.date.localeCompare(a.date) || (a.order || 0) - (b.order || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+        const groups = [];
+        photos.forEach(photo => {
+          let group = groups.find(entry => entry.date === photo.date);
+          if (!group) {
+            group = { date: photo.date, photos: [] };
+            groups.push(group);
+          }
+          group.photos.push(photo);
+        });
+        let flatIndex = 0;
+        return `
+          <div class="th-back-row">
+            <button type="button" class="th-back" data-th-back>‹ 戻る</button>
+            <h2 class="th-history-title">写真・${escapeHtml(profile.name)}</h2>
+          </div>
+          ${groups.length ? groups.map(group => `
+            <div class="th-card th-photo-history-group">
+              <button type="button" class="th-photo-history-date" data-th-record-day="${group.date}">${healthFormatDate(group.date, true)}</button>
+              <div class="th-photo-grid">
+                ${group.photos.map(photo => {
+                  const index = flatIndex++;
+                  return `<button type="button" class="th-photo-thumb" data-th-history-photo-index="${index}" aria-label="写真を開く"><img src="${escapeHtml(healthImageUrl(photo))}" alt="記録写真" /></button>`;
+                }).join('')}
+              </div>
+            </div>`).join('') : '<div class="th-card th-empty">写真がありません</div>'}`;
+      }
+
+      function renderHealth() {
+        if (!HEALTH_PROFILES.some(profile => profile.id === uiState.healthProfileId)) uiState.healthProfileId = 'a';
+        if (!healthIsDate(uiState.healthDate)) uiState.healthDate = TODAY;
+        if (!/^\d{4}-\d{2}$/.test(uiState.healthCalMonth || '')) uiState.healthCalMonth = uiState.healthDate.slice(0, 7);
+        if (!/^\d{4}-\d{2}$/.test(uiState.healthHistoryMonth || '')) uiState.healthHistoryMonth = uiState.healthDate.slice(0, 7);
+        const profileId = uiState.healthProfileId;
+        const profile = healthProfile(profileId);
+        const icon = healthIcon(profileId);
+        const profileMeta = profileId === 'a'
+          ? `${healthAgeText(healthData.profiles.a.birthday)}<br />誕生日 ${healthFormatDate(healthData.profiles.a.birthday, false)}`
+          : `${healthAgeText(healthData.profiles.ganmo.joined)}<br />家族に迎えた日 ${healthFormatDate(healthData.profiles.ganmo.joined, false)}`;
+        let content = '';
+        if (uiState.healthView === 'itemHistory') content = healthRenderItemHistory(profileId);
+        else if (uiState.healthView === 'photoHistory') content = healthRenderPhotoHistory(profileId);
+        else if (uiState.healthTab === 'calendar') content = healthRenderCalendarTab(profileId);
+        else if (uiState.healthTab === 'search') content = healthRenderMemoSearch();
+        else content = healthRenderSheet(profileId, uiState.healthDate);
+
+        rootEl.innerHTML = `
+          <div class="th-shell">
+            <div class="th-inner">
+              <h1 class="th-title">健康管理</h1>
+              <div class="th-profile-tabs" role="tablist" aria-label="プロフィール">
+                ${HEALTH_PROFILES.map(candidate => `
+                  <button type="button" class="th-profile-tab" data-th-profile="${candidate.id}" role="tab" aria-selected="${candidate.id === profileId}">${escapeHtml(candidate.name)}</button>
+                `).join('')}
+              </div>
+              <div class="th-card th-profile-card">
+                <button type="button" id="th-icon-button" class="th-icon-button" aria-label="${escapeHtml(profile.name)}のアイコンを変更">
+                  ${icon ? `<img src="${escapeHtml(healthImageUrl(icon))}" alt="" />` : '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="7" cy="7" r="2.4" fill="currentColor"/><circle cx="12" cy="5.8" r="2.4" fill="currentColor"/><circle cx="17" cy="7" r="2.4" fill="currentColor"/><path d="M12 10c3.7 0 6.5 2.8 6.5 6.1 0 2.2-1.7 3.7-4 3.7-1 0-1.6-.3-2.5-.3s-1.5.3-2.5.3c-2.3 0-4-1.5-4-3.7C5.5 12.8 8.3 10 12 10z" fill="currentColor"/></svg>'}
+                </button>
+                <input type="file" id="th-icon-file" accept="image/*" class="hidden" />
+                <div>
+                  <div class="th-profile-name">${escapeHtml(profile.name)}</div>
+                  <div class="th-profile-meta">${profileMeta}</div>
+                </div>
+              </div>
+              ${uiState.healthView === 'tabs' ? `
+                <div class="th-tabs" role="tablist" aria-label="健康管理">
+                  ${[
+                    { id: 'sheet', label: 'チェックシート' },
+                    { id: 'calendar', label: 'カレンダー' },
+                    { id: 'search', label: 'メモ検索' }
+                  ].map(tab => `<button type="button" class="th-tab" data-th-tab="${tab.id}" role="tab" aria-selected="${uiState.healthTab === tab.id}">${tab.label}</button>`).join('')}
+                </div>` : ''}
+              ${content}
+            </div>
+            <button type="button" id="th-csv" class="th-csv-button" aria-label="CSVをダウンロード" title="CSV">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            </button>
+          </div>`;
+
+        healthBindHealth(profileId);
+        if (!healthImagesLoaded) {
+          healthEnsureImages().then(() => {
+            if (currentApp === 'health' && !document.activeElement?.closest?.('[data-th-number], [data-th-memo], #th-search-input')) render();
+          }).catch(() => {});
+        }
+      }
+
+      function healthOpenDay(profileId, date) {
+        uiState.healthProfileId = profileId;
+        uiState.healthDate = date;
+        uiState.healthTab = 'sheet';
+        uiState.healthView = 'tabs';
+        render();
+      }
+
+      function healthShiftMonth(month, delta) {
+        const [year, monthNumber] = month.split('-').map(Number);
+        const date = new Date(year, monthNumber - 1 + delta, 1);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function healthBindReorder(profileId) {
+        const container = document.getElementById('th-items');
+        if (!container) return;
+        container.querySelectorAll('[data-th-item]').forEach(row => {
+          const label = row.querySelector('[data-th-drag-label]');
+          if (!label) return;
+          let pointerId = null;
+          let pointerType = '';
+          let startX = 0;
+          let startY = 0;
+          let dragging = false;
+          let longPressTimer = null;
+          let suppressClick = false;
+
+          const beginDrag = () => {
+            dragging = true;
+            suppressClick = true;
+            row.classList.add('th-dragging');
+            try { label.setPointerCapture(pointerId); } catch (e) {}
+          };
+          const finishDrag = () => {
+            if (longPressTimer) clearTimeout(longPressTimer);
+            longPressTimer = null;
+            if (dragging) {
+              const order = Array.from(container.querySelectorAll('[data-th-item]')).map(entry => entry.dataset.thItem);
+              healthData.orders[profileId] = order;
+              healthSaveData();
+            }
+            dragging = false;
+            pointerId = null;
+            row.classList.remove('th-dragging');
+            row.style.transform = '';
+          };
+
+          label.addEventListener('pointerdown', event => {
+            if (event.button !== undefined && event.button !== 0) return;
+            pointerId = event.pointerId;
+            pointerType = event.pointerType || 'mouse';
+            startX = event.clientX;
+            startY = event.clientY;
+            suppressClick = false;
+            if (pointerType === 'touch' || pointerType === 'pen') {
+              longPressTimer = setTimeout(beginDrag, 450);
+            }
+          });
+          label.addEventListener('pointermove', event => {
+            if (event.pointerId !== pointerId) return;
+            const dx = event.clientX - startX;
+            const dy = event.clientY - startY;
+            if (!dragging) {
+              if (pointerType === 'mouse' && Math.hypot(dx, dy) > 6) beginDrag();
+              else if ((pointerType === 'touch' || pointerType === 'pen') && Math.hypot(dx, dy) > 10) {
+                if (longPressTimer) clearTimeout(longPressTimer);
+                longPressTimer = null;
+                pointerId = null;
+                return;
+              } else return;
+            }
+            event.preventDefault();
+            row.style.transform = `translateY(${dy}px)`;
+            const rows = Array.from(container.querySelectorAll('[data-th-item]'));
+            const currentIndex = rows.indexOf(row);
+            const rowRect = row.getBoundingClientRect();
+            const centerY = rowRect.top + rowRect.height / 2;
+            let targetIndex = currentIndex;
+            rows.forEach((candidate, index) => {
+              if (candidate === row) return;
+              const rect = candidate.getBoundingClientRect();
+              if (index < currentIndex && centerY < rect.top + rect.height / 2) targetIndex = Math.min(targetIndex, index);
+              if (index > currentIndex && centerY > rect.top + rect.height / 2) targetIndex = Math.max(targetIndex, index);
+            });
+            if (targetIndex !== currentIndex) {
+              const target = rows[targetIndex];
+              if (targetIndex < currentIndex) container.insertBefore(row, target);
+              else container.insertBefore(row, target.nextSibling);
+              startY = event.clientY;
+              row.style.transform = 'translateY(0px)';
+            }
+          });
+          label.addEventListener('pointerup', event => {
+            if (event.pointerId !== pointerId) return;
+            finishDrag();
+          });
+          label.addEventListener('pointercancel', event => {
+            if (event.pointerId !== pointerId) return;
+            finishDrag();
+          });
+          label.addEventListener('click', event => {
+            if (suppressClick) {
+              event.preventDefault();
+              event.stopPropagation();
+              suppressClick = false;
+            }
+          }, true);
+          label.addEventListener('touchmove', event => {
+            if (dragging) event.preventDefault();
+          }, { passive: false });
+          label.addEventListener('contextmenu', event => {
+            if (dragging || longPressTimer) event.preventDefault();
+          });
+        });
+      }
+
+      function healthBindHealth(profileId) {
+        rootEl.querySelectorAll('[data-th-profile]').forEach(button => {
+          button.addEventListener('click', () => {
+            uiState.healthProfileId = button.dataset.thProfile;
+            if (!healthItem(uiState.healthProfileId, uiState.healthCalendarItem)) {
+              uiState.healthCalendarItem = healthCatalog(uiState.healthProfileId)[0].key;
+            }
+            if (!healthItem(uiState.healthProfileId, uiState.healthHistoryItem)) {
+              uiState.healthHistoryItem = healthCatalog(uiState.healthProfileId)[0].key;
+            }
             render();
-            const el = document.getElementById('hl-memo-search-inp');
-            el.focus(); el.setSelectionRange(pos, pos);
           });
-          rootEl.querySelectorAll('[data-hl-jump]').forEach(b => b.addEventListener('click', () => { uiState.healthDate = b.dataset.hlJump; uiState.healthTab = 'sheet'; render(); }));
+        });
+        rootEl.querySelectorAll('[data-th-tab]').forEach(button => {
+          button.addEventListener('click', () => {
+            uiState.healthTab = button.dataset.thTab;
+            uiState.healthView = 'tabs';
+            render();
+          });
+        });
+        const csvButton = document.getElementById('th-csv');
+        if (csvButton) csvButton.addEventListener('click', healthDownloadCsv);
+
+        const iconButton = document.getElementById('th-icon-button');
+        const iconFile = document.getElementById('th-icon-file');
+        if (iconButton && iconFile) {
+          iconButton.addEventListener('click', async () => {
+            try { await healthEnsureImages(); } catch (e) {}
+            if (healthIcon(profileId)) {
+              const confirmed = await healthConfirm('削除しますか？', '現在のアイコンを削除して変更しますか？', '変更する');
+              if (!confirmed) return;
+            }
+            iconFile.click();
+          });
+          iconFile.addEventListener('change', async event => {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+              await healthEnsureImages();
+              const blob = await healthDownscaleImage(file);
+              const previous = healthIcon(profileId);
+              const record = {
+                id: `icon-${profileId}`, kind: 'icon', profile: profileId, date: '', blob,
+                createdAt: Date.now(), order: 0
+              };
+              await healthDbPut(record);
+              const staleIcons = healthImages.filter(image => image.kind === 'icon' && image.profile === profileId && image.id !== record.id);
+              for (const stale of staleIcons) {
+                await healthDbDelete(stale.id);
+                healthForgetImageUrl(stale.id);
+              }
+              if (previous) healthForgetImageUrl(previous.id);
+              healthImages = healthImages.filter(image => !(image.kind === 'icon' && image.profile === profileId)).concat(record);
+              render();
+            } catch (e) {
+              showToast('アイコンを変更できませんでした');
+            }
+          });
         }
+
+        const prevDay = document.getElementById('th-prev-day');
+        const nextDay = document.getElementById('th-next-day');
+        const todayButton = document.getElementById('th-today');
+        if (prevDay) prevDay.addEventListener('click', () => { uiState.healthDate = healthShiftDate(uiState.healthDate, -1); render(); });
+        if (nextDay) nextDay.addEventListener('click', () => { uiState.healthDate = healthShiftDate(uiState.healthDate, 1); render(); });
+        if (todayButton) todayButton.addEventListener('click', () => { uiState.healthDate = TODAY; render(); });
+
+        rootEl.querySelectorAll('[data-th-rate]').forEach(button => {
+          button.addEventListener('click', () => {
+            const item = healthItem(profileId, button.dataset.thRate);
+            const value = Number(button.dataset.thValue);
+            const current = healthRecord(profileId, uiState.healthDate)[item.key];
+            healthSetValue(profileId, uiState.healthDate, item, current === value ? undefined : value);
+            render();
+          });
+        });
+        rootEl.querySelectorAll('[data-th-check]').forEach(button => {
+          button.addEventListener('click', () => {
+            const item = healthItem(profileId, button.dataset.thCheck);
+            const current = healthRecord(profileId, uiState.healthDate)[item.key] === true;
+            healthSetValue(profileId, uiState.healthDate, item, current ? undefined : true);
+            render();
+          });
+        });
+        rootEl.querySelectorAll('[data-th-number]').forEach(input => {
+          const saveNumber = () => {
+            const item = healthItem(profileId, input.dataset.thNumber);
+            healthSetValue(profileId, uiState.healthDate, item, input.value === '' ? undefined : Number(input.value));
+          };
+          input.addEventListener('input', saveNumber);
+          input.addEventListener('blur', saveNumber);
+        });
+        const memoInput = rootEl.querySelector('[data-th-memo]');
+        if (memoInput) {
+          const saveMemo = () => {
+            const item = healthItem(profileId, 'memo');
+            healthSetValue(profileId, uiState.healthDate, item, memoInput.value === '' ? undefined : memoInput.value);
+          };
+          memoInput.addEventListener('input', saveMemo);
+          memoInput.addEventListener('blur', saveMemo);
+        }
+        rootEl.querySelectorAll('[data-th-history]').forEach(button => {
+          button.addEventListener('click', () => {
+            uiState.healthHistoryItem = button.dataset.thHistory;
+            uiState.healthHistoryMonth = uiState.healthDate.slice(0, 7);
+            uiState.healthHistorySelectorOpen = false;
+            uiState.healthView = 'itemHistory';
+            render();
+          });
+        });
+        const photoHistoryButton = document.getElementById('th-photo-history');
+        if (photoHistoryButton) {
+          photoHistoryButton.addEventListener('click', () => {
+            uiState.healthView = 'photoHistory';
+            render();
+          });
+        }
+        const photoFile = document.getElementById('th-photo-file');
+        if (photoFile) {
+          photoFile.addEventListener('change', async event => {
+            const files = Array.from(event.target.files || []);
+            const targetProfileId = profileId;
+            const targetDate = uiState.healthDate;
+            event.target.value = '';
+            if (!files.length) return;
+            let added = 0;
+            try {
+              await healthEnsureImages();
+              const existing = healthPhotos(targetProfileId, targetDate);
+              const selected = files.slice(0, Math.max(0, 4 - existing.length));
+              for (let index = 0; index < selected.length; index++) {
+                const blob = await healthDownscaleImage(selected[index]);
+                const record = {
+                  id: uid('health_photo'), kind: 'photo', profile: targetProfileId, date: targetDate, blob,
+                  createdAt: Date.now() + index, order: existing.length + index
+                };
+                await healthDbPut(record);
+                healthImages.push(record);
+                added++;
+              }
+            } catch (e) {
+              showToast('写真を追加できませんでした');
+            } finally {
+              if (added && currentApp === 'health') render();
+            }
+          });
+        }
+        rootEl.querySelectorAll('[data-th-photo-index]').forEach(button => {
+          button.addEventListener('click', () => {
+            healthOpenViewer(healthPhotos(profileId, uiState.healthDate), Number(button.dataset.thPhotoIndex), 'day');
+          });
+        });
+        rootEl.querySelectorAll('[data-th-history-photo-index]').forEach(button => {
+          button.addEventListener('click', () => {
+            const photos = healthPhotos(profileId).slice().sort((a, b) =>
+              b.date.localeCompare(a.date) || (a.order || 0) - (b.order || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+            healthOpenViewer(photos, Number(button.dataset.thHistoryPhotoIndex), 'history');
+          });
+        });
+
+        rootEl.querySelectorAll('[data-th-selector]').forEach(button => {
+          button.addEventListener('click', () => {
+            if (button.dataset.thSelector === 'calendar') uiState.healthCalendarSelectorOpen = !uiState.healthCalendarSelectorOpen;
+            else uiState.healthHistorySelectorOpen = !uiState.healthHistorySelectorOpen;
+            render();
+          });
+        });
+        rootEl.querySelectorAll('[data-th-chip]').forEach(button => {
+          button.addEventListener('click', () => {
+            const [prefix, key] = button.dataset.thChip.split(':');
+            if (prefix === 'calendar') {
+              uiState.healthCalendarItem = key;
+              uiState.healthCalendarSelectorOpen = false;
+            } else {
+              uiState.healthHistoryItem = key;
+              uiState.healthHistorySelectorOpen = false;
+            }
+            render();
+          });
+        });
+        rootEl.querySelectorAll('[data-th-month-prev]').forEach(button => {
+          button.addEventListener('click', () => {
+            if (button.dataset.thMonthPrev === 'calendar') uiState.healthCalMonth = healthShiftMonth(uiState.healthCalMonth, -1);
+            else uiState.healthHistoryMonth = healthShiftMonth(uiState.healthHistoryMonth, -1);
+            render();
+          });
+        });
+        rootEl.querySelectorAll('[data-th-month-next]').forEach(button => {
+          button.addEventListener('click', () => {
+            if (button.dataset.thMonthNext === 'calendar') uiState.healthCalMonth = healthShiftMonth(uiState.healthCalMonth, 1);
+            else uiState.healthHistoryMonth = healthShiftMonth(uiState.healthHistoryMonth, 1);
+            render();
+          });
+        });
+        rootEl.querySelectorAll('[data-th-calendar-day]').forEach(button => {
+          button.addEventListener('click', () => healthOpenDay(profileId, button.dataset.thCalendarDay));
+        });
+        rootEl.querySelectorAll('[data-th-record-day]').forEach(button => {
+          button.addEventListener('click', () => healthOpenDay(profileId, button.dataset.thRecordDay));
+        });
+        rootEl.querySelectorAll('[data-th-back]').forEach(button => {
+          button.addEventListener('click', () => {
+            uiState.healthView = 'tabs';
+            render();
+          });
+        });
+
+        const searchForm = document.getElementById('th-search-form');
+        if (searchForm) {
+          const searchInput = document.getElementById('th-search-input');
+          searchInput.addEventListener('input', () => { uiState.healthMemoQuery = searchInput.value; });
+          searchForm.addEventListener('submit', event => {
+            event.preventDefault();
+            uiState.healthMemoQuery = searchInput.value;
+            uiState.healthMemoSubmittedQuery = searchInput.value;
+            render();
+          });
+        }
+        rootEl.querySelectorAll('[data-th-search-result]').forEach(button => {
+          button.addEventListener('click', () => {
+            const [resultProfile, date] = button.dataset.thSearchResult.split(':');
+            healthOpenDay(resultProfile, date);
+          });
+        });
+
+        healthBindReorder(profileId);
       }
 
       // 3. DIARY
