@@ -551,6 +551,17 @@
       border-radius: 12px;
     }
     .hidden { display: none !important; }
+
+    /* Schedule (yu-ding-pezi style) */
+    .sch-tabs .tab-btn { flex: 1; text-align: center; }
+    .sch-dow { text-align: center; font-size: 11px; color: var(--color-text-muted); margin-bottom: 4px; }
+    .sch-sun { color: #B85C5C; }
+    .sch-sat { color: var(--color-primary); }
+    .cal-cell.selected.sch-sun, .cal-cell.selected.sch-sat { color: #FFFFFF; }
+    .sch-section-title { font-weight: 700; font-size: 14px; margin-top: 6px; color: var(--color-primary-dark); }
+    .sch-ev-row { padding: 12px 14px; }
+    .sch-ev-title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+    .sch-mini-btn { padding: 4px 10px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -704,18 +715,11 @@
             { id: 'd2', date: '2025/12/07', body: '1年前の同じ日の記録。', photos: [] }
           ],
           schedule: {
-            events: [
-              { id: 'ev1', date: TODAY, time: '10:00', title: '予定A', repeat: 'なし', allDay: false },
-              { id: 'ev2', date: fmtDate(new Date(_now.getTime() + 3 * 86400000)), time: '14:00', title: '予定B', repeat: 'なし', allDay: false },
-              { id: 'ev3', date: fmtDate(new Date(_now.getTime() + 210 * 86400000)), time: '終日', title: '12:00 少し先の予定', repeat: 'なし', allDay: true }
-            ],
-            remindersA: [
-              { group: '朝', items: [{ time: '08:00', name: 'リマインダーA1', desc: '朝のルーティン', active: true }] },
-              { group: '夜', items: [{ time: '22:00', name: 'リマインダーA2', desc: '記録確認', active: false }] }
-            ],
-            remindersT: [
-              { group: '週次', items: [{ time: '09:00', name: 'リマインダーT1', desc: '週次チェック', active: true }] }
-            ]
+            events: [],
+            remindersA: [],
+            remindersT: [],
+            lastSync: '',
+            reminderTabNames: { remA: 'Aリマインダー', remT: 'Tリマインダー' }
           },
           recipe: [
             {
@@ -906,6 +910,8 @@
                 const en = new Date(st.getTime() + 3600000);
                 body = { summary: ev.title, start: { dateTime: st.toISOString() }, end: { dateTime: en.toISOString() } };
               }
+              const rrule = { '毎日': 'RRULE:FREQ=DAILY', '毎週': 'RRULE:FREQ=WEEKLY', '毎月': 'RRULE:FREQ=MONTHLY', '毎年': 'RRULE:FREQ=YEARLY' }[ev.repeat];
+              if (rrule) body.recurrence = [rrule];
               const cr = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
                 method: 'POST',
                 headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -950,6 +956,7 @@
           });
 
           saveState();
+          state.schedule.lastSync = fmtDateTime(new Date()); saveState();
           ui.schSyncStatus = `同期完了 (${fmtDateTime(new Date()).slice(11)})`;
           render();
           showToast('Googleカレンダーと同期しました');
@@ -2105,7 +2112,38 @@ ${jsonBody}
       }
 
       // 6. スケジュール
+      function schParseDate(ds) {
+        const p = String(ds || '').split('/').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return null;
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+      function schFmtDate(d) {
+        return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function schOccursOn(ev, ds) {
+        if (!ev || !ev.date) return false;
+        if (ev.date === ds) return true;
+        const base = schParseDate(ev.date), target = schParseDate(ds);
+        if (!base || !target || target < base) return false;
+        if (ev.repeat === '毎日') return true;
+        if (ev.repeat === '毎週') return base.getDay() === target.getDay();
+        if (ev.repeat === '毎月') return base.getDate() === target.getDate();
+        if (ev.repeat === '毎年') return base.getMonth() === target.getMonth() && base.getDate() === target.getDate();
+        return false;
+      }
+      function schEventsOn(ds) {
+        return state.schedule.events.filter(e => schOccursOn(e, ds))
+          .map(e => ({ ...e, occDate: ds }))
+          .sort((a, b) => String(a.allDay ? '' : (a.time || '')).localeCompare(String(b.allDay ? '' : (b.time || ''))));
+      }
       function renderSchedule() {
+        if (!Array.isArray(state.schedule.events)) state.schedule.events = [];
+        if (!Array.isArray(state.schedule.remindersA)) state.schedule.remindersA = [];
+        if (!Array.isArray(state.schedule.remindersT)) state.schedule.remindersT = [];
+        if (!state.schedule.reminderTabNames || typeof state.schedule.reminderTabNames !== 'object') state.schedule.reminderTabNames = {};
+        if (!state.schedule.reminderTabNames.remA) state.schedule.reminderTabNames.remA = 'Aリマインダー';
+        if (!state.schedule.reminderTabNames.remT) state.schedule.reminderTabNames.remT = 'Tリマインダー';
+        [state.schedule.remindersA, state.schedule.remindersT].forEach(groups => groups.forEach(g => (g.items || []).forEach(it => { if (!it.id) it.id = uid('rem'); })));
         const [cy, cm] = ui.schCalMonth.split('/').map(Number);
         const firstDay = new Date(cy, cm - 1, 1).getDay();
         const daysInMonth = new Date(cy, cm, 0).getDate();
@@ -2113,147 +2151,251 @@ ${jsonBody}
         for (let i = 0; i < firstDay; i++) calHtml += `<div></div>`;
         for (let d = 1; d <= daysInMonth; d++) {
           const ds = `${cy}/${String(cm).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
-          const has = state.schedule.events.some(ev => ev.date === ds);
-          const cls = ds === ui.schSelectedDate ? 'selected' : ds === TODAY ? 'today' : '';
-          calHtml += `<button type="button" data-sch-cal="${ds}" class="cal-cell ${cls}"><span>${d}</span>${has ? `<span class="cal-sub">•</span>` : ''}</button>`;
+          const has = state.schedule.events.some(ev => schOccursOn(ev, ds));
+          const dow = new Date(cy, cm - 1, d).getDay();
+          const cls = [ds === ui.schSelectedDate ? 'selected' : '', ds === TODAY ? 'today' : '', dow === 0 ? 'sch-sun' : dow === 6 ? 'sch-sat' : ''].join(' ');
+          calHtml += `<button type="button" data-sch-cal="${ds}" class="cal-cell ${cls}" aria-label="${ds}"><span>${d}</span>${has ? `<span class="cal-sub">•</span>` : ''}</button>`;
         }
 
-        const todayMs = new Date(TODAY.replace(/\//g, '-') + 'T00:00:00').getTime();
-        const todayEvs = state.schedule.events.filter(e => e.date === TODAY);
-        const nearEvs = state.schedule.events.filter(e => {
-          const ms = new Date(e.date.replace(/\//g, '-') + 'T00:00:00').getTime();
-          const diff = Math.round((ms - todayMs) / 86400000);
-          return diff >= 0 && diff <= 7; // 今日を含め8日分
-        }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-
+        const todayDate = schParseDate(TODAY);
+        const todayEvs = schEventsOn(TODAY);
+        const nearEvs = [];
+        for (let i = 0; i <= 7; i++) {
+          const d = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + i);
+          nearEvs.push(...schEventsOn(schFmtDate(d)));
+        }
         const farEvs = state.schedule.events.filter(e => {
           if (e.repeat && e.repeat !== 'なし') return false;
-          const ms = new Date(e.date.replace(/\//g, '-') + 'T00:00:00').getTime();
-          const diff = Math.round((ms - todayMs) / 86400000);
-          return diff > 180; // 6か月より先
-        }).map(e => ({ ...e, daysLeft: Math.round((new Date(e.date.replace(/\//g, '-') + 'T00:00:00').getTime() - todayMs) / 86400000) }));
-
-        const selEvs = state.schedule.events.filter(e => e.date === ui.schSelectedDate);
+          const dt = schParseDate(e.date);
+          if (!dt) return false;
+          const diff = Math.round((dt - todayDate) / 86400000);
+          return diff > 180;
+        }).map(e => ({ ...e, occDate: e.date, daysLeft: Math.round((schParseDate(e.date) - todayDate) / 86400000) }))
+          .sort((a, b) => a.daysLeft - b.daysLeft);
+        const selEvs = schEventsOn(ui.schSelectedDate);
+        const selDow = '日月火水木金土'[schParseDate(ui.schSelectedDate)?.getDay() ?? 0];
 
         function evRowHtml(e, extra) {
-          const displayTitle = e.allDay && e.title ? e.title : e.title;
+          const timeLabel = e.allDay ? '終日' : (e.time || '');
+          const repeatLabel = e.repeat && e.repeat !== 'なし' ? ` ${e.repeat}` : '';
           return `
-            <div class="card row-between" data-sort-id="${e.id}" style="padding:12px 14px;">
+            <div class="card row-between sch-ev-row" data-sort-id="${e.id}">
               <div style="min-width:0;">
-                <div class="text-muted">${esc(e.date)} ${esc(e.time)} ${extra ? `(${esc(extra)})` : ''}</div>
-                <div style="font-weight:700; font-size:14px;">${esc(displayTitle)}</div>
+                <div class="text-muted">${esc(e.occDate || e.date)} ${esc(timeLabel)}${esc(repeatLabel)}${extra ? ` (${esc(extra)})` : ''}</div>
+                <div class="sch-ev-title">${esc(e.title)}</div>
               </div>
               <div style="display:flex; gap:6px; flex-shrink:0;">
-                <button type="button" data-ev-edit="${e.id}" class="btn-secondary" style="padding:4px 10px; font-size:12px;">編集</button>
-                <button type="button" data-ev-del="${e.id}" class="btn-danger" style="padding:4px 10px; font-size:12px;">削除</button>
+                <button type="button" data-ev-edit="${e.id}" class="btn-secondary sch-mini-btn">編集</button>
+                <button type="button" data-ev-del="${e.id}" class="btn-danger sch-mini-btn">削除</button>
               </div>
-            </div>
-          `;
+            </div>`;
+        }
+        function evSection(title, evs, extraFn) {
+          return `<div class="sch-section-title">${title}</div>
+            ${evs.length ? `<div class="stack" style="gap:8px;">${evs.map(e => evRowHtml(e, extraFn ? extraFn(e) : '')).join('')}</div>` : `<div class="empty-box">予定なし</div>`}`;
         }
 
-        function renderRemList(groups) {
-          return groups.map(g => `
+        function renderRemList(groups, tabKey) {
+          const addBtn = `<div class="row-between"><strong style="font-size:14px; min-width:0; overflow-wrap:anywhere;">${esc(state.schedule.reminderTabNames[tabKey])}</strong><span style="display:flex; gap:6px; flex-shrink:0;"><button type="button" data-rem-rename="${tabKey}" class="btn-secondary" style="padding:7px 12px; font-size:13px;">名前変更</button><button type="button" data-rem-add="${tabKey}" class="btn-primary" style="padding:7px 14px; font-size:13px;">＋ 追加</button></span></div>`;
+          if (!groups.length || groups.every(g => !(g.items || []).length)) {
+            return addBtn + `<div class="empty-box">リマインダーはまだありません</div>`;
+          }
+          return addBtn + groups.filter(g => (g.items || []).length).map(g => `
             <div class="card stack" style="gap:8px;">
               <div style="font-weight:700; font-size:14px; color:var(--color-primary-dark);">${esc(g.group)}</div>
               ${g.items.map(it => `
                 <div class="row-between" style="padding:6px 0; border-top:1px solid var(--color-border); opacity:${it.active ? '1' : '0.45'};">
-                  <div>
+                  <div style="min-width:0;">
                     <div style="font-weight:700; font-size:14px;">${esc(it.time)} ${esc(it.name)}</div>
-                    <div class="text-muted">${esc(it.desc)}</div>
+                    ${it.desc ? `<div class="text-muted">${esc(it.desc)}</div>` : ''}
                   </div>
-                  <span class="chip-btn ${it.active ? 'active' : ''}">${it.active ? '有効' : '無効'}</span>
-                </div>
-              `).join('')}
-            </div>
-          `).join('');
+                  <div style="display:flex; gap:6px; flex-shrink:0; align-items:center;">
+                    <button type="button" data-rem-toggle="${tabKey}:${esc(it.id || '')}" class="chip-btn ${it.active ? 'active' : ''}">${it.active ? '有効' : '無効'}</button>
+                    <button type="button" data-rem-edit="${tabKey}:${esc(it.id || '')}" class="btn-secondary sch-mini-btn">編集</button>
+                    <button type="button" data-rem-del="${tabKey}:${esc(it.id || '')}" class="btn-danger sch-mini-btn">削除</button>
+                  </div>
+                </div>`).join('')}
+            </div>`).join('');
         }
 
+        const lastSync = state.schedule.lastSync ? `前回同期 ${esc(state.schedule.lastSync)}` : '前回同期 まだありません';
         rootEl.innerHTML = `
           <div class="stack">
-            <div class="tabs-row">
+            <div class="tabs-row sch-tabs">
               <button type="button" data-sch-tab="schedule" class="tab-btn ${ui.schTab === 'schedule' ? 'active' : ''}">スケジュール</button>
-              <button type="button" data-sch-tab="remA" class="tab-btn ${ui.schTab === 'remA' ? 'active' : ''}">Aリマインダー</button>
-              <button type="button" data-sch-tab="remT" class="tab-btn ${ui.schTab === 'remT' ? 'active' : ''}">Tリマインダー</button>
+              <button type="button" data-sch-tab="remA" class="tab-btn ${ui.schTab === 'remA' ? 'active' : ''}">${esc(state.schedule.reminderTabNames.remA)}</button>
+              <button type="button" data-sch-tab="remT" class="tab-btn ${ui.schTab === 'remT' ? 'active' : ''}">${esc(state.schedule.reminderTabNames.remT)}</button>
             </div>
-
             ${ui.schTab === 'schedule' ? `
               <div class="card">
                 <div class="row-between" style="margin-bottom:10px;">
-                  <button type="button" id="sch-prev-m" class="btn-secondary" style="padding:5px 10px; font-size:12px;">‹</button>
+                  <button type="button" id="sch-prev-m" class="btn-secondary sch-mini-btn" aria-label="前の月">‹</button>
                   <span style="font-weight:700;">${cy}/${String(cm).padStart(2, '0')}</span>
-                  <button type="button" id="sch-next-m" class="btn-secondary" style="padding:5px 10px; font-size:12px;">›</button>
+                  <span style="display:flex; gap:6px;">
+                    <button type="button" id="sch-today-m" class="btn-secondary sch-mini-btn">今日</button>
+                    <button type="button" id="sch-next-m" class="btn-secondary sch-mini-btn" aria-label="次の月">›</button>
+                  </span>
                 </div>
-                <div class="cal-grid" style="text-align:center; font-size:11px; color:var(--color-text-muted); margin-bottom:4px;"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+                <div class="cal-grid sch-dow"><span class="sch-sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sch-sat">土</span></div>
                 <div class="cal-grid">${calHtml}</div>
               </div>
-
               <div class="row-between">
-                <strong style="font-size:14px;">${ui.schSelectedDate} の予定</strong>
+                <strong style="font-size:14px;">${ui.schSelectedDate} (${selDow}) の予定</strong>
                 <button type="button" id="sch-add" class="btn-primary" style="padding:7px 14px; font-size:13px;">＋ 予定追加</button>
               </div>
               <div id="sch-sel-list" class="stack" style="gap:8px;">
                 ${selEvs.length ? selEvs.map(e => evRowHtml(e)).join('') : `<div class="empty-box">予定なし</div>`}
               </div>
-
-              <div style="font-weight:700; font-size:14px; margin-top:6px;">今日の予定</div>
-              ${todayEvs.length ? todayEvs.map(e => evRowHtml(e)).join('') : `<div class="empty-box">予定なし</div>`}
-
-              <div style="font-weight:700; font-size:14px; margin-top:6px;">直近の予定 (8日間)</div>
-              ${nearEvs.length ? nearEvs.map(e => evRowHtml(e)).join('') : `<div class="empty-box">予定なし</div>`}
-
-              <div style="font-weight:700; font-size:14px; margin-top:6px;">少し先の予定</div>
-              ${farEvs.length ? farEvs.map(e => evRowHtml(e, `あと${e.daysLeft}日`)).join('') : `<div class="empty-box">予定なし</div>`}
-            ` : ui.schTab === 'remA' ? renderRemList(state.schedule.remindersA) : renderRemList(state.schedule.remindersT)}
-
-            <div class="card-muted row-between" style="margin-top:8px;">
-              <span class="text-muted">Google同期: ${esc(ui.schSyncStatus)}</span>
-              <button type="button" id="sch-sync" class="btn-secondary" style="padding:6px 12px; font-size:12px;">同期実行</button>
+              ${evSection('今日の予定', todayEvs)}
+              ${evSection('直近の予定', nearEvs)}
+              ${evSection('少し先の予定', farEvs, e => `あと${e.daysLeft}日`)}
+            ` : ui.schTab === 'remA' ? renderRemList(state.schedule.remindersA, 'remA') : renderRemList(state.schedule.remindersT, 'remT')}
+            <div class="card-muted stack" style="gap:8px; margin-top:8px;">
+              <div class="row-between">
+                <span class="text-muted">Googleカレンダー同期: ${esc(ui.schSyncStatus)}</span>
+                <button type="button" id="sch-sync" class="btn-secondary" style="padding:6px 12px; font-size:12px;">同期</button>
+              </div>
+              <div class="text-muted">${lastSync}</div>
             </div>
             <div class="bottom-dl-wrap">${dlButtonHtml('dl-schedule')}</div>
-          </div>
-        `;
+          </div>`;
 
         document.getElementById('dl-schedule').addEventListener('click', () => triggerDownloadJson('schedule'));
         document.getElementById('sch-sync').addEventListener('click', () => { syncScheduleWithGoogle(); });
         rootEl.querySelectorAll('[data-sch-tab]').forEach(b => b.addEventListener('click', () => { ui.schTab = b.dataset.schTab; render(); }));
 
+        function openEvModal(ex) {
+          const dateVal = (ex?.date || ui.schSelectedDate).replace(/\//g, '-');
+          openModal(`
+            <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:17px;">${ex ? '予定を編集' : '予定を追加'}</h3><button type="button" id="evm-x">✕</button></div>
+            <form id="form-evm">
+              <div class="form-group"><label class="form-label">タイトル</label><input type="text" id="evm-t" value="${esc(ex?.title || '')}" required /></div>
+              <div class="grid-2 form-group">
+                <div><label class="form-label">日付</label><input type="date" id="evm-d" value="${esc(dateVal)}" required /></div>
+                <div><label class="form-label">時刻</label><input type="time" id="evm-tm" value="${esc(ex && !ex.allDay ? (ex.time || '') : '')}" ${ex?.allDay ? 'disabled' : ''} /></div>
+              </div>
+              <div class="grid-2 form-group">
+                <div><label class="form-label">繰り返し</label><select id="evm-rep">${['なし', '毎日', '毎週', '毎月', '毎年'].map(r => `<option ${((ex?.repeat || 'なし') === r) ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+                <div style="display:flex; align-items:flex-end; padding-bottom:6px;"><label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="checkbox" id="evm-all" ${ex?.allDay ? 'checked' : ''} style="width:18px; height:18px;" /> 終日</label></div>
+              </div>
+              <div class="grid-2"><button type="button" id="evm-c" class="btn-secondary">やめる</button><button type="submit" class="btn-primary">保存</button></div>
+            </form>`);
+          const allBox = document.getElementById('evm-all');
+          const timeIn = document.getElementById('evm-tm');
+          allBox.addEventListener('change', () => { timeIn.disabled = allBox.checked; });
+          document.getElementById('evm-x').addEventListener('click', closeModal);
+          document.getElementById('evm-c').addEventListener('click', closeModal);
+          document.getElementById('form-evm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('evm-t').value.trim();
+            const date = document.getElementById('evm-d').value.replace(/-/g, '/');
+            if (!title || !schParseDate(date)) return;
+            const allDay = allBox.checked;
+            const p = { title, date, time: allDay ? '終日' : (timeIn.value || '00:00'), repeat: document.getElementById('evm-rep').value, allDay };
+            if (ex) Object.assign(ex, p); else state.schedule.events.push({ id: uid('ev'), ...p });
+            ui.schSelectedDate = date;
+            ui.schCalMonth = date.slice(0, 7);
+            saveState(); closeModal(); render();
+          });
+        }
+        rootEl.querySelectorAll('[data-ev-edit]').forEach(b => b.addEventListener('click', () => openEvModal(state.schedule.events.find(x => x.id === b.dataset.evEdit))));
+        rootEl.querySelectorAll('[data-ev-del]').forEach(b => b.addEventListener('click', () => {
+          confirmDelete('削除しますか?', () => { state.schedule.events = state.schedule.events.filter(x => x.id !== b.dataset.evDel); saveState(); render(); });
+        }));
+
+        function remGroups(tabKey) { return tabKey === 'remA' ? state.schedule.remindersA : state.schedule.remindersT; }
+        function findRem(tabKey, id) {
+          for (const g of remGroups(tabKey)) {
+            const it = (g.items || []).find(x => x.id === id);
+            if (it) return { group: g, item: it };
+          }
+          return null;
+        }
+        function openRemModal(tabKey, ex, exGroup) {
+          openModal(`
+            <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:17px;">${ex ? 'リマインダーを編集' : 'リマインダーを追加'}</h3><button type="button" id="rem-x">✕</button></div>
+            <form id="form-rem">
+              <div class="form-group"><label class="form-label">名前</label><input type="text" id="rem-name" value="${esc(ex?.name || '')}" required /></div>
+              <div class="grid-2 form-group">
+                <div><label class="form-label">時刻</label><input type="time" id="rem-time" value="${esc(ex?.time || '08:00')}" required /></div>
+                <div><label class="form-label">グループ</label><input type="text" id="rem-group" value="${esc(exGroup || '')}" placeholder="朝" /></div>
+              </div>
+              <div class="form-group"><label class="form-label">説明</label><input type="text" id="rem-desc" value="${esc(ex?.desc || '')}" /></div>
+              <div class="form-group"><label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="checkbox" id="rem-active" ${(!ex || ex.active) ? 'checked' : ''} style="width:18px; height:18px;" /> 有効</label></div>
+              <div class="grid-2"><button type="button" id="rem-c" class="btn-secondary">やめる</button><button type="submit" class="btn-primary">保存</button></div>
+            </form>`);
+          document.getElementById('rem-x').addEventListener('click', closeModal);
+          document.getElementById('rem-c').addEventListener('click', closeModal);
+          document.getElementById('form-rem').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('rem-name').value.trim();
+            if (!name) return;
+            const groupName = document.getElementById('rem-group').value.trim() || 'その他';
+            const p = { time: document.getElementById('rem-time').value || '00:00', name, desc: document.getElementById('rem-desc').value.trim(), active: document.getElementById('rem-active').checked };
+            const groups = remGroups(tabKey);
+            if (ex) {
+              Object.assign(ex, p);
+              if (exGroup !== groupName) {
+                const from = groups.find(g => g.group === exGroup);
+                if (from) from.items = from.items.filter(x => x.id !== ex.id);
+                let to = groups.find(g => g.group === groupName);
+                if (!to) { to = { group: groupName, items: [] }; groups.push(to); }
+                to.items.push(ex);
+              }
+            } else {
+              let to = groups.find(g => g.group === groupName);
+              if (!to) { to = { group: groupName, items: [] }; groups.push(to); }
+              to.items.push({ id: uid('rem'), ...p });
+            }
+            groups.forEach(g => (g.items || []).sort((a, b) => String(a.time).localeCompare(String(b.time))));
+            saveState(); closeModal(); render();
+          });
+        }
+        rootEl.querySelectorAll('[data-rem-rename]').forEach(b => b.addEventListener('click', () => {
+          const tabKey = b.dataset.remRename;
+          openModal(`
+            <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:17px;">タブ名を変更</h3><button type="button" id="ren-x">✕</button></div>
+            <form id="form-ren">
+              <div class="form-group"><label class="form-label">タブ名</label><input type="text" id="ren-name" value="${esc(state.schedule.reminderTabNames[tabKey])}" maxlength="20" required /></div>
+              <div class="grid-2"><button type="button" id="ren-c" class="btn-secondary">やめる</button><button type="submit" class="btn-primary">保存</button></div>
+            </form>`);
+          document.getElementById('ren-x').addEventListener('click', closeModal);
+          document.getElementById('ren-c').addEventListener('click', closeModal);
+          document.getElementById('form-ren').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('ren-name').value.trim();
+            if (!name) return;
+            state.schedule.reminderTabNames[tabKey] = name;
+            saveState(); closeModal(); render();
+          });
+        }));
+        rootEl.querySelectorAll('[data-rem-add]').forEach(b => b.addEventListener('click', () => openRemModal(b.dataset.remAdd, null, '')));
+        rootEl.querySelectorAll('[data-rem-edit]').forEach(b => b.addEventListener('click', () => {
+          const [tabKey, id] = b.dataset.remEdit.split(':');
+          const f = findRem(tabKey, id);
+          if (f) openRemModal(tabKey, f.item, f.group.group);
+        }));
+        rootEl.querySelectorAll('[data-rem-toggle]').forEach(b => b.addEventListener('click', () => {
+          const [tabKey, id] = b.dataset.remToggle.split(':');
+          const f = findRem(tabKey, id);
+          if (f) { f.item.active = !f.item.active; saveState(); render(); }
+        }));
+        rootEl.querySelectorAll('[data-rem-del]').forEach(b => b.addEventListener('click', () => {
+          const [tabKey, id] = b.dataset.remDel.split(':');
+          confirmDelete('削除しますか?', () => {
+            remGroups(tabKey).forEach(g => { g.items = (g.items || []).filter(x => x.id !== id); });
+            saveState(); render();
+          });
+        }));
+
         if (ui.schTab === 'schedule') {
           document.getElementById('sch-prev-m').addEventListener('click', () => { const d = new Date(cy, cm - 2, 1); ui.schCalMonth = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
           document.getElementById('sch-next-m').addEventListener('click', () => { const d = new Date(cy, cm, 1); ui.schCalMonth = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`; render(); });
+          document.getElementById('sch-today-m').addEventListener('click', () => { ui.schCalMonth = TODAY.slice(0, 7); ui.schSelectedDate = TODAY; render(); });
           rootEl.querySelectorAll('[data-sch-cal]').forEach(b => b.addEventListener('click', () => { ui.schSelectedDate = b.dataset.schCal; render(); }));
-
-          function openEvModal(ex) {
-            openModal(`
-              <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0; font-size:17px;">${ex ? '予定を編集' : '予定を追加'}</h3><button type="button" id="evm-x">✕</button></div>
-              <form id="form-evm">
-                <div class="form-group"><label class="form-label">タイトル</label><input type="text" id="evm-t" value="${esc(ex?.title || '')}" required /></div>
-                <div class="grid-2 form-group">
-                  <div><label class="form-label">日付 (YYYY/MM/DD)</label><input type="text" id="evm-d" value="${esc(ex?.date || ui.schSelectedDate)}" required /></div>
-                  <div><label class="form-label">時刻 (HH:MM)</label><input type="text" id="evm-tm" value="${esc(ex?.time || '10:00')}" /></div>
-                </div>
-                <div class="grid-2 form-group">
-                  <div><label class="form-label">繰り返し</label><select id="evm-rep"><option ${ex?.repeat === 'なし' ? 'selected' : ''}>なし</option><option ${ex?.repeat === '毎日' ? 'selected' : ''}>毎日</option><option ${ex?.repeat === '毎週' ? 'selected' : ''}>毎週</option></select></div>
-                  <div style="display:flex; align-items:flex-end; padding-bottom:6px;"><label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="checkbox" id="evm-all" ${ex?.allDay ? 'checked' : ''} style="width:18px; height:18px;" /> 終日</label></div>
-                </div>
-                <div class="grid-2"><button type="button" id="evm-c" class="btn-secondary">取消</button><button type="submit" class="btn-primary">保存</button></div>
-              </form>
-            `);
-            document.getElementById('evm-x').addEventListener('click', closeModal);
-            document.getElementById('evm-c').addEventListener('click', closeModal);
-            document.getElementById('form-evm').addEventListener('submit', (e) => {
-              e.preventDefault();
-              const p = { title: document.getElementById('evm-t').value.trim(), date: document.getElementById('evm-d').value.trim(), time: document.getElementById('evm-tm').value.trim() || '00:00', repeat: document.getElementById('evm-rep').value, allDay: document.getElementById('evm-all').checked };
-              if (ex) Object.assign(ex, p); else state.schedule.events.push({ id: uid('ev'), ...p });
-              ui.schSelectedDate = p.date; saveState(); closeModal(); render();
-            });
-          }
           document.getElementById('sch-add').addEventListener('click', () => openEvModal(null));
-          rootEl.querySelectorAll('[data-ev-edit]').forEach(b => b.addEventListener('click', () => openEvModal(state.schedule.events.find(x => x.id === b.dataset.evEdit))));
-          rootEl.querySelectorAll('[data-ev-del]').forEach(b => b.addEventListener('click', () => {
-            confirmDelete('削除しますか?', () => { state.schedule.events = state.schedule.events.filter(x => x.id !== b.dataset.evDel); saveState(); render(); });
-          }));
           enableLongPressSort(document.getElementById('sch-sel-list'), '[data-sort-id]', (ids) => {
-            const others = state.schedule.events.filter(e => e.date !== ui.schSelectedDate);
+            const others = state.schedule.events.filter(e => !ids.includes(e.id));
             const reordered = ids.map(id => state.schedule.events.find(e => e.id === id)).filter(Boolean);
             state.schedule.events = [...others, ...reordered]; saveState();
           });
