@@ -2143,7 +2143,18 @@ ${jsonBody}
         if (!state.schedule.reminderTabNames || typeof state.schedule.reminderTabNames !== 'object') state.schedule.reminderTabNames = {};
         if (!state.schedule.reminderTabNames.remA) state.schedule.reminderTabNames.remA = 'Aリマインダー';
         if (!state.schedule.reminderTabNames.remT) state.schedule.reminderTabNames.remT = 'Tリマインダー';
-        [state.schedule.remindersA, state.schedule.remindersT].forEach(groups => groups.forEach(g => (g.items || []).forEach(it => { if (!it.id) it.id = uid('rem'); })));
+        // 旧版のサンプルだけを取り除き、利用者が入れた実データは残す
+        const sampleReminders = new Set(['08:00|リマインダーA1|朝のルーティン', '22:00|リマインダーA2|記録確認', '09:00|リマインダーT1|週次チェック']);
+        let remMigrated = false;
+        ['remindersA', 'remindersT'].forEach(key => {
+          const before = JSON.stringify(state.schedule[key]);
+          state.schedule[key] = state.schedule[key]
+            .map(g => ({ group: (g && g.group) || 'その他', items: Array.isArray(g && g.items) ? g.items.filter(it => it && !sampleReminders.has(`${it.time}|${it.name}|${it.desc || ''}`)) : [] }))
+            .filter(g => g.items.length);
+          if (JSON.stringify(state.schedule[key]) !== before) remMigrated = true;
+        });
+        [state.schedule.remindersA, state.schedule.remindersT].forEach(groups => groups.forEach(g => g.items.forEach(it => { if (!it.id) { it.id = uid('rem'); remMigrated = true; } })));
+        if (remMigrated) saveState();
         const [cy, cm] = ui.schCalMonth.split('/').map(Number);
         const firstDay = new Date(cy, cm - 1, 1).getDay();
         const daysInMonth = new Date(cy, cm, 0).getDate();
@@ -2196,7 +2207,7 @@ ${jsonBody}
         }
 
         function renderRemList(groups, tabKey) {
-          const addBtn = `<div class="row-between"><strong style="font-size:14px; min-width:0; overflow-wrap:anywhere;">${esc(state.schedule.reminderTabNames[tabKey])}</strong><span style="display:flex; gap:6px; flex-shrink:0;"><button type="button" data-rem-rename="${tabKey}" class="btn-secondary" style="padding:7px 12px; font-size:13px;">名前変更</button><button type="button" data-rem-add="${tabKey}" class="btn-primary" style="padding:7px 14px; font-size:13px;">＋ 追加</button></span></div>`;
+          const addBtn = `<div class="row-between" style="flex-wrap:wrap; gap:8px;"><strong style="font-size:14px; min-width:0; overflow-wrap:anywhere;">${esc(state.schedule.reminderTabNames[tabKey])}</strong><span style="display:flex; gap:6px; flex-shrink:0;"><button type="button" data-rem-rename="${tabKey}" class="btn-secondary" style="padding:7px 12px; font-size:13px;">名前変更</button><button type="button" data-rem-add="${tabKey}" class="btn-primary" style="padding:7px 14px; font-size:13px;">＋ 追加</button></span></div>`;
           if (!groups.length || groups.every(g => !(g.items || []).length)) {
             return addBtn + `<div class="empty-box">リマインダーはまだありません</div>`;
           }
