@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --color-primary: #5B7E91;
@@ -759,161 +760,195 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
 
+      // ★公開する管理者向け: ここにGoogle CloudのOAuthクライアントIDを入れると、使う人は設定なしで「Googleでログイン」が使えます
+      const DEFAULT_GOOGLE_CLIENT_ID = '';
+      const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.file';
+      let googleAccessToken = '';
+      let googleTokenExpiresAt = 0;
+
       function getGasConfig() {
         try { return JSON.parse(localStorage.getItem(GAS_CFG_KEY) || '{}'); } catch (e) { return {}; }
       }
       function saveGasConfig(cfg) {
         try { localStorage.setItem(GAS_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
       }
-
-      const GAS_SCRIPT_CODE = `// LifeHub Google連携スクリプト (カレンダー同期 & ドライブ全データバックアップ)
-function doGet(e) {
-  return handleRequest({ action: (e && e.parameter && e.parameter.action) || 'ping' });
-}
-
-function doPost(e) {
-  try {
-    var body = JSON.parse(e.postData.contents || '{}');
-    return handleRequest(body);
-  } catch (err) {
-    return jsonRes({ ok: false, error: String(err) });
-  }
-}
-
-function handleRequest(req) {
-  var action = req.action || '';
-  if (action === 'ping') {
-    return jsonRes({ ok: true, message: 'LifeHub GAS ready' });
-  }
-  if (action === 'backup_save') {
-    var folder = getOrCreateFolder_('LifeHubBackup');
-    var name = 'lifehub_backup.json';
-    var content = JSON.stringify(req.data || {});
-    var files = folder.getFilesByName(name);
-    if (files.hasNext()) {
-      files.next().setContent(content);
-    } else {
-      folder.createFile(name, content, MimeType.PLAIN_TEXT);
-    }
-    return jsonRes({ ok: true, savedAt: new Date().toISOString() });
-  }
-  if (action === 'backup_load') {
-    var folder = getOrCreateFolder_('LifeHubBackup');
-    var files = folder.getFilesByName('lifehub_backup.json');
-    if (!files.hasNext()) {
-      return jsonRes({ ok: false, error: 'バックアップファイルが見つかりません' });
-    }
-    var raw = files.next().getBlob().getDataAsString('UTF-8');
-    return jsonRes({ ok: true, data: JSON.parse(raw) });
-  }
-  if (action === 'calendar_sync') {
-    var cal = CalendarApp.getDefaultCalendar();
-    var now = new Date();
-    var from = req.from ? new Date(req.from) : new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    var to = req.to ? new Date(req.to) : new Date(now.getFullYear(), now.getMonth() + 6, 0, 23, 59, 59);
-    var clientEvents = Array.isArray(req.events) ? req.events : [];
-    var createdMap = {};
-
-    clientEvents.forEach(function(ev) {
-      if (!ev.gcalId && ev.title && ev.date) {
-        var parts = ev.date.split('/');
-        var y = Number(parts[0]), m = Number(parts[1]) - 1, d = Number(parts[2]);
-        var gEv;
-        if (ev.allDay) {
-          gEv = cal.createAllDayEvent(ev.title, new Date(y, m, d));
-        } else {
-          var tp = (ev.time || '10:00').split(':');
-          var st = new Date(y, m, d, Number(tp[0] || 10), Number(tp[1] || 0));
-          var en = new Date(st.getTime() + 60 * 60 * 1000);
-          gEv = cal.createEvent(ev.title, st, en);
-        }
-        createdMap[ev.id] = gEv.getId();
+      function getGoogleClientId() {
+        return (DEFAULT_GOOGLE_CLIENT_ID || getGasConfig().clientId || '').trim();
       }
-    });
+      function isGoogleSignedIn() {
+        return !!googleAccessToken && Date.now() < googleTokenExpiresAt - 30000;
+      }
 
-    var gEvents = cal.getEvents(from, to);
-    var list = gEvents.map(function(g) {
-      var st = g.getStartTime();
-      var allDay = g.isAllDayEvent();
-      var yyyy = st.getFullYear();
-      var mm = ('0' + (st.getMonth() + 1)).slice(-2);
-      var dd = ('0' + st.getDate()).slice(-2);
-      var hh = ('0' + st.getHours()).slice(-2);
-      var mi = ('0' + st.getMinutes()).slice(-2);
-      return {
-        gcalId: g.getId(),
-        title: g.getTitle(),
-        date: yyyy + '/' + mm + '/' + dd,
-        time: allDay ? '00:00' : (hh + ':' + mi),
-        allDay: allDay
-      };
-    });
-    return jsonRes({ ok: true, events: list, createdMap: createdMap });
-  }
-  return jsonRes({ ok: false, error: 'Unknown action' });
-}
-
-function getOrCreateFolder_(name) {
-  var it = DriveApp.getFoldersByName(name);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
-}
-
-function jsonRes(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}`;
-
-      async function callGas(action, payload) {
-        const cfg = getGasConfig();
-        const url = (cfg.url || '').trim();
-        if (!url || !url.startsWith('https://')) {
-          throw new Error('NO_URL');
-        }
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, ...payload })
+      function requestGoogleToken(interactive = true) {
+        return new Promise((resolve, reject) => {
+          if (isGoogleSignedIn()) { resolve(googleAccessToken); return; }
+          const clientId = getGoogleClientId();
+          if (!clientId) { reject(new Error('NO_CLIENT_ID')); return; }
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            reject(new Error('GIS_NOT_LOADED')); return;
+          }
+          try {
+            const client = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: GOOGLE_SCOPES,
+              callback: (resp) => {
+                if (resp && resp.access_token) {
+                  googleAccessToken = resp.access_token;
+                  googleTokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000);
+                  syncLockUi();
+                  resolve(googleAccessToken);
+                } else {
+                  reject(new Error(resp?.error || 'ログインがキャンセルされました'));
+                }
+              },
+              error_callback: (err) => {
+                reject(new Error(err?.message || 'Googleログインに失敗しました'));
+              }
+            });
+            client.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+          } catch (e) {
+            reject(e);
+          }
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!data || data.ok === false) throw new Error(data?.error || 'GASエラー');
-        return data;
+      }
+
+      function signOutGoogle() {
+        if (googleAccessToken && window.google?.accounts?.oauth2?.revoke) {
+          try { window.google.accounts.oauth2.revoke(googleAccessToken, () => {}); } catch (e) {}
+        }
+        googleAccessToken = '';
+        googleTokenExpiresAt = 0;
+        syncLockUi();
+        showToast('Googleからログアウトしました');
+      }
+
+      function openGoogleAdminModal() {
+        const cfg = getGasConfig();
+        openModal(`
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 style="margin:0; font-size:17px;">Google連携 管理者設定</h3>
+            <button type="button" id="ga-x">✕</button>
+          </div>
+          <div class="stack" style="gap:10px;">
+            <div class="text-muted" style="line-height:1.5;">
+              一般ユーザーも「Googleでログイン」だけを使えるようにするには、Google Cloud Console で取得した <strong>OAuth クライアントID (ウェブアプリケーション)</strong> を設定します。
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">OAuth クライアントID</label>
+              <input type="text" id="ga-cid" value="${esc(cfg.clientId || DEFAULT_GOOGLE_CLIENT_ID)}" placeholder="xxxx.apps.googleusercontent.com" />
+            </div>
+            <div class="grid-2">
+              <button type="button" id="ga-cancel" class="btn-secondary">閉じる</button>
+              <button type="button" id="ga-save" class="btn-primary">保存</button>
+            </div>
+            <div style="border-top:1px solid var(--color-border); padding-top:10px;">
+              <strong style="font-size:12px;">クライアントID取得手順 (無料・初回のみ)</strong>
+              <ol style="margin:6px 0 0; padding-left:18px; font-size:12px; color:var(--color-text-muted); line-height:1.55;">
+                <li>Google Cloud Console で新しいプロジェクトを作成</li>
+                <li>「APIとサービス」→「ライブラリ」で <strong>Google Calendar API</strong> と <strong>Google Drive API</strong> を有効化</li>
+                <li>「OAuth同意画面」を作成（外部）</li>
+                <li>「認証情報」→「OAuthクライアントID」→ 種類「ウェブアプリケーション」</li>
+                <li>「承認済みのJavaScript生成元」に公開URL（例: https://tofu22222-wq.github.io）を追加して作成</li>
+                <li>発行されたクライアントIDを上に貼る（HTMLの DEFAULT_GOOGLE_CLIENT_ID に書くと全員が設定不要になります）</li>
+              </ol>
+            </div>
+          </div>
+        `);
+        document.getElementById('ga-x').addEventListener('click', closeModal);
+        document.getElementById('ga-cancel').addEventListener('click', closeModal);
+        document.getElementById('ga-save').addEventListener('click', () => {
+          const cid = document.getElementById('ga-cid').value.trim();
+          saveGasConfig({ ...getGasConfig(), clientId: cid });
+          syncLockUi();
+          closeModal();
+          showToast(cid ? 'クライアントIDを保存しました' : 'クライアントIDを解除しました');
+        });
+      }
+
+      async function ensureGoogleAuthOrGuide() {
+        try {
+          return await requestGoogleToken(true);
+        } catch (err) {
+          if (err.message === 'NO_CLIENT_ID') {
+            showToast('先にGoogleクライアントIDの設定が必要です');
+            openGoogleAdminModal();
+          } else if (err.message === 'GIS_NOT_LOADED') {
+            showToast('Googleログイン機能の読み込み中です。少し待ってからもう一度お試しください');
+          } else {
+            showToast(err.message || 'Googleログインに失敗しました');
+          }
+          return null;
+        }
       }
 
       async function syncScheduleWithGoogle() {
-        const cfg = getGasConfig();
-        if (!(cfg.url || '').trim()) {
-          showToast('⚙ 設定からGoogle連携URLを登録してください');
-          return false;
-        }
+        const token = await ensureGoogleAuthOrGuide();
+        if (!token) return false;
         ui.schSyncStatus = '同期中...';
         render();
         try {
           const now = new Date();
           const from = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
           const to = new Date(now.getFullYear(), now.getMonth() + 6, 0, 23, 59, 59).toISOString();
-          const data = await callGas('calendar_sync', { from, to, events: state.schedule.events });
-          const createdMap = data.createdMap || {};
-          state.schedule.events.forEach(ev => {
-            if (createdMap[ev.id]) ev.gcalId = createdMap[ev.id];
-          });
-          const gEvents = Array.isArray(data.events) ? data.events : [];
-          const existingByGcal = new Map(state.schedule.events.filter(e => e.gcalId).map(e => [e.gcalId, e]));
-          gEvents.forEach(g => {
-            const ex = existingByGcal.get(g.gcalId);
+
+          // 1. Push local events without gcalId to Google Calendar
+          for (const ev of state.schedule.events) {
+            if (!ev.gcalId && ev.title && ev.date) {
+              const isoDate = ev.date.replace(/\//g, '-');
+              let body;
+              if (ev.allDay) {
+                const d = new Date(isoDate + 'T00:00:00');
+                const next = new Date(d.getTime() + 86400000);
+                const endStr = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+                body = { summary: ev.title, start: { date: isoDate }, end: { date: endStr } };
+              } else {
+                const st = new Date(`${isoDate}T${ev.time || '10:00'}:00`);
+                const en = new Date(st.getTime() + 3600000);
+                body = { summary: ev.title, start: { dateTime: st.toISOString() }, end: { dateTime: en.toISOString() } };
+              }
+              const cr = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+              });
+              if (cr.ok) {
+                const created = await cr.json();
+                if (created?.id) ev.gcalId = created.id;
+              }
+            }
+          }
+
+          // 2. Pull events from Google Calendar
+          const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(from)}&timeMax=${encodeURIComponent(to)}&singleEvents=true&orderBy=startTime&maxResults=250`;
+          const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+          if (!res.ok) throw new Error('カレンダー取得エラー (' + res.status + ')');
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          const byGcal = new Map(state.schedule.events.filter(e => e.gcalId).map(e => [e.gcalId, e]));
+
+          items.forEach(item => {
+            if (item.status === 'cancelled') return;
+            const allDay = !!(item.start && item.start.date);
+            let dateStr = '', timeStr = '00:00';
+            if (allDay) {
+              dateStr = item.start.date.replace(/-/g, '/');
+            } else if (item.start && item.start.dateTime) {
+              const dt = new Date(item.start.dateTime);
+              dateStr = `${dt.getFullYear()}/${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getDate()).padStart(2, '0')}`;
+              timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+            }
+            if (!dateStr) return;
+            const title = item.summary || '(無題)';
+            const ex = byGcal.get(item.id);
             if (ex) {
-              ex.title = g.title; ex.date = g.date; ex.time = g.time; ex.allDay = !!g.allDay;
+              ex.title = title; ex.date = dateStr; ex.time = timeStr; ex.allDay = allDay;
             } else {
               state.schedule.events.push({
-                id: uid('ev'),
-                gcalId: g.gcalId,
-                title: g.title,
-                date: g.date,
-                time: g.time || '00:00',
-                repeat: 'なし',
-                allDay: !!g.allDay
+                id: uid('ev'), gcalId: item.id, title, date: dateStr, time: timeStr, repeat: 'なし', allDay
               });
             }
           });
+
           saveState();
           ui.schSyncStatus = `同期完了 (${fmtDateTime(new Date()).slice(11)})`;
           render();
@@ -922,33 +957,80 @@ function jsonRes(obj) {
         } catch (err) {
           ui.schSyncStatus = '同期エラー';
           render();
-          showToast(err.message === 'NO_URL' ? '⚙ 設定からGoogle連携URLを登録してください' : '同期失敗: ' + err.message);
+          showToast('同期失敗: ' + (err.message || 'エラー'));
           return false;
         }
       }
 
+      async function findDriveBackupFile(token) {
+        const q = encodeURIComponent("name='lifehub_backup.json' and trashed=false");
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('ドライブ検索エラー (' + res.status + ')');
+        const data = await res.json();
+        return data.files && data.files[0] ? data.files[0] : null;
+      }
+
       async function backupAllToGoogle() {
+        const token = await ensureGoogleAuthOrGuide();
+        if (!token) return;
         showToast('Googleドライブへ保存中...');
         try {
-          await callGas('backup_save', { data: state });
+          const existing = await findDriveBackupFile(token);
+          const jsonBody = JSON.stringify(state);
+          if (existing) {
+            const up = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
+              method: 'PATCH',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: jsonBody
+            });
+            if (!up.ok) throw new Error('更新エラー (' + up.status + ')');
+          } else {
+            const boundary = '-------lifehub_boundary_314159';
+            const meta = JSON.stringify({ name: 'lifehub_backup.json', mimeType: 'application/json' });
+            const multipart = `--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${meta}
+--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${jsonBody}
+--${boundary}--`;
+            const cr = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': `multipart/related; boundary=${boundary}` },
+              body: multipart
+            });
+            if (!cr.ok) throw new Error('作成エラー (' + cr.status + ')');
+          }
           showToast('Googleドライブに全データを保存しました');
         } catch (err) {
-          showToast(err.message === 'NO_URL' ? '⚙ 設定からGoogle連携URLを登録してください' : '保存失敗: ' + err.message);
+          showToast('保存失敗: ' + (err.message || 'エラー'));
         }
       }
 
       async function restoreAllFromGoogle() {
+        const token = await ensureGoogleAuthOrGuide();
+        if (!token) return;
         showToast('Googleドライブから読み込み中...');
         try {
-          const res = await callGas('backup_load', {});
-          if (!res.data || typeof res.data !== 'object') throw new Error('データ形式が不正です');
-          state = { ...getDefaultData(), ...res.data };
+          const existing = await findDriveBackupFile(token);
+          if (!existing) { showToast('Googleドライブにバックアップが見つかりません'); return; }
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`, {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (!res.ok) throw new Error('読み込みエラー (' + res.status + ')');
+          const loaded = await res.json();
+          if (!loaded || typeof loaded !== 'object') throw new Error('データ形式が不正です');
+          state = { ...getDefaultData(), ...loaded };
           saveState();
           closeModal();
           render();
           showToast('Googleドライブから復元しました');
         } catch (err) {
-          showToast(err.message === 'NO_URL' ? '⚙ 設定からGoogle連携URLを登録してください' : '復元失敗: ' + err.message);
+          showToast('復元失敗: ' + (err.message || 'エラー'));
         }
       }
 
@@ -1196,7 +1278,11 @@ function jsonRes(obj) {
             <button type="button" id="st-close" style="font-size:18px; color:var(--color-text-muted);">✕</button>
           </div>
           <div class="stack">
-            <button type="button" id="st-gas" class="btn-primary">Google連携 / 自動バックアップ</button>
+            <button type="button" id="st-google" class="btn-primary">${isGoogleSignedIn() ? 'Google連携中 ✓ (ログアウト)' : 'Googleでログインして同期'}</button>
+            <div class="grid-2">
+              <button type="button" id="st-gdrive-save" class="btn-secondary">ドライブに保存</button>
+              <button type="button" id="st-gdrive-load" class="btn-secondary">ドライブから復元</button>
+            </div>
             <button type="button" id="st-pin" class="btn-secondary">パスコードロック (${isLockEnabled() ? 'ON' : 'OFF'})</button>
             <button type="button" id="st-export" class="btn-secondary">ファイルで保存 (.json)</button>
             <label class="btn-secondary" style="cursor:pointer;">
@@ -1204,70 +1290,28 @@ function jsonRes(obj) {
               <input type="file" id="st-import" accept=".json,application/json" class="hidden" />
             </label>
             <button type="button" id="st-reset" class="btn-danger">初期状態に戻す</button>
+            <button type="button" id="st-admin-cid" style="background:transparent; color:var(--color-text-muted); font-size:12px; padding:4px; text-decoration:underline;">管理者設定 (GoogleクライアントID)</button>
           </div>
         `);
         document.getElementById('st-close').addEventListener('click', closeModal);
-        document.getElementById('st-gas').addEventListener('click', () => {
-          const cfg = getGasConfig();
-          openModal(`
-            <div class="row-between" style="margin-bottom:12px;">
-              <h3 style="margin:0; font-size:17px;">Google連携・バックアップ</h3>
-              <button type="button" id="gas-x">✕</button>
-            </div>
-            <div class="stack" style="gap:10px;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">自分のGAS ウェブアプリURL</label>
-                <input type="url" id="gas-url" value="${esc(cfg.url || '')}" placeholder="https://script.google.com/macros/s/.../exec" />
-              </div>
-              <div class="grid-2">
-                <button type="button" id="gas-save" class="btn-primary">URLを保存</button>
-                <button type="button" id="gas-sync-cal" class="btn-secondary">カレンダー同期</button>
-              </div>
-              <div class="grid-2">
-                <button type="button" id="gas-bak-save" class="btn-secondary">全データ保存</button>
-                <button type="button" id="gas-bak-load" class="btn-danger">ドライブから復元</button>
-              </div>
-              <div style="border-top:1px solid var(--color-border); padding-top:10px;">
-                <div class="row-between" style="margin-bottom:6px;">
-                  <strong style="font-size:13px;">GASスクリプト (初回のみ設定)</strong>
-                  <button type="button" id="gas-copy" class="btn-secondary" style="padding:4px 10px; font-size:12px;">コードをコピー</button>
-                </div>
-                <ol style="margin:0; padding-left:18px; font-size:12px; color:var(--color-text-muted); line-height:1.55;">
-                  <li>Googleドライブで「新規」→「その他」→「Google Apps Script」を開く</li>
-                  <li>元のコードを消して、コピーしたコードを貼り付けて保存</li>
-                  <li>右上の「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」</li>
-                  <li>アクセスできるユーザーを「全員」にしてデプロイ（初回は権限を許可）</li>
-                  <li>表示されたURLを上の欄に貼り付けて「URLを保存」</li>
-                </ol>
-              </div>
-            </div>
-          `);
-          document.getElementById('gas-x').addEventListener('click', closeModal);
-          document.getElementById('gas-save').addEventListener('click', () => {
-            const u = document.getElementById('gas-url').value.trim();
-            if (u && !u.startsWith('https://')) { showToast('https:// から始まるURLを入力してください'); return; }
-            saveGasConfig({ ...getGasConfig(), url: u });
-            syncLockUi();
-            showToast(u ? '連携URLを保存しました' : '連携URLを解除しました');
-          });
-          document.getElementById('gas-sync-cal').addEventListener('click', () => { closeModal(); syncScheduleWithGoogle(); });
-          document.getElementById('gas-bak-save').addEventListener('click', () => { backupAllToGoogle(); });
-          document.getElementById('gas-bak-load').addEventListener('click', () => {
-            confirmDelete('Googleドライブのバックアップで現在のデータを上書きしますか?', () => { restoreAllFromGoogle(); });
-          });
-          document.getElementById('gas-copy').addEventListener('click', () => {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(GAS_SCRIPT_CODE).then(() => showToast('コードをコピーしました')).catch(() => fallbackCopy(GAS_SCRIPT_CODE));
-            } else { fallbackCopy(GAS_SCRIPT_CODE); }
-          });
-          function fallbackCopy(txt) {
-            const ta = document.createElement('textarea');
-            ta.value = txt; document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast('コードをコピーしました'); } catch (e) { showToast('コピーに失敗しました'); }
-            document.body.removeChild(ta);
+        document.getElementById('st-google').addEventListener('click', async () => {
+          if (isGoogleSignedIn()) {
+            signOutGoogle();
+            closeModal();
+          } else {
+            const tok = await ensureGoogleAuthOrGuide();
+            if (tok) {
+              closeModal();
+              showToast('Googleアカウントと連携しました');
+            }
           }
         });
-        document.getElementById('st-export').addEventListener('click', () => { closeModal(); triggerDownloadJson('backup'); });
+        document.getElementById('st-gdrive-save').addEventListener('click', () => { backupAllToGoogle(); });
+        document.getElementById('st-gdrive-load').addEventListener('click', () => {
+          confirmDelete('Googleドライブのバックアップで現在のデータを上書きしますか?', () => { restoreAllFromGoogle(); });
+        });
+        document.getElementById('st-admin-cid').addEventListener('click', () => { openGoogleAdminModal(); });
+                document.getElementById('st-export').addEventListener('click', () => { closeModal(); triggerDownloadJson('backup'); });
         document.getElementById('st-import').addEventListener('change', (e) => {
           const f = e.target.files?.[0]; if (!f) return;
           const r = new FileReader();
@@ -2697,8 +2741,7 @@ function jsonRes(obj) {
       const btnSyncNow = document.getElementById('btn-sync-now');
       function syncLockUi() {
         btnLockNow.classList.toggle('hidden', !isLockEnabled());
-        const hasGas = !!(getGasConfig().url || '').trim();
-        btnSyncNow.classList.toggle('hidden', !hasGas);
+        btnSyncNow.classList.toggle('hidden', !getGoogleClientId());
       }
       btnSyncNow.addEventListener('click', async () => {
         if (currentSpace === 'schedule') await syncScheduleWithGoogle();
