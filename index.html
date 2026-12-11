@@ -623,6 +623,11 @@
       const STORAGE_KEY = 'lifehub_space_v2';
       const PIN_KEY = 'lifehub_pin_v1';
       const GAS_CFG_KEY = 'lifehub_gas_cfg_v1';
+      const GOOGLE_CLIENT_ID = ''; // 公開用OAuthクライアントID。秘密情報ではない。設定後は一般利用者はログインだけで使える。
+      const GOOGLE_CFG_KEY = 'lifehub_google_cfg_v1';
+      const GOOGLE_TOMBSTONE_KEY = 'lifehub_google_deleted_v1';
+      let googleAccessToken = '';
+      let googleSyncStatus = '未接続';
 
       const _now = new Date();
       function fmtDate(d) {
@@ -1786,6 +1791,106 @@
       }
 
       // 6. スケジュール
+
+      function googleClientId() {
+        if (GOOGLE_CLIENT_ID) return GOOGLE_CLIENT_ID;
+        try { return (JSON.parse(localStorage.getItem(GOOGLE_CFG_KEY) || '{}').clientId || '').trim(); } catch (e) { return ''; }
+      }
+      function loadGoogleIdentity() {
+        return new Promise((resolve, reject) => {
+          if (window.google?.accounts?.oauth2) return resolve();
+          const el = document.createElement('script');
+          el.src = 'https://accounts.google.com/gsi/client'; el.async = true;
+          el.onload = resolve; el.onerror = () => reject(new Error('Googleログインを読み込めませんでした'));
+          document.head.appendChild(el);
+        });
+      }
+      async function googleApi(path, options = {}) {
+        const res = await fetch('https://www.googleapis.com/calendar/v3' + path, {
+          ...options,
+          headers: { Authorization: 'Bearer ' + googleAccessToken, 'Content-Type': 'application/json', ...(options.headers || {}) }
+        });
+        if (!res.ok) throw new Error('Googleカレンダー通信エラー (' + res.status + ')');
+        return res.status === 204 ? null : res.json();
+      }
+      function localToGoogleEvent(e) {
+        const date = e.date.replace(/\//g, '-');
+        const body = { summary: e.title || '(無題)', description: 'LifeHubから同期' };
+        if (e.allDay) {
+          const end = new Date(date + 'T00:00:00'); end.setDate(end.getDate() + 1);
+          body.start = { date }; body.end = { date: end.toISOString().slice(0, 10) };
+        } else {
+          const start = new Date(date + 'T' + (/^\d{2}:\d{2}$/.test(e.time) ? e.time : '00:00') + ':00');
+          body.start = { dateTime: start.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+          body.end = { dateTime: new Date(start.getTime() + 3600000).toISOString(), timeZone: body.start.timeZone };
+        }
+        if (e.repeat === '毎日') body.recurrence = ['RRULE:FREQ=DAILY'];
+        if (e.repeat === '毎週') body.recurrence = ['RRULE:FREQ=WEEKLY'];
+        return body;
+      }
+      function googleToLocalEvent(g) {
+        const allDay = !!g.start?.date;
+        const start = allDay ? null : new Date(g.start?.dateTime || Date.now());
+        return {
+          id: uid('ev'), googleEventId: g.id, title: g.summary || '(無題)',
+          date: allDay ? g.start.date.replace(/-/g, '/') : fmtDate(start),
+          time: allDay ? '終日' : String(start.getHours()).padStart(2, '0') + ':' + String(start.getMinutes()).padStart(2, '0'),
+          repeat: (g.recurrence || []).join(' ').includes('DAILY') ? '毎日' : (g.recurrence || []).join(' ').includes('WEEKLY') ? '毎週' : 'なし',
+          allDay, googleDirty: false
+        };
+      }
+      async function syncGoogleCalendar() {
+        const clientId = googleClientId();
+        if (!clientId) { showToast('先にGoogleクライアントIDを設定してください'); return; }
+        googleSyncStatus = '接続中...'; render();
+        try {
+          await loadGoogleIdentity();
+          if (!googleAccessToken) {
+            googleAccessToken = await new Promise((resolve, reject) => {
+              const client = google.accounts.oauth2.initTokenClient({
+                client_id: clientId,
+                scope: 'https://www.googleapis.com/auth/calendar.events',
+                callback: (r) => r.access_token ? resolve(r.access_token) : reject(new Error('Googleログインが完了しませんでした')),
+                error_callback: () => reject(new Error('Googleログインがキャンセルされました'))
+              });
+              client.requestAccessToken();
+            });
+          }
+          googleSyncStatus = '同期中...'; render();
+          let deleted = [];
+          try { deleted = JSON.parse(localStorage.getItem(GOOGLE_TOMBSTONE_KEY) || '[]'); } catch (e) {}
+          for (const id of deleted) {
+            try { await googleApi('/calendars/primary/events/' + encodeURIComponent(id), { method: 'DELETE' }); } catch (e) {}
+          }
+          localStorage.removeItem(GOOGLE_TOMBSTONE_KEY);
+          for (const e of state.schedule.events) {
+            if (['ev1','ev2','ev3'].includes(e.id)) continue;
+            if (!e.googleEventId) {
+              const created = await googleApi('/calendars/primary/events', { method: 'POST', body: JSON.stringify(localToGoogleEvent(e)) });
+              e.googleEventId = created.id; e.googleDirty = false;
+            } else if (e.googleDirty) {
+              await googleApi('/calendars/primary/events/' + encodeURIComponent(e.googleEventId), { method: 'PATCH', body: JSON.stringify(localToGoogleEvent(e)) });
+              e.googleDirty = false;
+            }
+          }
+          const min = new Date(Date.now() - 30 * 86400000).toISOString();
+          const max = new Date(Date.now() + 365 * 86400000).toISOString();
+          const data = await googleApi('/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=' + encodeURIComponent(min) + '&timeMax=' + encodeURIComponent(max));
+          for (const g of (data.items || [])) {
+            if (g.status === 'cancelled') continue;
+            const found = state.schedule.events.find(e => e.googleEventId === g.id);
+            if (found) { if (!found.googleDirty) Object.assign(found, googleToLocalEvent(g), { id: found.id }); }
+            else state.schedule.events.push(googleToLocalEvent(g));
+          }
+          saveState(); googleSyncStatus = '同期済み ' + fmtDateTime(new Date());
+          showToast('Googleカレンダーと同期しました');
+        } catch (err) {
+          googleAccessToken = ''; googleSyncStatus = '同期できませんでした';
+          showToast(err.message || '同期できませんでした');
+        }
+        render();
+      }
+
       function renderSchedule() {
         const [cy, cm] = ui.schCalMonth.split('/').map(Number);
         const firstDay = new Date(cy, cm - 1, 1).getDay();
@@ -1886,16 +1991,20 @@
               ${farEvs.length ? farEvs.map(e => evRowHtml(e, `あと${e.daysLeft}日`)).join('') : `<div class="empty-box">予定なし</div>`}
             ` : ui.schTab === 'remA' ? renderRemList(state.schedule.remindersA) : renderRemList(state.schedule.remindersT)}
 
-            <div class="card-muted row-between" style="margin-top:8px;">
-              <span class="text-muted">同期: 準備完了</span>
-              <button type="button" id="sch-sync" class="btn-secondary" style="padding:6px 12px; font-size:12px;">同期実行</button>
+            <div class="card-muted stack" style="margin-top:8px; gap:8px;">
+              <div class="row-between">
+                <span class="text-muted">Googleカレンダー: ${esc(googleSyncStatus)}</span>
+                <button type="button" id="sch-sync" class="btn-secondary" style="padding:6px 12px; font-size:12px;">ログインして同期</button>
+              </div>
+              ${GOOGLE_CLIENT_ID ? '' : `<div style="display:flex; gap:8px;"><input type="text" id="google-client-id" placeholder="GoogleクライアントID" value="${esc(googleClientId())}" style="flex:1; min-width:0;" /><button type="button" id="google-client-save" class="btn-secondary">保存</button></div>`}
             </div>
             <div class="bottom-dl-wrap">${dlButtonHtml('dl-schedule')}</div>
           </div>
         `;
 
         document.getElementById('dl-schedule').addEventListener('click', () => triggerDownloadJson('schedule'));
-        document.getElementById('sch-sync').addEventListener('click', () => { saveState(); showToast('同期しました'); });
+        document.getElementById('sch-sync').addEventListener('click', syncGoogleCalendar);
+        document.getElementById('google-client-save')?.addEventListener('click', () => { localStorage.setItem(GOOGLE_CFG_KEY, JSON.stringify({ clientId: document.getElementById('google-client-id').value.trim() })); showToast('保存しました'); });
         rootEl.querySelectorAll('[data-sch-tab]').forEach(b => b.addEventListener('click', () => { ui.schTab = b.dataset.schTab; render(); }));
 
         if (ui.schTab === 'schedule') {
@@ -1924,14 +2033,14 @@
             document.getElementById('form-evm').addEventListener('submit', (e) => {
               e.preventDefault();
               const p = { title: document.getElementById('evm-t').value.trim(), date: document.getElementById('evm-d').value.trim(), time: document.getElementById('evm-tm').value.trim() || '00:00', repeat: document.getElementById('evm-rep').value, allDay: document.getElementById('evm-all').checked };
-              if (ex) Object.assign(ex, p); else state.schedule.events.push({ id: uid('ev'), ...p });
+              if (ex) Object.assign(ex, p, { googleDirty: !!ex.googleEventId }); else state.schedule.events.push({ id: uid('ev'), ...p, googleDirty: true });
               ui.schSelectedDate = p.date; saveState(); closeModal(); render();
             });
           }
           document.getElementById('sch-add').addEventListener('click', () => openEvModal(null));
           rootEl.querySelectorAll('[data-ev-edit]').forEach(b => b.addEventListener('click', () => openEvModal(state.schedule.events.find(x => x.id === b.dataset.evEdit))));
           rootEl.querySelectorAll('[data-ev-del]').forEach(b => b.addEventListener('click', () => {
-            confirmDelete('削除しますか?', () => { state.schedule.events = state.schedule.events.filter(x => x.id !== b.dataset.evDel); saveState(); render(); });
+            confirmDelete('削除しますか?', () => { const target = state.schedule.events.find(x => x.id === b.dataset.evDel); if (target?.googleEventId) { let ids=[]; try { ids=JSON.parse(localStorage.getItem(GOOGLE_TOMBSTONE_KEY)||'[]'); } catch(e) {} ids.push(target.googleEventId); localStorage.setItem(GOOGLE_TOMBSTONE_KEY, JSON.stringify(ids)); } state.schedule.events = state.schedule.events.filter(x => x.id !== b.dataset.evDel); saveState(); render(); });
           }));
           enableLongPressSort(document.getElementById('sch-sel-list'), '[data-sort-id]', (ids) => {
             const others = state.schedule.events.filter(e => e.date !== ui.schSelectedDate);
