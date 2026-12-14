@@ -1,8 +1,8 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日記</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&family=Kaisei+Decol:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--font:"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--bg:#f4f7f9;--surface:#fff;--alt:#e9eff3;--text:#22333f;--dim:#68798a;--border:#d7e1e8;--accent:#5b7e91;--strong:#47687c;--pale:#e3ecf1;--sat:#4a6fa5;--sun:#b5544a;--hi:#cfe0ec;--danger:#b23c3c}
-@media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#2c3d49;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d}}
+:root{--font:"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--bg:#f4f7f9;--surface:#fff;--alt:#e9eff3;--text:#22333f;--dim:#68798a;--border:#b9bfc5;--accent:#5b7e91;--strong:#47687c;--pale:#e3ecf1;--sat:#4a6fa5;--sun:#b5544a;--hi:#cfe0ec;--danger:#b23c3c;--drawer:#e3ecf1;--on-accent:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#5c666e;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d;--drawer:#16212a;--on-accent:#10181e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
 main{max-width:760px;margin:auto;padding:16px 16px 64px}
 .search{width:100%;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:14px}
@@ -11,7 +11,7 @@ main{max-width:760px;margin:auto;padding:16px 16px 64px}
 .chip{font-size:12.5px;padding:5px 11px;line-height:1.4;white-space:nowrap}
 button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer}
 select{font-size:12.5px;font-weight:700;padding:5px 9px}.spacer{flex:1}.round{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;flex:none}
-.pen{background:var(--accent);color:#fff}
+.pen{background:var(--accent);color:var(--on-accent)}
 .month{font-size:14px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:12px;margin:24px 0 12px}.month:after{content:"";flex:1;border-top:1px solid var(--border)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:box-shadow .3s}
 .card.flash{box-shadow:0 0 0 3px var(--accent)}
@@ -32,7 +32,7 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 .viewer .bar{display:flex;gap:8px;align-items:center;padding:12px}.viewer img{max-width:100%;max-height:calc(100dvh - 120px);margin:auto;object-fit:contain;touch-action:none}
 .viewer button{background:rgba(255,255,255,.15);color:#fff;border:none}.delphoto{background:#c0392b!important}
 
-.tabs{display:flex;gap:6px}.tabs button{font-size:12.5px;padding:5px 12px}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs{display:flex;gap:6px}.tabs button{font-size:12.5px;padding:5px 12px}.tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .calhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px}.calhead h2{font-size:19px;margin:0;flex:1;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .dow{text-align:center;font-size:12px;font-weight:700;color:var(--dim);padding:4px 0}.dow.sun{color:var(--sun)}.dow.sat{color:var(--sat)}
@@ -41,7 +41,7 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 .cell .d{font-size:14px;font-weight:700;position:relative;z-index:2}
 .cell.sun .d{color:var(--sun)}.cell.sat .d{color:var(--sat)}
 .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.cell .has{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:2;color:#111;font-size:9px;line-height:1}
+.cell .has{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:2;color:var(--text);font-size:9px;line-height:1}
 .cell .snip{position:absolute;left:6px;right:6px;bottom:20px;z-index:2;font-size:10px;line-height:1.3;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cell.hasphoto .d{background:rgba(255,255,255,.85);color:#22333f;border-radius:999px;padding:1px 7px;display:inline-block}
 @media(max-width:560px){.cell{padding:4px;border-radius:9px}.cell .snip{display:none}.cal{gap:4px}}
@@ -58,7 +58,7 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 main{padding-top:58px}
 #backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
 #backdrop.open{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--surface);z-index:9;transform:translateX(-105%);transition:transform .25s ease;padding:20px 16px;overflow:auto;box-shadow:2px 0 16px rgba(0,0,0,.18);touch-action:pan-y}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--drawer);color:var(--text);border-right:1px solid var(--border);z-index:9;transform:translateX(-105%);transition:transform .25s ease;padding:20px 16px;overflow:auto;box-shadow:2px 0 16px rgba(0,0,0,.18);touch-action:pan-y}
 #drawer.open{transform:none}
 #drawer h1{font-size:20px;margin:0 0 16px}
 #drawer .search{margin-bottom:14px}
@@ -66,7 +66,8 @@ main{padding-top:58px}
 #drawer .tabs button{padding:9px}
 #drawer select{width:100%;padding:9px 12px;margin-bottom:10px}
 .menuitem{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;border-radius:12px;font-size:14.5px}
-.menuitem.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.menuitem.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#drawer .search,#drawer select,#drawer .menuitem:not(.primary),#drawer .tabs button:not(.on),#drawerClose{background:var(--surface);color:var(--text);border-color:var(--border)}
 #drawerClose{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;padding:0}
 </style></head><body><button id="menuBtn" title="メニュー" aria-label="メニューを開く">☰</button>
 <div id="backdrop"></div>
@@ -242,9 +243,23 @@ const BGS=[
 ];
 let settings={bg:0,custom:'',font:'biz'};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('diary-settings')||'{}'))}catch(e){}
+function hexRgb(h){h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,t){const A=hexRgb(a),B=hexRgb(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function lum(h){const c=hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function applySettings(){
  const b=BGS[settings.bg]||BGS[0],r=document.documentElement.style;
- r.setProperty('--bg',settings.custom||b.bg);r.setProperty('--surface',b.surface);r.setProperty('--accent',b.accent);r.setProperty('--text',b.text);
+ const base=settings.custom||b.bg,dark=lum(base)<.22;
+ const text=dark?'#f2f6f8':'#22333f';
+ const surface=dark?mix(base,'#ffffff',.10):mix(base,'#ffffff',.62);
+ const drawer=dark?mix(base,'#ffffff',.05):mix(base,b.accent,.14);
+ let accent=settings.custom?(dark?mix(base,'#ffffff',.45):mix(base,'#000000',.38)):b.accent;
+ r.setProperty('--bg',base);r.setProperty('--surface',surface);r.setProperty('--drawer',drawer);
+ r.setProperty('--alt',dark?mix(base,'#ffffff',.16):mix(base,'#000000',.05));
+ r.setProperty('--pale',drawer);r.setProperty('--hi',dark?mix(base,'#ffffff',.28):mix(base,b.accent,.30));
+ r.setProperty('--border',dark?'#5c666e':'#b9bfc5');
+ r.setProperty('--dim',dark?'#b8c6d0':mix(text,base,.38));
+ r.setProperty('--accent',accent);r.setProperty('--strong',accent);r.setProperty('--text',text);
+ r.setProperty('--on-accent',lum(accent)<.32?'#ffffff':'#16222b');
  r.setProperty('--font',FONTS[settings.font]||FONTS.biz);
  $('fontSel').value=settings.font;if(settings.custom)$('bgCustom').value=settings.custom;
  $('swatches').innerHTML=BGS.map((x,i)=>`<button class="swatch ${!settings.custom&&settings.bg===i?'on':''}" title="${x.name}" style="background:${x.bg}" onclick="pickBg(${i})"></button>`).join('');
