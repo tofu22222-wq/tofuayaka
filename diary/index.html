@@ -1,0 +1,233 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&family=Kaisei+Decol:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--font:"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--bg:#f4f7f9;--surface:#fff;--alt:#e9eff3;--text:#22333f;--dim:#68798a;--border:#d7e1e8;--accent:#5b7e91;--strong:#47687c;--pale:#e3ecf1;--sat:#4a6fa5;--sun:#b5544a;--hi:#cfe0ec;--danger:#b23c3c}
+@media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#2c3d49;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+main{max-width:760px;margin:auto;padding:16px 16px 64px}
+.search{width:100%;padding:12px 18px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:15px}
+.row{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
+select{font-size:11px;font-weight:700}.spacer{flex:1}.round{width:44px;height:44px;padding:0;border-radius:50%;font-size:18px}
+.pen{background:var(--accent);color:#fff;width:40px;height:40px}
+.month{font-size:14px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:12px;margin:24px 0 12px}.month:after{content:"";flex:1;border-top:1px solid var(--border)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:box-shadow .3s}
+.card.flash{box-shadow:0 0 0 3px var(--accent)}
+.date{font-size:19px;font-weight:700}.week{font-size:13px;font-weight:700;color:var(--dim);margin-left:8px}.week.sun{color:var(--sun)}.week.sat{color:var(--sat)}
+.head{display:flex;justify-content:space-between;align-items:center}.body{font-size:14.5px;line-height:1.8;white-space:pre-wrap;margin-top:10px;word-break:break-word}
+mark{background:var(--hi);color:inherit}.photos{display:grid;gap:6px;margin-top:12px}.photos img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
+.p1{grid-template-columns:1fr}.p1 img{max-height:440px}.p2{grid-template-columns:1fr 1fr}.p3{grid-template-columns:repeat(3,1fr)}.p2 img,.p3 img{aspect-ratio:1}
+.empty{text-align:center;color:var(--dim);padding:48px 0}footer{text-align:center;color:var(--dim);font-size:12px;margin-top:32px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+@media(min-width:700px){.overlay{align-items:center}}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:16px;padding:20px}
+.sheet h2{font-size:18px;margin:0}.sheet label{display:block;margin-top:16px;font-weight:700}
+.sheet input[type=date],.sheet textarea{width:100%;margin-top:6px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.sheetfoot{display:flex;gap:8px;align-items:center;margin-top:20px}.danger{color:var(--danger);border:none;background:none;margin-left:auto}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;z-index:20;color:#fff;flex-direction:column}
+.viewer .bar{display:flex;gap:8px;align-items:center;padding:12px}.viewer img{max-width:100%;max-height:calc(100dvh - 120px);margin:auto;object-fit:contain;touch-action:none}
+.viewer button{background:rgba(255,255,255,.15);color:#fff;border:none}.delphoto{background:#c0392b!important}
+
+.tabs{display:flex;gap:6px}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.calhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px}.calhead h2{font-size:19px;margin:0;flex:1;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-size:12px;font-weight:700;color:var(--dim);padding:4px 0}.dow.sun{color:var(--sun)}.dow.sat{color:var(--sat)}
+.cell{position:relative;aspect-ratio:.82;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:6px;text-align:left;overflow:hidden;cursor:pointer;font:inherit;color:var(--text)}
+.cell.other{opacity:.35}.cell.today{outline:2px solid var(--accent);outline-offset:-2px}
+.cell .d{font-size:14px;font-weight:700;position:relative;z-index:2}
+.cell.sun .d{color:var(--sun)}.cell.sat .d{color:var(--sat)}
+.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.cell .has{position:absolute;left:6px;bottom:6px;z-index:2;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px}
+.cell .snip{position:absolute;left:6px;right:6px;bottom:28px;z-index:2;font-size:10px;line-height:1.3;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell.hasphoto .d{background:rgba(255,255,255,.85);color:#22333f;border-radius:999px;padding:1px 7px;display:inline-block}
+@media(max-width:560px){.cell{padding:4px;border-radius:9px}.cell .snip{display:none}.cal{gap:4px}}
+.photos{grid-template-columns:repeat(3,1fr)}
+@media(min-width:700px){.photos{grid-template-columns:repeat(4,1fr)}}
+.photos img,.thumbs img{aspect-ratio:1;cursor:pointer}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.swatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);padding:0}
+.swatch.on{outline:3px solid var(--accent);outline-offset:2px}
+.sheet select{width:100%;margin-top:6px;padding:10px;border-radius:10px;font-size:15px}
+.fontpreview{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);line-height:1.7}
+</style></head><body><main>
+<input class="search" id="q" placeholder="日記を検索">
+<div class="row"><div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div><select id="year"></select><button id="random">ランダムのあの日</button><span class="spacer"></span><button class="round" id="settingsBtn" title="設定">⚙</button>
+<button class="round" id="restoreBtn" title="復元">↑</button><button class="round" id="backupBtn" title="バックアップ">↓</button><button class="round pen" id="newBtn" title="新しい記事">✎</button></div>
+<div id="calendar" hidden></div><div id="list"></div><footer>記録はこのブラウザの中に保存されます。バックアップも取っておいてね。</footer></main>
+
+<div class="overlay" id="overlay"><div class="sheet">
+<div class="head"><h2 id="sheetTitle">新しい記事</h2><button id="closeBtn">×</button></div>
+<label>日付<input type="date" id="fDate"></label>
+<label>本文<textarea id="fBody"></textarea></label>
+<label>写真<div class="thumbs" id="thumbs"></div><input type="file" id="fPhotos" accept="image/*" multiple></label>
+<div class="sheetfoot"><button id="closeBtn2">閉じる</button><span id="saveState" style="color:var(--dim);font-size:12px"></span><button class="danger" id="delEntry">この記事を削除</button></div>
+</div></div>
+
+
+<div class="overlay" id="settingsOverlay"><div class="sheet">
+<div class="head"><h2>設定</h2><button id="settingsClose">×</button></div>
+<label>背景カラー<div class="swatches" id="swatches"></div></label>
+<label>好きな色<input type="color" id="bgCustom" style="width:64px;height:40px;margin-top:6px"></label>
+<label>フォント<select id="fontSel">
+<option value="biz">BIZ UDPゴシック</option>
+<option value="maru">Zen Maru Gothic(丸ゴ)</option>
+<option value="rounded">M PLUS Rounded 1c</option>
+<option value="mincho">Noto Serif JP(明朝)</option>
+<option value="kaisei">Kaisei Decol</option>
+<option value="system">システム</option>
+</select></label>
+<div class="fontpreview">今日も元気に過ごしました。2026/12/14</div>
+</div></div>
+<div class="viewer" id="viewer"><div class="bar"><span id="vDate"></span><span id="vCount"></span><span class="spacer"></span><button class="delphoto" id="vDelete">この写真を削除</button><button id="vClose">×</button></div>
+<img id="vImg"><div class="bar" style="justify-content:center"><button id="vPrev">‹</button><button id="vNext">›</button></div></div>
+<input type="file" id="restoreFile" accept="application/json" hidden>
+
+<script>
+const $=id=>document.getElementById(id);
+let db,entries=[],photos=[],current=null,timer=null,viewList=[],viewIdx=0,scale=1,tx=0,ty=0;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('diary',1);r.onupgradeneeded=()=>{r.result.createObjectStore('entries',{keyPath:'id'});r.result.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function txs(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
+function all(store){return new Promise(res=>{const r=txs(store).getAll();r.onsuccess=()=>res(r.result)})}
+function put(store,v){return new Promise(res=>{const r=txs(store,'readwrite').put(v);r.onsuccess=res})}
+function del(store,id){return new Promise(res=>{const r=txs(store,'readwrite').delete(id);r.onsuccess=res})}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=d=>d.replaceAll('-','/');
+const week=d=>['日','月','火','水','木','金','土'][new Date(d+'T00:00').getDay()];
+async function seedSamples(){if(localStorage.getItem('diarySamplesSeeded'))return;const existing=await all('entries');if(!existing.length){const samples=[{id:'sample-1',date:'2026-12-14',body:'(サンプル)今日は新しい日記アプリを試してみた日。カレンダー表示と写真サムネイルが見やすいか確認中です。',created:1},{id:'sample-2',date:'2026-12-12',body:'(サンプル)週末はゆっくり散歩して、温かい飲み物でほっと一息。こんなふうに短い記録でも残せます。',created:2},{id:'sample-3',date:'2026-12-08',body:'(サンプル)お気に入りの本を読み返した。ランダムのあの日で、昔の記録を振り返るのも楽しそう。',created:3}];for(const e of samples)await put('entries',e)}localStorage.setItem('diarySamplesSeeded','1')}
+async function load(){await seedSamples();entries=(await all('entries')).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);photos=await all('photos');renderYears();render()}
+function renderYears(){const years=[...new Set(entries.map(e=>e.date.slice(0,4)))];if(!years.length)years.push(String(new Date().getFullYear()));const cur=$('year').value;$('year').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('year').value=years.includes(cur)?cur:years[0]}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hi(s,q){s=esc(s);if(!q)return s;return s.replaceAll(esc(q),`<mark>${esc(q)}</mark>`)}
+function render(){
+ const q=$('q').value.trim(),year=$('year').value;
+ let list=q?entries.filter(e=>e.body.includes(q)||fmt(e.date).includes(q)):entries.filter(e=>e.date.startsWith(year));
+ renderCalendar();if(!list.length){$('list').innerHTML=`<div class="empty">${q?'見つかりませんでした':'まだ日記がありません'}</div>`;return}
+ let html=q?`<div class="month">${list.length}件ヒット</div>`:'',lastMonth='';
+ for(const e of list){
+  const m=e.date.slice(5,7).replace(/^0/,'');
+  if(!q&&m!==lastMonth){lastMonth=m;const n=list.filter(x=>x.date.slice(5,7)===e.date.slice(5,7)).length;html+=`<div class="month">${m}月 ${n}件</div>`}
+  const ps=photos.filter(p=>p.entryId===e.id).sort((a,b)=>a.order-b.order);
+  const w=week(e.date);
+  html+=`<article class="card" id="e-${e.id}"><div class="head"><div><span class="date">${fmt(e.date)}</span><span class="week ${w==='日'?'sun':w==='土'?'sat':''}">(${w})</span></div><button onclick="openEditor('${e.id}')">編集</button></div>
+  <div class="body">${hi(e.body,q)}</div>
+  ${ps.length?`<div class="photos">${ps.map((p,i)=>`<img src="${URL.createObjectURL(p.blob)}" onclick="openViewer('${e.id}',${i})">`).join('')}</div>`:''}</article>`;
+ }
+ $('list').innerHTML=html;renderCalendar();
+}
+window.openEditor=(id,presetDate)=>{
+ current=id?entries.find(e=>e.id===id):{id:uid(),date:presetDate||new Date().toISOString().slice(0,10),body:'',created:Date.now(),isNew:true};
+ $('sheetTitle').textContent=id?'記事を編集':'新しい記事';$('fDate').value=current.date;$('fBody').value=current.body;$('saveState').textContent='';
+ renderThumbs();$('overlay').style.display='flex';
+};
+function renderThumbs(){const ps=photos.filter(p=>p.entryId===current.id).sort((a,b)=>a.order-b.order);$('thumbs').innerHTML=ps.map((p,i)=>`<img src="${URL.createObjectURL(p.blob)}" onclick="openViewer('${current.id}',${i})">`).join('')}
+async function save(){
+ if(!current)return;current.date=$('fDate').value;current.body=$('fBody').value;
+ const hasPhoto=photos.some(p=>p.entryId===current.id);
+ if(current.isNew&&!current.body.trim()&&!hasPhoto)return;
+ delete current.isNew;await put('entries',current);
+ if(!entries.find(e=>e.id===current.id))entries.unshift(current);
+ $('saveState').textContent='保存しました';renderYears();render();
+}
+function scheduleSave(){clearTimeout(timer);timer=setTimeout(save,1000)}
+$('fBody').oninput=scheduleSave;$('fDate').onchange=scheduleSave;
+async function closeEditor(){await save();$('overlay').style.display='none';current=null}
+$('closeBtn').onclick=closeEditor;$('closeBtn2').onclick=closeEditor;
+$('newBtn').onclick=()=>openEditor(null);
+$('delEntry').onclick=async()=>{if(!confirm('本当に削除しますか?'))return;for(const p of photos.filter(p=>p.entryId===current.id))await del('photos',p.id);await del('entries',current.id);$('overlay').style.display='none';current=null;load()};
+$('fPhotos').onchange=async ev=>{
+ await save();let order=photos.filter(p=>p.entryId===current.id).length;
+ for(const f of ev.target.files){if(order>=20)break;const p={id:uid(),entryId:current.id,blob:f,name:f.name,order:order++};await put('photos',p);photos.push(p)}
+ renderThumbs();render();
+};
+$('q').oninput=render;$('year').onchange=render;
+$('random').onclick=()=>{if(!entries.length)return;const e=entries[Math.floor(Math.random()*entries.length)];$('q').value='';$('year').value=e.date.slice(0,4);render();const el=$('e-'+e.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)};
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function blobToDataURL(b){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b)})}
+$('backupBtn').onclick=async()=>{
+ const ps=[];for(const p of photos)ps.push({id:p.id,entryId:p.entryId,name:p.name,order:p.order,data:await blobToDataURL(p.blob)});
+ download('diary-backup.json',new Blob([JSON.stringify({entries,photos:ps})],{type:'application/json'}));
+ const md=[...entries].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`## ${fmt(e.date)}\n\n${e.body}`).join('\n\n');
+ download('diary_archive.md',new Blob([md],{type:'text/markdown'}));
+};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async ev=>{
+ const data=JSON.parse(await ev.target.files[0].text());
+ if(!confirm('バックアップから復元しますか? 今の記録に上書きします。'))return;
+ for(const e of data.entries||[])await put('entries',e);
+ for(const p of data.photos||[]){const blob=await(await fetch(p.data)).blob();await put('photos',{id:p.id,entryId:p.entryId,name:p.name,order:p.order,blob})}
+ load();
+};
+window.openViewer=(entryId,idx)=>{viewList=photos.filter(p=>p.entryId===entryId).sort((a,b)=>a.order-b.order);viewIdx=idx;const e=entries.find(x=>x.id===entryId);$('vDate').textContent=fmt(e.date);showPhoto();$('viewer').style.display='flex'};
+function showPhoto(){scale=1;tx=ty=0;applyTransform();$('vImg').src=URL.createObjectURL(viewList[viewIdx].blob);$('vCount').textContent=(viewIdx+1)+'/'+viewList.length}
+function applyTransform(){$('vImg').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`}
+$('vClose').onclick=()=>$('viewer').style.display='none';
+$('vPrev').onclick=()=>{if(viewIdx>0){viewIdx--;showPhoto()}};
+$('vNext').onclick=()=>{if(viewIdx<viewList.length-1){viewIdx++;showPhoto()}};
+$('vDelete').onclick=async()=>{if(!confirm('削除しますか？'))return;await del('photos',viewList[viewIdx].id);photos=photos.filter(p=>p.id!==viewList[viewIdx].id);$('viewer').style.display='none';render()};
+let startX=0,startY=0,dragging=false;
+$('vImg').addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX-tx;startY=e.clientY-ty});
+addEventListener('pointermove',e=>{if(dragging&&scale>1){tx=e.clientX-startX;ty=e.clientY-startY;applyTransform()}});
+addEventListener('pointerup',e=>{if(dragging&&scale===1){const dx=e.clientX-startX;if(dx<-50)$('vNext').click();if(dx>50)$('vPrev').click()}dragging=false});
+$('vImg').ondblclick=()=>{scale=scale>1?1:2.5;tx=ty=0;applyTransform()};
+$('vImg').onwheel=e=>{e.preventDefault();scale=Math.min(5,Math.max(1,scale+(e.deltaY<0?.2:-.2)));applyTransform()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('viewer').style.display='none'}if(e.key==='ArrowRight')$('vNext').click();if(e.key==='ArrowLeft')$('vPrev').click()});
+
+// --- calendar / settings ---
+let viewMode='list',calCursor=new Date();calCursor.setDate(1);
+const pad=n=>String(n).padStart(2,'0');
+const dateStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function setView(m){viewMode=m;$('tabList').classList.toggle('on',m==='list');$('tabCal').classList.toggle('on',m==='cal');$('list').hidden=m!=='list';$('calendar').hidden=m!=='cal';if(m==='cal')renderCalendar()}
+$('tabList').onclick=()=>setView('list');$('tabCal').onclick=()=>setView('cal');
+window.calMove=n=>{calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()};
+window.calToday=()=>{calCursor=new Date();calCursor.setDate(1);renderCalendar()};
+window.openDay=ds=>{const es=entries.filter(e=>e.date===ds);if(es.length)openEditor(es[0].id);else openEditor(null,ds)};
+function renderCalendar(){
+ const y=calCursor.getFullYear(),m=calCursor.getMonth();
+ const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),today=dateStr(new Date());
+ let html=`<div class="calhead"><button onclick="calMove(-1)">‹</button><h2>${y}/${pad(m+1)}</h2><button onclick="calToday()">今日</button><button onclick="calMove(1)">›</button></div><div class="cal">`;
+ html+=['日','月','火','水','木','金','土'].map((d,i)=>`<div class="dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+ for(let i=0;i<42;i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d);
+  const es=entries.filter(e=>e.date===ds);
+  const ps=es.flatMap(e=>photos.filter(p=>p.entryId===e.id).sort((a,b)=>a.order-b.order));
+  const dow=d.getDay();
+  html+=`<button class="cell ${d.getMonth()!==m?'other':''} ${ds===today?'today':''} ${dow===0?'sun':dow===6?'sat':''} ${ps.length?'hasphoto':''}" onclick="openDay('${ds}')" title="${fmt(ds)}">`
+   +(ps.length?`<img src="${URL.createObjectURL(ps[0].blob)}">`:'')
+   +`<span class="d">${d.getDate()}</span>`
+   +(es.length?`<span class="has">日記${es.length>1?' '+es.length:''}${ps.length?' 📷'+ps.length:''}</span>`:'')
+   +(!ps.length&&es.length&&es[0].body?`<span class="snip">${esc(es[0].body.slice(0,40))}</span>`:'')
+   +`</button>`;
+ }
+ $('calendar').innerHTML=html+'</div>';
+}
+const FONTS={biz:'"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif',maru:'"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif',rounded:'"M PLUS Rounded 1c",sans-serif',mincho:'"Noto Serif JP","Hiragino Mincho ProN",serif',kaisei:'"Kaisei Decol","Hiragino Mincho ProN",serif',system:'system-ui,"Hiragino Sans",sans-serif'};
+const BGS=[
+ {name:'くすみ青',bg:'#f4f7f9',surface:'#ffffff',accent:'#5b7e91',text:'#22333f'},
+ {name:'白',bg:'#ffffff',surface:'#f7f7f7',accent:'#5b7e91',text:'#222222'},
+ {name:'クリーム',bg:'#faf3e3',surface:'#fffdf6',accent:'#a98a5b',text:'#3d3425'},
+ {name:'くすみ緑',bg:'#eef4ee',surface:'#ffffff',accent:'#6f8f74',text:'#26332a'},
+ {name:'くすみピンク',bg:'#f9eef1',surface:'#ffffff',accent:'#b57d8d',text:'#3a2a30'},
+ {name:'ラベンダー',bg:'#efedf7',surface:'#ffffff',accent:'#7d76a8',text:'#2e2b3d'},
+ {name:'ダーク',bg:'#10181e',surface:'#1a242c',accent:'#8fb0c2',text:'#e6eef3'},
+];
+let settings={bg:0,custom:'',font:'biz'};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('diary-settings')||'{}'))}catch(e){}
+function applySettings(){
+ const b=BGS[settings.bg]||BGS[0],r=document.documentElement.style;
+ r.setProperty('--bg',settings.custom||b.bg);r.setProperty('--surface',b.surface);r.setProperty('--accent',b.accent);r.setProperty('--text',b.text);
+ r.setProperty('--font',FONTS[settings.font]||FONTS.biz);
+ $('fontSel').value=settings.font;if(settings.custom)$('bgCustom').value=settings.custom;
+ $('swatches').innerHTML=BGS.map((x,i)=>`<button class="swatch ${!settings.custom&&settings.bg===i?'on':''}" title="${x.name}" style="background:${x.bg}" onclick="pickBg(${i})"></button>`).join('');
+ localStorage.setItem('diary-settings',JSON.stringify(settings));
+}
+window.pickBg=i=>{settings.bg=i;settings.custom='';applySettings()};
+$('bgCustom').oninput=e=>{settings.custom=e.target.value;applySettings()};
+$('fontSel').onchange=e=>{settings.font=e.target.value;applySettings()};
+$('settingsBtn').onclick=()=>{$('settingsOverlay').style.display='flex'};
+$('settingsClose').onclick=()=>{$('settingsOverlay').style.display='none'};
+$('settingsOverlay').onclick=e=>{if(e.target.id==='settingsOverlay')e.target.style.display='none'};
+applySettings();
+openDB().then(load);
+</script></body></html>
