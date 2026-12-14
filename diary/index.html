@@ -1,8 +1,8 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日記</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&family=Kaisei+Decol:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--font:"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--bg:#f4f7f9;--surface:#fff;--alt:#e9eff3;--text:#22333f;--dim:#68798a;--border:#b9bfc5;--accent:#5b7e91;--strong:#47687c;--pale:#e3ecf1;--sat:#4a6fa5;--sun:#b5544a;--hi:#cfe0ec;--danger:#b23c3c;--drawer:#e3ecf1;--on-accent:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#5c666e;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d;--drawer:#16212a;--on-accent:#10181e}}
+:root{--font:"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--bg:#f4f7f9;--surface:#fff;--alt:#e9eff3;--text:#22333f;--dim:#68798a;--border:#a7b4bc;--accent:#5b7e91;--strong:#47687c;--pale:#e3ecf1;--sat:#4a6fa5;--sun:#b5544a;--hi:#cfe0ec;--danger:#b23c3c;--drawer:#e3ecf1;--on-accent:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#3d5566;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d;--drawer:#16212a;--on-accent:#10181e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
 main{max-width:760px;margin:auto;padding:16px 16px 64px}
 .search{width:100%;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:14px}
@@ -256,7 +256,7 @@ function applySettings(){
  r.setProperty('--bg',base);r.setProperty('--surface',surface);r.setProperty('--drawer',drawer);
  r.setProperty('--alt',dark?mix(base,'#ffffff',.16):mix(base,'#000000',.05));
  r.setProperty('--pale',drawer);r.setProperty('--hi',dark?mix(base,'#ffffff',.28):mix(base,b.accent,.30));
- r.setProperty('--border',dark?'#5c666e':'#b9bfc5');
+ r.setProperty('--border',dark?mix(mix(base,accent,.45),'#000000',.15):mix(base,'#000000',.32));
  r.setProperty('--dim',dark?'#b8c6d0':mix(text,base,.38));
  r.setProperty('--accent',accent);r.setProperty('--strong',accent);r.setProperty('--text',text);
  r.setProperty('--on-accent',lum(accent)<.32?'#ffffff':'#16222b');
