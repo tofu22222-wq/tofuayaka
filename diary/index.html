@@ -53,10 +53,36 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 .swatch.on{outline:3px solid var(--accent);outline-offset:2px}
 .sheet select{width:100%;margin-top:6px;padding:10px;border-radius:10px;font-size:15px}
 .fontpreview{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);line-height:1.7}
-</style></head><body><main>
+
+#menuBtn{position:fixed;top:12px;left:12px;z-index:5;width:38px;height:38px;border-radius:50%;padding:0;font-size:18px;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+main{padding-top:58px}
+#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
+#backdrop.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--surface);z-index:9;transform:translateX(-105%);transition:transform .25s ease;padding:20px 16px;overflow:auto;box-shadow:2px 0 16px rgba(0,0,0,.18);touch-action:pan-y}
+#drawer.open{transform:none}
+#drawer h1{font-size:20px;margin:0 0 16px}
+#drawer .search{margin-bottom:14px}
+#drawer .tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
+#drawer .tabs button{padding:9px}
+#drawer select{width:100%;padding:9px 12px;margin-bottom:10px}
+.menuitem{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;border-radius:12px;font-size:14.5px}
+.menuitem.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+#drawerClose{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;padding:0}
+</style></head><body><button id="menuBtn" title="メニュー" aria-label="メニューを開く">☰</button>
+<div id="backdrop"></div>
+<nav id="drawer" aria-label="メニュー">
+<button id="drawerClose" aria-label="メニューを閉じる">×</button>
+<h1>日記</h1>
 <input class="search" id="q" placeholder="日記を検索">
-<div class="row"><div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div><select id="year"></select><span class="spacer"></span><button class="round" id="settingsBtn" title="設定">⚙</button><button class="round" id="restoreBtn" title="復元">↑</button><button class="round" id="backupBtn" title="バックアップ">↓</button><button class="round pen" id="newBtn" title="新しい記事">✎</button></div>
-<div class="row row2"><button class="chip" id="random">ランダムのあの日</button></div>
+<div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div>
+<select id="year" aria-label="年"></select>
+<button class="menuitem primary" id="newBtn">✎ 新しい記事</button>
+<button class="menuitem" id="random">ランダムのあの日</button>
+<button class="menuitem" id="settingsBtn">⚙ 設定</button>
+<button class="menuitem" id="backupBtn">↓ バックアップ</button>
+<button class="menuitem" id="restoreBtn">↑ 復元</button>
+</nav>
+<main>
 <div id="calendar" hidden></div><div id="list"></div><footer>記録はこのブラウザの中に保存されます。バックアップも取っておいてね。</footer></main>
 
 <div class="overlay" id="overlay"><div class="sheet">
@@ -136,7 +162,7 @@ function scheduleSave(){clearTimeout(timer);timer=setTimeout(save,1000)}
 $('fBody').oninput=scheduleSave;$('fDate').onchange=scheduleSave;
 async function closeEditor(){await save();$('overlay').style.display='none';current=null}
 $('closeBtn').onclick=closeEditor;$('closeBtn2').onclick=closeEditor;
-$('newBtn').onclick=()=>openEditor(null);
+$('newBtn').onclick=()=>{closeDrawer();openEditor(null)};
 $('delEntry').onclick=async()=>{if(!confirm('本当に削除しますか?'))return;for(const p of photos.filter(p=>p.entryId===current.id))await del('photos',p.id);await del('entries',current.id);$('overlay').style.display='none';current=null;load()};
 $('fPhotos').onchange=async ev=>{
  await save();let order=photos.filter(p=>p.entryId===current.id).length;
@@ -144,16 +170,16 @@ $('fPhotos').onchange=async ev=>{
  renderThumbs();render();
 };
 $('q').oninput=render;$('year').onchange=render;
-$('random').onclick=()=>{if(!entries.length)return;const e=entries[Math.floor(Math.random()*entries.length)];$('q').value='';$('year').value=e.date.slice(0,4);render();const el=$('e-'+e.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)};
+$('random').onclick=()=>{if(!entries.length)return;closeDrawer();setView('list');const e=entries[Math.floor(Math.random()*entries.length)];$('q').value='';$('year').value=e.date.slice(0,4);render();const el=$('e-'+e.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)};
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 function blobToDataURL(b){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b)})}
-$('backupBtn').onclick=async()=>{
+$('backupBtn').onclick=async()=>{closeDrawer();
  const ps=[];for(const p of photos)ps.push({id:p.id,entryId:p.entryId,name:p.name,order:p.order,data:await blobToDataURL(p.blob)});
  download('diary-backup.json',new Blob([JSON.stringify({entries,photos:ps})],{type:'application/json'}));
  const md=[...entries].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`## ${fmt(e.date)}\n\n${e.body}`).join('\n\n');
  download('diary_archive.md',new Blob([md],{type:'text/markdown'}));
 };
-$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreBtn').onclick=()=>{closeDrawer();$('restoreFile').click()};
 $('restoreFile').onchange=async ev=>{
  const data=JSON.parse(await ev.target.files[0].text());
  if(!confirm('バックアップから復元しますか? 今の記録に上書きします。'))return;
@@ -181,7 +207,7 @@ let viewMode='list',calCursor=new Date();calCursor.setDate(1);
 const pad=n=>String(n).padStart(2,'0');
 const dateStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 function setView(m){viewMode=m;$('tabList').classList.toggle('on',m==='list');$('tabCal').classList.toggle('on',m==='cal');$('list').hidden=m!=='list';$('calendar').hidden=m!=='cal';if(m==='cal')renderCalendar()}
-$('tabList').onclick=()=>setView('list');$('tabCal').onclick=()=>setView('cal');
+$('tabList').onclick=()=>{setView('list');closeDrawer()};$('tabCal').onclick=()=>{setView('cal');closeDrawer()};
 window.calMove=n=>{calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()};
 window.calToday=()=>{calCursor=new Date();calCursor.setDate(1);renderCalendar()};
 window.openDay=ds=>{const es=entries.filter(e=>e.date===ds);if(es.length)openEditor(es[0].id);else openEditor(null,ds)};
@@ -227,9 +253,27 @@ function applySettings(){
 window.pickBg=i=>{settings.bg=i;settings.custom='';applySettings()};
 $('bgCustom').oninput=e=>{settings.custom=e.target.value;applySettings()};
 $('fontSel').onchange=e=>{settings.font=e.target.value;applySettings()};
-$('settingsBtn').onclick=()=>{$('settingsOverlay').style.display='flex'};
+$('settingsBtn').onclick=()=>{closeDrawer();$('settingsOverlay').style.display='flex'};
 $('settingsClose').onclick=()=>{$('settingsOverlay').style.display='none'};
 $('settingsOverlay').onclick=e=>{if(e.target.id==='settingsOverlay')e.target.style.display='none'};
 applySettings();
+
+// --- drawer menu ---
+function openDrawer(){$('drawer').classList.add('open');$('backdrop').classList.add('open')}
+function closeDrawer(){$('drawer').classList.remove('open');$('backdrop').classList.remove('open')}
+$('menuBtn').onclick=openDrawer;$('drawerClose').onclick=closeDrawer;$('backdrop').onclick=closeDrawer;
+let touchX=null,touchY=null;
+addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY},{passive:true});
+addEventListener('touchend',e=>{
+ if(touchX===null)return;const t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;
+ const busy=$('overlay').style.display==='flex'||$('settingsOverlay').style.display==='flex'||$('viewer').style.display==='flex';
+ if(!busy&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){
+  if(dx>0&&touchX<28)openDrawer();
+  else if(dx<0&&$('drawer').classList.contains('open'))closeDrawer();
+ }
+ touchX=touchY=null;
+},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){setView('list');closeDrawer()}});
 openDB().then(load);
 </script></body></html>
