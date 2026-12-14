@@ -5,11 +5,13 @@
 @media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#2c3d49;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
 main{max-width:760px;margin:auto;padding:16px 16px 64px}
-.search{width:100%;padding:12px 18px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:15px}
-.row{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
-button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
-select{font-size:11px;font-weight:700}.spacer{flex:1}.round{width:44px;height:44px;padding:0;border-radius:50%;font-size:18px}
-.pen{background:var(--accent);color:#fff;width:40px;height:40px}
+.search{width:100%;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:14px}
+.row{display:flex;gap:6px;align-items:center;margin:10px 0 0;flex-wrap:nowrap}
+.row2{margin-top:6px}
+.chip{font-size:12.5px;padding:5px 11px;line-height:1.4;white-space:nowrap}
+button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer}
+select{font-size:12.5px;font-weight:700;padding:5px 9px}.spacer{flex:1}.round{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;flex:none}
+.pen{background:var(--accent);color:#fff}
 .month{font-size:14px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:12px;margin:24px 0 12px}.month:after{content:"";flex:1;border-top:1px solid var(--border)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:box-shadow .3s}
 .card.flash{box-shadow:0 0 0 3px var(--accent)}
@@ -30,7 +32,7 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 .viewer .bar{display:flex;gap:8px;align-items:center;padding:12px}.viewer img{max-width:100%;max-height:calc(100dvh - 120px);margin:auto;object-fit:contain;touch-action:none}
 .viewer button{background:rgba(255,255,255,.15);color:#fff;border:none}.delphoto{background:#c0392b!important}
 
-.tabs{display:flex;gap:6px}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs{display:flex;gap:6px}.tabs button{font-size:12.5px;padding:5px 12px}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .calhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px}.calhead h2{font-size:19px;margin:0;flex:1;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .dow{text-align:center;font-size:12px;font-weight:700;color:var(--dim);padding:4px 0}.dow.sun{color:var(--sun)}.dow.sat{color:var(--sat)}
@@ -39,8 +41,8 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 .cell .d{font-size:14px;font-weight:700;position:relative;z-index:2}
 .cell.sun .d{color:var(--sun)}.cell.sat .d{color:var(--sat)}
 .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.cell .has{position:absolute;left:6px;bottom:6px;z-index:2;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px}
-.cell .snip{position:absolute;left:6px;right:6px;bottom:28px;z-index:2;font-size:10px;line-height:1.3;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell .has{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:2;color:#111;font-size:9px;line-height:1}
+.cell .snip{position:absolute;left:6px;right:6px;bottom:20px;z-index:2;font-size:10px;line-height:1.3;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cell.hasphoto .d{background:rgba(255,255,255,.85);color:#22333f;border-radius:999px;padding:1px 7px;display:inline-block}
 @media(max-width:560px){.cell{padding:4px;border-radius:9px}.cell .snip{display:none}.cal{gap:4px}}
 .photos{grid-template-columns:repeat(3,1fr)}
@@ -53,8 +55,8 @@ textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
 .fontpreview{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);line-height:1.7}
 </style></head><body><main>
 <input class="search" id="q" placeholder="日記を検索">
-<div class="row"><div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div><select id="year"></select><button id="random">ランダムのあの日</button><span class="spacer"></span><button class="round" id="settingsBtn" title="設定">⚙</button>
-<button class="round" id="restoreBtn" title="復元">↑</button><button class="round" id="backupBtn" title="バックアップ">↓</button><button class="round pen" id="newBtn" title="新しい記事">✎</button></div>
+<div class="row"><div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div><select id="year"></select><span class="spacer"></span><button class="round" id="settingsBtn" title="設定">⚙</button><button class="round" id="restoreBtn" title="復元">↑</button><button class="round" id="backupBtn" title="バックアップ">↓</button><button class="round pen" id="newBtn" title="新しい記事">✎</button></div>
+<div class="row row2"><button class="chip" id="random">ランダムのあの日</button></div>
 <div id="calendar" hidden></div><div id="list"></div><footer>記録はこのブラウザの中に保存されます。バックアップも取っておいてね。</footer></main>
 
 <div class="overlay" id="overlay"><div class="sheet">
@@ -196,7 +198,7 @@ function renderCalendar(){
   html+=`<button class="cell ${d.getMonth()!==m?'other':''} ${ds===today?'today':''} ${dow===0?'sun':dow===6?'sat':''} ${ps.length?'hasphoto':''}" onclick="openDay('${ds}')" title="${fmt(ds)}">`
    +(ps.length?`<img src="${URL.createObjectURL(ps[0].blob)}">`:'')
    +`<span class="d">${d.getDate()}</span>`
-   +(es.length?`<span class="has">日記${es.length>1?' '+es.length:''}${ps.length?' 📷'+ps.length:''}</span>`:'')
+   +(es.length?`<span class="has" title="日記あり">●</span>`:'')
    +(!ps.length&&es.length&&es[0].body?`<span class="snip">${esc(es[0].body.slice(0,40))}</span>`:'')
    +`</button>`;
  }
