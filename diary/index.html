@@ -77,10 +77,10 @@ main{padding-top:58px}
 <div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div>
 <select id="year" aria-label="年"></select>
 <button class="menuitem primary" id="newBtn">✎ 新しい記事</button>
-<button class="menuitem" id="random">ランダムのあの日</button>
+<button class="menuitem" id="random">ランダム</button>
+<button class="menuitem" id="backupBtn">バックアップ</button>
+<button class="menuitem" id="restoreBtn">復元</button>
 <button class="menuitem" id="settingsBtn">⚙ 設定</button>
-<button class="menuitem" id="backupBtn">↓ バックアップ</button>
-<button class="menuitem" id="restoreBtn">↑ 復元</button>
 </nav>
 <main>
 <div id="calendar" hidden></div><div id="list"></div><footer>記録はこのブラウザの中に保存されます。バックアップも取っておいてね。</footer></main>
@@ -123,7 +123,7 @@ function del(store,id){return new Promise(res=>{const r=txs(store,'readwrite').d
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fmt=d=>d.replaceAll('-','/');
 const week=d=>['日','月','火','水','木','金','土'][new Date(d+'T00:00').getDay()];
-async function seedSamples(){if(localStorage.getItem('diarySamplesSeeded'))return;const existing=await all('entries');if(!existing.length){const samples=[{id:'sample-1',date:'2026-12-14',body:'(サンプル)今日は新しい日記アプリを試してみた日。カレンダー表示と写真サムネイルが見やすいか確認中です。',created:1},{id:'sample-2',date:'2026-12-12',body:'(サンプル)週末はゆっくり散歩して、温かい飲み物でほっと一息。こんなふうに短い記録でも残せます。',created:2},{id:'sample-3',date:'2026-12-08',body:'(サンプル)お気に入りの本を読み返した。ランダムのあの日で、昔の記録を振り返るのも楽しそう。',created:3}];for(const e of samples)await put('entries',e)}localStorage.setItem('diarySamplesSeeded','1')}
+async function seedSamples(){if(localStorage.getItem('diarySamplesSeeded'))return;const existing=await all('entries');if(!existing.length){const samples=[{id:'sample-1',date:'2026-12-14',body:'(サンプル)今日は新しい日記アプリを試してみた日。カレンダー表示と写真サムネイルが見やすいか確認中です。',created:1},{id:'sample-2',date:'2026-12-12',body:'(サンプル)週末はゆっくり散歩して、温かい飲み物でほっと一息。こんなふうに短い記録でも残せます。',created:2},{id:'sample-3',date:'2026-12-08',body:'(サンプル)お気に入りの本を読み返した。ランダムで、昔の記録を振り返るのも楽しそう。',created:3}];for(const e of samples)await put('entries',e)}localStorage.setItem('diarySamplesSeeded','1')}
 async function load(){await seedSamples();entries=(await all('entries')).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);photos=await all('photos');renderYears();render()}
 function renderYears(){const years=[...new Set(entries.map(e=>e.date.slice(0,4)))];if(!years.length)years.push(String(new Date().getFullYear()));const cur=$('year').value;$('year').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('year').value=years.includes(cur)?cur:years[0]}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
