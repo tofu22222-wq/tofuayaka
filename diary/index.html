@@ -1,296 +1,3002 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日記</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&family=Kaisei+Decol:wght@400;700&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f7" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141c21" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b7e91'/%3E%3Cg fill='%2326322e'%3E%3Cpath d='M14 26l-3-11 10 6zM30 26l3-11-10 6z'/%3E%3Ccircle cx='22' cy='34' r='13'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='17' cy='33' r='2.4'/%3E%3Ccircle cx='27' cy='33' r='2.4'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M38 40l-2-9 8 5zM52 40l2-9-8 5z' fill='%237a5230'/%3E%3Ccircle cx='45' cy='46' r='11' fill='%23ffffff'/%3E%3Cpath d='M34 46a11 11 0 0 1 22 0z' fill='%237a5230'/%3E%3Ccircle cx='41' cy='47' r='2' fill='%2326322e'/%3E%3Ccircle cx='49' cy='47' r='2' fill='%2326322e'/%3E%3C/g%3E%3C/svg%3E" />
+<title>日記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Shippori+Mincho:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet" />
 <style>
-:root{--font:"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif;--bg:#f4f7f9;--surface:#fff;--alt:#e9eff3;--text:#22333f;--dim:#68798a;--border:#a7b4bc;--accent:#5b7e91;--strong:#47687c;--pale:#e3ecf1;--sat:#4a6fa5;--sun:#b5544a;--hi:#cfe0ec;--danger:#b23c3c;--drawer:#e3ecf1;--on-accent:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#10181e;--surface:#1a242c;--alt:#223039;--text:#e6eef3;--dim:#93a5b3;--border:#3d5566;--accent:#8fb0c2;--strong:#a9c6d6;--pale:#22333f;--sat:#8fb0e0;--sun:#e08a7d;--hi:#2c4f78;--danger:#e08a7d;--drawer:#16212a;--on-accent:#10181e}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
-main{max-width:760px;margin:auto;padding:16px 16px 64px}
-.search{width:100%;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:14px}
-.row{display:flex;gap:6px;align-items:center;margin:10px 0 0;flex-wrap:nowrap}
-.row2{margin-top:6px}
-.chip{font-size:12.5px;padding:5px 11px;line-height:1.4;white-space:nowrap}
-button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer}
-select{font-size:12.5px;font-weight:700;padding:5px 9px}.spacer{flex:1}.round{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;flex:none}
-.pen{background:var(--accent);color:var(--on-accent)}
-.month{font-size:14px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:12px;margin:24px 0 12px}.month:after{content:"";flex:1;border-top:1px solid var(--border)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:box-shadow .3s}
-.card.flash{box-shadow:0 0 0 3px var(--accent)}
-.date{font-size:19px;font-weight:700}.week{font-size:13px;font-weight:700;color:var(--dim);margin-left:8px}.week.sun{color:var(--sun)}.week.sat{color:var(--sat)}
-.head{display:flex;justify-content:space-between;align-items:center}.body{font-size:14.5px;line-height:1.8;white-space:pre-wrap;margin-top:10px;word-break:break-word}
-mark{background:var(--hi);color:inherit}.photos{display:grid;gap:6px;margin-top:12px}.photos img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
-.p1{grid-template-columns:1fr}.p1 img{max-height:440px}.p2{grid-template-columns:1fr 1fr}.p3{grid-template-columns:repeat(3,1fr)}.p2 img,.p3 img{aspect-ratio:1}
-.empty{text-align:center;color:var(--dim);padding:48px 0}footer{text-align:center;color:var(--dim);font-size:12px;margin-top:32px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
-@media(min-width:700px){.overlay{align-items:center}}
-.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:16px;padding:20px}
-.sheet h2{font-size:18px;margin:0}.sheet label{display:block;margin-top:16px;font-weight:700}
-.sheet input[type=date],.sheet textarea{width:100%;margin-top:6px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
-textarea{font-size:16px;line-height:1.2;min-height:160px;resize:vertical}
-.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
-.sheetfoot{display:flex;gap:8px;align-items:center;margin-top:20px}.danger{color:var(--danger);border:none;background:none;margin-left:auto}
-.viewer{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;z-index:20;color:#fff;flex-direction:column}
-.viewer .bar{display:flex;gap:8px;align-items:center;padding:12px}.viewer img{max-width:100%;max-height:calc(100dvh - 120px);margin:auto;object-fit:contain;touch-action:none}
-.viewer button{background:rgba(255,255,255,.15);color:#fff;border:none}.delphoto{background:#c0392b!important}
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6f7; --surface:#ffffff; --surface-alt:#e8edf0; --text:#22333f;
+  --dim:#68798a; --border:#d1dbe0; --accent:#5b7e91; --on-accent:#ffffff;
+  --accent-strong:#496574; --accent-soft:#e5eaed; --band:#5b7e91; --on-band:#ffffff;
+  --calendar-line:color-mix(in srgb,var(--accent-strong) 28%,transparent);
+  --on-bg:var(--text); --on-bg-dim:var(--dim);
+  --mark:color-mix(in srgb,var(--accent) 42%,#ffffff);
+  --danger:#b23c3c; --on-danger:#ffffff;
+  --font-sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-color-mode="light"]){
+    color-scheme:dark;
+    --bg:#141c21; --surface:#202b32; --surface-alt:#2b3941; --text:#e6edf0;
+    --dim:#a7b6bf; --border:#3a4a53; --accent:#5b7e91; --on-accent:#ffffff;
+    --accent-strong:#9db8c6; --accent-soft:#2e404b; --band:#5b7e91; --on-band:#ffffff;
+    --mark:color-mix(in srgb,var(--accent) 60%,#141c21);
+    --danger:#e88a8a; --on-danger:#331414;
+  }
+}
+:root[data-color-mode="dark"]{
+  color-scheme:dark;
+  --bg:#141c21; --surface:#202b32; --surface-alt:#2b3941; --text:#e6edf0;
+  --dim:#a7b6bf; --border:#3a4a53; --accent:#5b7e91; --on-accent:#ffffff;
+  --accent-strong:#9db8c6; --accent-soft:#2e404b; --band:#5b7e91; --on-band:#ffffff;
+  --mark:color-mix(in srgb,var(--accent) 60%,#141c21);
+  --danger:#e88a8a; --on-danger:#331414;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--font-sans); font-size:15px; line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+button,input,select,textarea{font-family:var(--font-sans)}
+button{cursor:pointer; border:none; background:none; color:inherit; padding:0; min-height:2rem}
+button:disabled{cursor:default}
+button:active:not(:disabled){transform:scale(.95)}
+.no-shrink:active{transform:none}
+img{-webkit-touch-callout:none}
+.float-card{box-shadow:0 2px 10px color-mix(in srgb,var(--accent-strong) 10%,transparent),0 1px 3px color-mix(in srgb,var(--accent-strong) 6%,transparent)}
+mark.search-hit{background:var(--mark); color:inherit; border-radius:2px; padding:0 1px}
+.thin-scroll{scrollbar-width:thin; scrollbar-color:var(--border) transparent; scrollbar-gutter:stable}
+.thin-scroll::-webkit-scrollbar{width:6px}
+.thin-scroll::-webkit-scrollbar-thumb{background:var(--border); border-radius:999px}
+.thin-scroll::-webkit-scrollbar-track{background:transparent}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+[hidden]{display:none !important}
 
-.tabs{display:flex;gap:6px}.tabs button{font-size:12.5px;padding:5px 12px}.tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.calhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px}.calhead h2{font-size:19px;margin:0;flex:1;text-align:center}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.dow{text-align:center;font-size:12px;font-weight:700;color:var(--dim);padding:4px 0}.dow.sun{color:var(--sun)}.dow.sat{color:var(--sat)}
-.cell{position:relative;aspect-ratio:.82;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:6px;text-align:left;overflow:hidden;cursor:pointer;font:inherit;color:var(--text)}
-.cell.other{opacity:.35}.cell.today{outline:2px solid var(--accent);outline-offset:-2px}
-.cell .d{font-size:14px;font-weight:700;position:relative;z-index:2}
-.cell.sun .d{color:var(--sun)}.cell.sat .d{color:var(--sat)}
-.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.cell .has{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:2;color:var(--text);font-size:9px;line-height:1}
-.cell .snip{position:absolute;left:6px;right:6px;bottom:20px;z-index:2;font-size:10px;line-height:1.3;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cell.hasphoto .d{background:rgba(255,255,255,.85);color:#22333f;border-radius:999px;padding:1px 7px;display:inline-block}
-@media(max-width:560px){.cell{padding:4px;border-radius:9px}.cell .snip{display:none}.cal{gap:4px}}
-.photos{grid-template-columns:repeat(3,1fr)}
-@media(min-width:700px){.photos{grid-template-columns:repeat(4,1fr)}}
-.photos img,.thumbs img{aspect-ratio:1;cursor:pointer}
-.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.swatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);padding:0}
-.swatch.on{outline:3px solid var(--accent);outline-offset:2px}
-.sheet select{width:100%;margin-top:6px;padding:10px;border-radius:10px;font-size:15px}
-.fontpreview{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);line-height:1.7}
+#bgPhotoLayer{position:fixed; inset:0; z-index:0; pointer-events:none}
+#bgPhotoLayer img{width:100%; height:100%; object-fit:cover; display:block}
+#bgPhotoLayer .shade{position:absolute; inset:0; background:#000}
 
-#menuBtn{position:fixed;top:12px;left:12px;z-index:5;width:38px;height:38px;aspect-ratio:1;border-radius:50%;padding:0;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-#menuBtn span{display:block;width:16px;height:2px;border-radius:2px;background:var(--text)}
-main{padding-top:54px}
-.month{margin-top:6px}.calhead{margin-top:4px}
-#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
-#backdrop.open{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--drawer);color:var(--text);border-right:1px solid var(--border);z-index:9;transform:translateX(-105%);transition:transform .25s ease;padding:20px 16px;overflow:auto;box-shadow:2px 0 16px rgba(0,0,0,.18);touch-action:pan-y}
-#drawer.open{transform:none}
-#drawer h1{font-size:20px;margin:0 0 16px}
-#drawer .search{margin-bottom:14px}
-#drawer .tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
-#drawer .tabs button{padding:9px}
-#drawer select{width:100%;padding:9px 12px;margin-bottom:10px}
-.menuitem{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;border-radius:12px;font-size:14.5px}
-.menuitem.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-#drawer .search,#drawer select,#drawer .menuitem:not(.primary),#drawer .tabs button:not(.on),#drawerClose{background:var(--surface);color:var(--text);border-color:var(--border)}
-#drawerClose{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;padding:0}
-</style></head><body><button id="menuBtn" title="メニュー" aria-label="メニューを開く"><span></span><span></span><span></span></button>
-<div id="backdrop"></div>
-<nav id="drawer" aria-label="メニュー">
-<button id="drawerClose" aria-label="メニューを閉じる">×</button>
-<h1>日記</h1>
-<input class="search" id="q" placeholder="日記を検索">
-<div class="tabs"><button id="tabList" class="on">一覧</button><button id="tabCal">カレンダー</button></div>
-<select id="year" aria-label="年"></select>
-<button class="menuitem primary" id="newBtn">✎ 新しい記事</button>
-<button class="menuitem" id="random">ランダム</button>
-<button class="menuitem" id="backupBtn">バックアップ</button>
-<button class="menuitem" id="restoreBtn">復元</button>
-<button class="menuitem" id="settingsBtn">⚙ 設定</button>
-</nav>
-<main>
-<div id="calendar" hidden></div><div id="list"></div><footer>記録はこのブラウザの中に保存されます。バックアップも取っておいてね。</footer></main>
+.wrap{position:relative; z-index:1; max-width:48rem; margin:0 auto; width:100%}
+header.top{position:sticky; top:0; z-index:20; padding:calc(max(env(safe-area-inset-top,0px),0px) + 12px) 8px 0}
+@media(min-width:640px){header.top{padding-left:12px; padding-right:12px}}
+.band{border-radius:20px; background:var(--band); color:var(--on-band); padding:12px 12px 8px}
+.searchbox{position:relative}
+.searchbox .icon{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--dim); pointer-events:none; display:flex}
+.searchbox input{
+  width:100%; border:none; outline:none; border-radius:999px; background:var(--surface);
+  color:var(--text); font-size:16px; padding:8px 36px 8px 36px; min-height:2.5rem;
+}
+.searchbox input::placeholder{color:var(--dim)}
+.searchbox input::-webkit-search-cancel-button{display:none}
+.searchbox .clear{
+  position:absolute; right:4px; top:50%; transform:translateY(-50%);
+  width:32px; height:32px; min-height:0; border-radius:999px; color:var(--dim);
+  display:flex; align-items:center; justify-content:center;
+}
+.searchbox .clear:active{transform:translateY(-50%) scale(.95)}
+.tabrow{display:flex; align-items:flex-end; gap:4px; margin-top:8px}
+.yearwrap{position:relative; flex-shrink:0; border-bottom:3px solid var(--on-band)}
+.yearbtn{display:flex; align-items:center; gap:4px; padding:4px 8px 8px 12px; font-size:16px; font-weight:700; white-space:nowrap; color:var(--on-band)}
+.yearbtn .tri{font-size:10px; color:color-mix(in srgb,var(--on-band) 65%,transparent)}
+.yearmenu{
+  position:absolute; top:calc(100% + 6px); left:0; z-index:30; width:7rem; max-height:min(55vh,24rem);
+  overflow-y:auto; overscroll-contain:contain; border-radius:16px; background:var(--surface);
+  color:var(--text); padding:6px 0; box-shadow:0 20px 40px rgba(0,0,0,.25); outline:1px solid rgba(0,0,0,.1);
+}
+@media(hover:hover) and (pointer:fine){.yearmenu{width:8rem}}
+.yearmenu button{display:flex; width:100%; align-items:center; gap:6px; padding:8px 12px; text-align:left; font-size:16px; white-space:nowrap}
+.yearmenu button.on{background:var(--accent-soft); font-weight:700}
+.yearmenu .check{width:16px; flex-shrink:0; text-align:center; font-size:13px; color:var(--accent-strong)}
+.tabbtn{flex-shrink:0; border-bottom:3px solid transparent; padding:4px 12px 8px; font-size:16px; white-space:nowrap; color:color-mix(in srgb,var(--on-band) 65%,transparent)}
+.tabbtn:disabled{opacity:.5}
+.spacer{min-width:0; flex:1}
+.circlebtn{
+  margin-bottom:6px; width:38px; height:38px; min-height:0; flex-shrink:0; border-radius:999px;
+  display:flex; align-items:center; justify-content:center; padding:0;
+  background:var(--surface); color:var(--accent-strong);
+  box-shadow:0 1px 3px rgba(0,0,0,.12); outline:1px solid rgba(0,0,0,.05);
+}
+.circlebtn:disabled{opacity:.5}
+.circlebtn.on{background:var(--accent-strong); color:var(--surface); outline-color:color-mix(in srgb,var(--on-band) 30%,transparent)}
+.gearwrap{position:relative; z-index:40; margin-bottom:6px; flex-shrink:0}
+.gearwrap .circlebtn{margin-bottom:0; box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.gearmenu{
+  position:absolute; top:calc(100% + 10px); right:0; width:16rem; overflow:hidden;
+  border-radius:20px; background:var(--surface); color:var(--text); padding:6px 0;
+}
+.gearmenu button{display:flex; width:100%; align-items:center; gap:12px; padding:10px 16px; text-align:left}
+.gearmenu button:active{background:var(--surface-alt); transform:none}
+.gearmenu .gicon{flex-shrink:0; color:var(--accent-strong); display:flex}
+.gearmenu .gtitle{display:block; font-weight:700}
+.gearmenu .gsub{display:block; font-size:13px; color:var(--dim)}
 
-<div class="overlay" id="overlay"><div class="sheet">
-<div class="head"><h2 id="sheetTitle">新しい記事</h2><button id="closeBtn">×</button></div>
-<label>日付<input type="date" id="fDate"></label>
-<label>本文<textarea id="fBody"></textarea></label>
-<label>写真<div class="thumbs" id="thumbs"></div><input type="file" id="fPhotos" accept="image/*" multiple></label>
-<div class="sheetfoot"><button id="closeBtn2">閉じる</button><span id="saveState" style="color:var(--dim);font-size:12px"></span><button class="danger" id="delEntry">この記事を削除</button></div>
-</div></div>
+main.body{position:relative; padding-bottom:11rem}
+.pad{padding-left:8px; padding-right:8px}
+@media(min-width:640px){.pad{padding-left:12px; padding-right:12px}}
+.alert{padding:12px 16px 0; font-size:13px; font-weight:700; color:var(--danger)}
+.note{color:var(--on-bg-dim); text-align:center; margin-top:40px}
+.note-sm{color:var(--on-bg-dim); font-size:13px}
+.empty{text-align:center; margin-top:40px}
+.empty p{color:var(--on-bg-dim)}
+.primarybtn{border-radius:999px; background:var(--accent); color:var(--on-accent); padding:10px 20px; font-weight:700}
+.primarybtn:disabled{opacity:.5}
+.quietbtn{border-radius:999px; background:var(--accent-soft); color:var(--accent-strong); padding:10px 20px; font-weight:700}
+.quietbtn:disabled{opacity:.5}
+.hitcount{padding:12px 4px 8px; font-size:13px; color:var(--on-bg-dim); margin:0}
+.cardlist{display:flex; flex-direction:column; gap:10px; padding-bottom:10px}
+.entrycard{border-radius:18px; background:var(--surface)}
+.entrycard .row{display:flex; align-items:center; gap:12px; padding:14px 16px}
+.entrycard .main{flex:1; min-width:0; text-align:left; padding:0}
+.entrycard .main:active{transform:none}
+.entrycard .date{display:block; font-size:11px; line-height:1.3; color:var(--dim)}
+.entrycard .title,.entrycard .preview{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; line-height:1.45}
+.entrycard .title{margin-top:2px}
+.thumb{position:relative; width:44px; height:44px; min-height:0; flex-shrink:0; overflow:hidden; border-radius:10px; padding:0}
+.thumb img{display:block; width:100%; height:100%; object-fit:cover}
+.thumb .badge{position:absolute; right:0; bottom:0; background:rgba(0,0,0,.6); color:#fff; font-size:11px; padding:0 4px}
 
+.fab{
+  position:fixed; z-index:30; width:56px; height:56px; min-height:0; border-radius:999px;
+  background:var(--accent); color:var(--on-accent); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 10px 24px rgba(0,0,0,.25);
+  right:max(1.25rem,calc((100% - 48rem)/2 - 3.5rem));
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 1.25rem);
+}
+.fab:active{background:var(--accent-strong); color:var(--surface)}
 
-<div class="overlay" id="settingsOverlay"><div class="sheet">
-<div class="head"><h2>設定</h2><button id="settingsClose">×</button></div>
-<label>背景カラー<div class="swatches" id="swatches"></div></label>
-<label>好きな色<input type="color" id="bgCustom" style="width:64px;height:40px;margin-top:6px"></label>
-<label>フォント<select id="fontSel">
-<option value="biz">BIZ UDPゴシック</option>
-<option value="maru">Zen Maru Gothic(丸ゴ)</option>
-<option value="rounded">M PLUS Rounded 1c</option>
-<option value="mincho">Noto Serif JP(明朝)</option>
-<option value="kaisei">Kaisei Decol</option>
-<option value="system">システム</option>
-</select></label>
-<div class="fontpreview">今日も元気に過ごしました。2026/12/14</div>
-</div></div>
-<div class="viewer" id="viewer"><div class="bar"><span id="vDate"></span><span id="vCount"></span><span class="spacer"></span><button class="delphoto" id="vDelete">この写真を削除</button><button id="vClose">×</button></div>
-<img id="vImg"><div class="bar" style="justify-content:center"><button id="vPrev">‹</button><button id="vNext">›</button></div></div>
-<input type="file" id="restoreFile" accept="application/json" hidden>
+/* calendar */
+.calcard{border-radius:18px; background:var(--surface); padding:10px; margin-top:16px}
+@media(min-width:640px){.calcard{padding:12px}}
+.calbar{display:flex; align-items:center; height:36px; margin-bottom:6px}
+.calbar .nav{width:36px; height:36px; min-height:0; flex-shrink:0; border-radius:999px; font-size:17px; line-height:1; color:var(--text); display:flex; align-items:center; justify-content:center}
+.calbar h2{flex:1; min-width:0; margin:0}
+.calbar .title{width:100%; height:36px; min-height:0; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:999px; padding:0 8px; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text)}
+.calbar .title .tri{font-size:10px; font-weight:400; color:var(--dim)}
+.todaychip{min-height:32px; flex-shrink:0; border-radius:999px; background:var(--surface-alt); padding:0 10px; font-size:12px; font-weight:700; color:var(--accent-strong)}
+.picker{display:flex; gap:12px; border-radius:16px; background:var(--surface-alt); padding:12px; margin-bottom:10px}
+.picker .years{display:flex; width:72px; flex-shrink:0; flex-direction:column; align-items:center}
+@media(hover:hover) and (pointer:fine){.picker .years{width:96px}}
+.picker .ylabel,.picker .mlabel{font-size:9px; color:var(--dim)}
+.picker .mlabel{padding:0 2px}
+.picker .scrollbtn{height:28px; min-height:0; width:100%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--accent-strong)}
+.picker .yearlist{display:flex; width:100%; flex-direction:column; overflow-y:auto; overscroll-contain:contain; max-height:180px}
+.picker .yearlist button{height:36px; min-height:0; width:100%; flex-shrink:0; display:flex; align-items:center; justify-content:center; white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums; color:var(--text)}
+.picker .yearlist button.on{font-weight:700; color:var(--accent-strong)}
+.picker .months{flex:1; min-width:0}
+.picker .mgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px}
+.picker .mgrid button{height:44px; min-height:0; white-space:nowrap; border-radius:10px; padding:0; font-size:12px; font-variant-numeric:tabular-nums; background:var(--surface); color:var(--text)}
+.picker .mgrid button.on{background:var(--accent); font-weight:700; color:var(--on-accent)}
+.picker .pfoot{display:flex; justify-content:flex-end; margin-top:8px}
+.picker .pclose{min-height:36px; border-radius:999px; background:var(--surface); padding:4px 16px; font-size:11px; font-weight:700; color:var(--accent-strong)}
+.calgridwrap{touch-action:pan-y; user-select:none; -webkit-user-select:none}
+.calframe{border:1px solid var(--calendar-line)}
+.dowrow{display:grid; grid-template-columns:repeat(7,1fr); font-size:11px; font-weight:700}
+.dowrow div{display:flex; border-bottom:1px solid var(--calendar-line); padding:4px 0; color:var(--dim)}
+.dowrow div+div{border-left:1px solid var(--calendar-line)}
+.dowrow span{margin-left:2px; width:20px; text-align:center}
+.daygrid{display:grid; grid-template-columns:repeat(7,1fr)}
+.daycell{
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:2px;
+  min-height:48px; padding:6px 2px 4px; border-color:var(--calendar-line); text-align:left;
+}
+.daycell:active{transform:none}
+.daycell.top{border-top:1px solid var(--calendar-line)}
+.daycell.left{border-left:1px solid var(--calendar-line)}
+.daynum{display:grid; place-items:center; width:20px; height:20px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.2; color:var(--text)}
+.daynum.out{color:var(--dim); opacity:.5}
+.daynum.sel{background:var(--accent); color:var(--on-accent)}
+.daynum.today{box-shadow:inset 0 0 0 1px var(--accent)}
+.daydot{margin-left:7px; width:6px; height:6px; border-radius:999px; background:transparent}
+.daydot.has{background:var(--accent); opacity:.7}
+.daydot.has.sel{opacity:1}
+.selhead{display:flex; align-items:center; gap:8px; margin:24px 0 10px}
+.selhead h3{flex:1; min-width:0; margin:0; font-size:16px; font-weight:700; color:var(--on-bg)}
+.writebtn{display:flex; flex-shrink:0; align-items:center; gap:6px; border-radius:999px; background:var(--surface); padding:6px 14px; font-size:12px; font-weight:700; color:var(--accent-strong); min-height:36px}
+.expandedcard{border-radius:18px; background:var(--surface); padding:16px}
+.bodytext{white-space:pre-wrap; word-break:break-word; font-size:14px; line-height:1.55; margin:0}
+.bodytext.dim{color:var(--dim)}
+.expandedphotos{margin-top:16px; display:flex; flex-direction:column; gap:12px}
+.expandedphotos button{display:block; width:100%; overflow:hidden; border-radius:10px; background:var(--surface-alt); padding:0; min-height:0}
+.expandedphotos button:active{transform:none}
+.expandedphotos img{display:block; width:100%; height:auto}
+.bodybtn{display:block; width:100%; text-align:left; padding:0}
+.bodybtn:active{transform:none}
 
+/* detail */
+.detail{position:fixed; inset:0; z-index:30; overflow-y:auto; background:var(--bg); color:var(--text)}
+.detail.hasphoto{background:transparent}
+.detail .inner{position:relative; max-width:48rem; margin:0 auto; width:100%; min-height:100%; padding:0 12px 64px}
+.detailbar{
+  position:sticky; top:0; z-index:10; margin:0 -12px; display:flex; align-items:center; gap:6px;
+  padding:calc(max(env(safe-area-inset-top,0px),0px) + 20px) 12px 12px; background:var(--bg);
+}
+@media(min-width:640px){.detailbar{gap:12px}}
+.detail.hasphoto .detailbar{background:transparent; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+.backbtn{width:44px; height:44px; min-height:0; flex-shrink:0; border-radius:999px; background:var(--surface); color:var(--text); display:flex; align-items:center; justify-content:center}
+.datepill{flex:1; min-width:0}
+.datepill .pill{display:flex; align-items:center; min-height:44px; width:100%; border-radius:999px; background:var(--surface)}
+.datepill .step{width:28px; height:44px; min-height:0; flex-shrink:0; border-radius:999px; color:var(--accent-strong); display:flex; align-items:center; justify-content:center}
+@media(min-width:640px){.datepill .step{width:36px}}
+.datepill .step:disabled{opacity:.3}
+.datepill .datelabel{flex:1; min-width:0; height:44px; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; text-align:center; font-size:13px; font-weight:700; line-height:1}
+@media(min-width:640px){.datepill .datelabel{font-size:14px; padding:0 4px}}
+.editpill,.deletepill{display:inline-flex; height:36px; min-height:0; flex-shrink:0; align-items:center; border-radius:999px; padding:0 10px; font-size:12px; line-height:1}
+@media(min-width:640px){.editpill,.deletepill{padding:0 12px}}
+.editpill{background:var(--accent); color:var(--on-accent)}
+.deletepill{background:color-mix(in srgb,var(--danger) 22%,var(--surface)); color:var(--danger)}
+.confirmcard{display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; border-radius:14px; background:var(--surface); padding:12px 16px; margin-bottom:12px}
+.confirmcard .msg{margin-right:auto; font-size:13px; font-weight:700; color:var(--danger)}
+.confirmcard .err{width:100%; text-align:right; font-size:13px; font-weight:700; color:var(--danger); margin:0}
+.dangerbtn{display:inline-flex; height:40px; min-height:0; align-items:center; border-radius:999px; background:var(--danger); color:var(--on-danger); padding:0 20px; font-size:13px; font-weight:700}
+.dangerbtn:disabled{opacity:.5}
+.altbtn{display:inline-flex; height:40px; min-height:0; align-items:center; border-radius:999px; background:var(--surface-alt); color:var(--text); padding:0 20px; font-size:13px}
+.altbtn:disabled{opacity:.5}
+
+/* sheets */
+.overlay{position:fixed; inset:0; z-index:40; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.5); color:var(--text)}
+@media(min-width:640px){.overlay{align-items:center}}
+.sheet{
+  width:100%; max-width:640px; max-height:92dvh; overflow-y:auto; border-radius:20px 20px 0 0;
+  background:var(--surface); padding:20px 20px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 20px);
+  box-shadow:0 24px 48px rgba(0,0,0,.3);
+}
+@media(min-width:640px){.sheet{border-radius:20px; padding-bottom:20px}}
+.sheet.narrow{max-width:520px}
+.sheethead{display:flex; align-items:center}
+.sheethead h2{font-size:17px; font-weight:700; margin:0}
+.sheethead .x{margin-left:auto; width:40px; height:40px; min-height:0; border-radius:999px; font-size:24px; line-height:1; color:var(--dim); display:flex; align-items:center; justify-content:center}
+.sheet label.flabel{display:block; margin-top:16px; font-size:13px; font-weight:700}
+.sheet input[type="date"]{
+  margin-top:4px; width:12rem; max-width:100%; border:none; outline:none; border-radius:12px;
+  background:var(--surface-alt); padding:8px 12px; font-size:16px; color:var(--text); min-height:2.5rem;
+}
+.sheet textarea{
+  margin-top:4px; width:100%; resize:none; overflow:hidden; border:none; outline:none; border-radius:12px;
+  background:var(--surface-alt); padding:8px 12px; font-size:16px; line-height:1.2; color:var(--text);
+}
+.sheet input[type="date"]:focus,.sheet textarea:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.photogrid{margin-top:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+.photogrid button{display:block; width:100%; overflow:hidden; border-radius:10px; padding:0; min-height:0}
+.photogrid button:active{transform:none}
+.photogrid img{display:block; width:100%; aspect-ratio:1; object-fit:cover}
+.filelabel{display:inline-flex; height:44px; cursor:pointer; align-items:center; border-radius:999px; background:var(--surface-alt); padding:0 24px; font-size:16px; color:var(--text)}
+.sheetfoot{margin-top:20px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.savestate{font-size:13px; color:var(--dim)}
+.savestate.err{font-weight:700; color:var(--danger)}
+.closebtn{display:inline-flex; height:44px; min-height:0; flex-shrink:0; align-items:center; white-space:nowrap; border-radius:999px; background:var(--surface-alt); padding:0 24px; color:var(--text)}
+.deletelink{margin-left:auto; border-radius:999px; padding:8px 16px; font-size:13px; font-weight:700; color:var(--danger); min-height:40px}
+.sheet .errtext{margin-top:12px; font-size:13px; font-weight:700; color:var(--danger)}
+.sheet .subnote{padding-top:4px; font-size:13px; color:var(--dim); margin:0}
+.sheet p{margin:0}
+.sheet .pt{padding-top:12px}
+.btnrow{margin-top:20px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px}
+.btnrow.between{justify-content:space-between}
+.progress{margin-top:12px; height:8px; border-radius:999px; background:var(--surface-alt); overflow:hidden}
+.progress div{height:100%; background:var(--accent); border-radius:999px; transition:width .2s}
+.radiocard{display:flex; cursor:pointer; align-items:flex-start; gap:12px; border-radius:14px; background:var(--surface-alt); padding:12px 16px}
+.radiocard input{margin-top:4px; width:20px; height:20px; flex-shrink:0; accent-color:var(--accent)}
+.radiocard .rt{display:block; font-weight:700}
+.radiocard .rs{display:block; font-size:13px; color:var(--dim)}
+.radiolist{margin-top:16px; display:flex; flex-direction:column; gap:8px}
+a.primarybtn{display:inline-block; text-align:center; text-decoration:none}
+
+/* appearance */
+.sheet h3{margin:24px 0 0; font-weight:700; font-size:15px}
+.sheet h3:first-of-type{margin-top:20px}
+.colormodes{margin-top:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.colormodes button{border-radius:14px; padding:12px 8px; font-size:13px; line-height:1.35; font-weight:700; white-space:nowrap; background:var(--accent-soft); color:var(--text)}
+.colormodes button.on{background:var(--accent); color:var(--on-accent)}
+.swatches{margin-top:8px; display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.swatch{display:flex; flex-direction:column; align-items:center; gap:4px; border-radius:14px; background:var(--accent-soft); padding:8px 4px; color:var(--text)}
+.swatch .dot{width:36px; height:36px; border-radius:999px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.swatch.on .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent-strong)}
+.swatch .slabel{font-size:11px}
+label.swatch{cursor:pointer}
+.bgphotorow{margin-top:8px; display:flex; align-items:center; gap:12px}
+.bgphotorow .preview{width:56px; height:56px; flex-shrink:0; border-radius:14px; object-fit:cover; box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.bgphotorow .preview.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent-strong)}
+.bgphotorow .placeholder{width:56px; height:56px; flex-shrink:0; border-radius:14px; background:var(--accent-soft); color:var(--dim); display:flex; align-items:center; justify-content:center}
+.bgphotorow .actions{display:flex; flex-wrap:wrap; gap:8px}
+.textdanger{border-radius:999px; padding:10px 20px; font-weight:700; color:var(--danger)}
+.textdanger:disabled{opacity:.5}
+.overlayctl{margin-top:12px}
+.overlayctl label{font-size:13px; color:var(--dim)}
+.overlayctl input{margin-top:4px; width:100%; accent-color:var(--accent-strong); min-height:32px}
+.fontlist{margin-top:8px; display:flex; flex-direction:column; gap:8px}
+.fontopt{
+  display:flex; height:64px; min-height:0; flex-shrink:0; flex-direction:column; align-items:flex-start;
+  justify-content:center; gap:2px; border-radius:14px; padding:10px 16px; text-align:left;
+  background:var(--accent-soft); color:var(--text);
+}
+.fontopt.on{background:var(--accent); color:var(--on-accent)}
+.fontopt .fl{font-size:16px; line-height:1.35; font-weight:700; white-space:nowrap}
+.fontopt .fs{font-size:13px; line-height:1.35; white-space:nowrap; color:var(--dim)}
+.fontopt.on .fs{color:inherit; opacity:.8}
+
+/* lightbox */
+.lightbox{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:rgba(0,0,0,.95); color:#fff}
+.lightbox .bar{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:calc(max(env(safe-area-inset-top,0px),0px) + 20px) 16px 16px}
+.lightbox .meta{display:flex; min-width:0; align-items:baseline; gap:6px; white-space:nowrap; font-size:11px; font-weight:700}
+.lightbox .count{white-space:nowrap; font-size:11px; font-weight:500; color:rgba(255,255,255,.7)}
+.lightbox .zoomreset{white-space:nowrap; border-radius:999px; background:rgba(255,255,255,.15); padding:6px 10px; font-size:11px; color:#fff; min-height:32px}
+.lightbox .baractions{display:flex; flex-shrink:0; align-items:center; gap:6px}
+.lightbox .delphoto{min-height:44px; flex-shrink:0; white-space:nowrap; border-radius:999px; background:#c0392b; padding:8px 12px; font-size:12px; font-weight:700; line-height:1; color:#fff}
+.lightbox .x{width:44px; height:44px; min-height:0; flex-shrink:0; border-radius:999px; font-size:24px; line-height:1; color:#fff; display:flex; align-items:center; justify-content:center}
+.lightbox .stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:0 8px; touch-action:none}
+.lightbox .stage img{max-width:100%; max-height:100%; object-fit:contain; user-select:none; -webkit-user-select:none}
+.lightbox .navrow{display:flex; align-items:center; justify-content:space-between; padding:8px 24px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+.lightbox .navbtn{width:48px; height:48px; min-height:0; border-radius:999px; background:rgba(255,255,255,.15); font-size:24px; color:#fff; display:flex; align-items:center; justify-content:center}
+.lightbox .navbtn:disabled{opacity:.3}
+.lightbox .confirmwrap{position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.6); padding:0 24px}
+.lightbox .confirmbox{width:100%; max-width:20rem; border-radius:16px; background:var(--surface); color:var(--text); padding:20px; text-align:center; box-shadow:0 24px 48px rgba(0,0,0,.4)}
+.lightbox .confirmbox p{margin:0; font-size:16px; font-weight:700}
+.lightbox .confirmbox .err{margin-top:8px; font-size:13px; font-weight:700; color:#c0392b}
+.lightbox .confirmbox .row{margin-top:16px; display:flex; gap:8px}
+.lightbox .confirmbox .row button{flex:1; min-height:44px; border-radius:999px; padding:8px 16px; font-size:13px; font-weight:700}
+.lightbox .confirmbox .cancel{background:var(--surface-alt); color:var(--text)}
+.lightbox .confirmbox .del{background:#c0392b; color:#fff}
+.lightbox .confirmbox button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<div id="bgPhotoLayer" hidden><img id="bgPhotoImg" alt="" /><div class="shade" id="bgPhotoShade"></div></div>
+<div class="wrap">
+  <header class="top">
+    <div class="band float-card">
+      <div class="searchbox">
+        <span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input type="search" id="searchInput" aria-label="日記を検索" placeholder="検索" autocomplete="off" />
+        <button type="button" class="clear" id="searchClear" aria-label="検索をクリア" hidden><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="tabrow">
+        <span class="yearwrap">
+          <button type="button" class="yearbtn" id="yearBtn" aria-label="年を選択" aria-haspopup="menu" aria-expanded="false"><span id="yearLabel"></span><span class="tri" aria-hidden="true">▼</span></button>
+          <span class="yearmenu thin-scroll" id="yearMenu" role="menu" aria-label="年を選択" hidden></span>
+        </span>
+        <button type="button" class="tabbtn" id="randomBtn">あの日</button>
+        <span class="spacer"></span>
+        <button type="button" class="circlebtn" id="calendarBtn" aria-label="カレンダーを開く" aria-pressed="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+        </button>
+        <span class="gearwrap">
+          <span class="gearmenu float-card" id="gearMenu" role="menu" aria-label="設定" hidden>
+            <button type="button" role="menuitem" id="menuAppearance">
+              <span class="gicon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
+              <span><span class="gtitle">見た目</span><span class="gsub">背景色・背景写真・フォント</span></span>
+            </button>
+            <button type="button" role="menuitem" id="menuBackup">
+              <span class="gicon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></span>
+              <span><span class="gtitle">バックアップ</span><span class="gsub">写真も含めてZIPで保存</span></span>
+            </button>
+            <button type="button" role="menuitem" id="menuRestore">
+              <span class="gicon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
+              <span><span class="gtitle">復元</span><span class="gsub">ZIPファイルから戻す</span></span>
+            </button>
+          </span>
+          <button type="button" class="circlebtn" id="gearBtn" aria-label="設定メニュー" aria-haspopup="menu" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </div>
+    </div>
+  </header>
+  <main class="body" id="mainBody"></main>
+</div>
+<button type="button" class="fab" id="fabBtn" aria-label="新しい記事を作成">
+  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+</button>
+<input type="file" id="restoreFile" accept=".zip,.json,application/zip,application/json" aria-label="復元するZIPファイルを選ぶ" hidden />
 <script>
-const $=id=>document.getElementById(id);
-let db,entries=[],photos=[],current=null,timer=null,viewList=[],viewIdx=0,scale=1,tx=0,ty=0;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('diary',1);r.onupgradeneeded=()=>{r.result.createObjectStore('entries',{keyPath:'id'});r.result.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
-function txs(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
-function all(store){return new Promise(res=>{const r=txs(store).getAll();r.onsuccess=()=>res(r.result)})}
-function put(store,v){return new Promise(res=>{const r=txs(store,'readwrite').put(v);r.onsuccess=res})}
-function del(store,id){return new Promise(res=>{const r=txs(store,'readwrite').delete(id);r.onsuccess=res})}
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const fmt=d=>d.replaceAll('-','/');
-const week=d=>['日','月','火','水','木','金','土'][new Date(d+'T00:00').getDay()];
-async function seedSamples(){if(localStorage.getItem('diarySamplesSeeded'))return;const existing=await all('entries');if(!existing.length){const samples=[{id:'sample-1',date:'2026-12-14',body:'(サンプル)今日は新しい日記アプリを試してみた日。カレンダー表示と写真サムネイルが見やすいか確認中です。',created:1},{id:'sample-2',date:'2026-12-12',body:'(サンプル)週末はゆっくり散歩して、温かい飲み物でほっと一息。こんなふうに短い記録でも残せます。',created:2},{id:'sample-3',date:'2026-12-08',body:'(サンプル)お気に入りの本を読み返した。ランダムで、昔の記録を振り返るのも楽しそう。',created:3}];for(const e of samples)await put('entries',e)}localStorage.setItem('diarySamplesSeeded','1')}
-async function load(){await seedSamples();entries=(await all('entries')).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);photos=await all('photos');renderYears();render()}
-function renderYears(){const years=[...new Set(entries.map(e=>e.date.slice(0,4)))];if(!years.length)years.push(String(new Date().getFullYear()));const cur=$('year').value;$('year').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('year').value=years.includes(cur)?cur:years[0]}
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function hi(s,q){s=esc(s);if(!q)return s;return s.replaceAll(esc(q),`<mark>${esc(q)}</mark>`)}
-function render(){
- const q=$('q').value.trim(),year=$('year').value;
- let list=q?entries.filter(e=>e.body.includes(q)||fmt(e.date).includes(q)):entries.filter(e=>e.date.startsWith(year));
- renderCalendar();if(!list.length){$('list').innerHTML=`<div class="empty">${q?'見つかりませんでした':'まだ日記がありません'}</div>`;return}
- let html=q?`<div class="month">${list.length}件ヒット</div>`:'',lastMonth='';
- for(const e of list){
-  const m=e.date.slice(5,7).replace(/^0/,'');
-  if(!q&&m!==lastMonth){lastMonth=m;const n=list.filter(x=>x.date.slice(5,7)===e.date.slice(5,7)).length;html+=`<div class="month">${m}月 ${n}件</div>`}
-  const ps=photos.filter(p=>p.entryId===e.id).sort((a,b)=>a.order-b.order);
-  const w=week(e.date);
-  html+=`<article class="card" id="e-${e.id}"><div class="head"><div><span class="date">${fmt(e.date)}</span><span class="week ${w==='日'?'sun':w==='土'?'sat':''}">(${w})</span></div><button onclick="openEditor('${e.id}')">編集</button></div>
-  <div class="body">${hi(e.body,q)}</div>
-  ${ps.length?`<div class="photos">${ps.map((p,i)=>`<img src="${URL.createObjectURL(p.blob)}" onclick="openViewer('${e.id}',${i})">`).join('')}</div>`:''}</article>`;
- }
- $('list').innerHTML=html;renderCalendar();
+"use strict";
+/* 日記 (GitHub Pages 1ファイル版)
+   今使っている日記スペースの見た目と機能に合わせた版。
+   データはこのブラウザのIndexedDB (旧GitHub版と同じ 'diary' DB) に保存され、
+   バックアップZIPは日記スペースと同じ形式 (ri-ji-backup v1) で出し入れできる。 */
+const $ = (id) => document.getElementById(id);
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
+const pad2 = (n) => String(n).padStart(2, "0");
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+function slashOf(y, m, d) { return y + "/" + pad2(m) + "/" + pad2(d); }
+function toSlash(iso) { return iso.replace(/-/g, "/"); }
+function toIso(slash) { return slash.replace(/\//g, "-"); }
+function todaySlash() { const n = new Date(); return slashOf(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
+function weekdayOf(slash) {
+  const p = slash.split("/").map(Number);
+  return WD[new Date(p[0], p[1] - 1, p[2]).getDay()] || "";
 }
-window.openEditor=(id,presetDate)=>{
- current=id?entries.find(e=>e.id===id):{id:uid(),date:presetDate||new Date().toISOString().slice(0,10),body:'',created:Date.now(),isNew:true};
- $('sheetTitle').textContent=id?'記事を編集':'新しい記事';$('fDate').value=current.date;$('fBody').value=current.body;$('saveState').textContent='';
- renderThumbs();$('overlay').style.display='flex';
-};
-function renderThumbs(){const ps=photos.filter(p=>p.entryId===current.id).sort((a,b)=>a.order-b.order);$('thumbs').innerHTML=ps.map((p,i)=>`<img src="${URL.createObjectURL(p.blob)}" onclick="openViewer('${current.id}',${i})">`).join('')}
-async function save(){
- if(!current)return;current.date=$('fDate').value;current.body=$('fBody').value;
- const hasPhoto=photos.some(p=>p.entryId===current.id);
- if(current.isNew&&!current.body.trim()&&!hasPhoto)return;
- delete current.isNew;await put('entries',current);
- if(!entries.find(e=>e.id===current.id))entries.unshift(current);
- $('saveState').textContent='保存しました';renderYears();render();
+function isRealDate(slash) {
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(slash)) return false;
+  const p = slash.split("/").map(Number);
+  const dt = new Date(p[0], p[1] - 1, p[2]);
+  return dt.getFullYear() === p[0] && dt.getMonth() === p[1] - 1 && dt.getDate() === p[2];
 }
-function scheduleSave(){clearTimeout(timer);timer=setTimeout(save,1000)}
-$('fBody').oninput=scheduleSave;$('fDate').onchange=scheduleSave;
-async function closeEditor(){await save();$('overlay').style.display='none';current=null}
-$('closeBtn').onclick=closeEditor;$('closeBtn2').onclick=closeEditor;
-$('newBtn').onclick=()=>{closeDrawer();openEditor(null)};
-$('delEntry').onclick=async()=>{if(!confirm('本当に削除しますか?'))return;for(const p of photos.filter(p=>p.entryId===current.id))await del('photos',p.id);await del('entries',current.id);$('overlay').style.display='none';current=null;load()};
-$('fPhotos').onchange=async ev=>{
- await save();let order=photos.filter(p=>p.entryId===current.id).length;
- for(const f of ev.target.files){if(order>=20)break;const p={id:uid(),entryId:current.id,blob:f,name:f.name,order:order++};await put('photos',p);photos.push(p)}
- renderThumbs();render();
-};
-$('q').oninput=render;$('year').onchange=render;
-$('random').onclick=()=>{if(!entries.length)return;closeDrawer();setView('list');const e=entries[Math.floor(Math.random()*entries.length)];$('q').value='';$('year').value=e.date.slice(0,4);render();const el=$('e-'+e.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)};
-function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-function blobToDataURL(b){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b)})}
-$('backupBtn').onclick=async()=>{closeDrawer();
- const ps=[];for(const p of photos)ps.push({id:p.id,entryId:p.entryId,name:p.name,order:p.order,data:await blobToDataURL(p.blob)});
- download('diary-backup.json',new Blob([JSON.stringify({entries,photos:ps})],{type:'application/json'}));
- const md=[...entries].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`## ${fmt(e.date)}\n\n${e.body}`).join('\n\n');
- download('diary_archive.md',new Blob([md],{type:'text/markdown'}));
-};
-$('restoreBtn').onclick=()=>{closeDrawer();$('restoreFile').click()};
-$('restoreFile').onchange=async ev=>{
- const data=JSON.parse(await ev.target.files[0].text());
- if(!confirm('バックアップから復元しますか? 今の記録に上書きします。'))return;
- for(const e of data.entries||[])await put('entries',e);
- for(const p of data.photos||[]){const blob=await(await fetch(p.data)).blob();await put('photos',{id:p.id,entryId:p.entryId,name:p.name,order:p.order,blob})}
- load();
-};
-window.openViewer=(entryId,idx)=>{viewList=photos.filter(p=>p.entryId===entryId).sort((a,b)=>a.order-b.order);viewIdx=idx;const e=entries.find(x=>x.id===entryId);$('vDate').textContent=fmt(e.date);showPhoto();$('viewer').style.display='flex'};
-function showPhoto(){scale=1;tx=ty=0;applyTransform();$('vImg').src=URL.createObjectURL(viewList[viewIdx].blob);$('vCount').textContent=(viewIdx+1)+'/'+viewList.length}
-function applyTransform(){$('vImg').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`}
-$('vClose').onclick=()=>$('viewer').style.display='none';
-$('vPrev').onclick=()=>{if(viewIdx>0){viewIdx--;showPhoto()}};
-$('vNext').onclick=()=>{if(viewIdx<viewList.length-1){viewIdx++;showPhoto()}};
-$('vDelete').onclick=async()=>{if(!confirm('削除しますか？'))return;await del('photos',viewList[viewIdx].id);photos=photos.filter(p=>p.id!==viewList[viewIdx].id);$('viewer').style.display='none';render()};
-let startX=0,startY=0,dragging=false;
-$('vImg').addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX-tx;startY=e.clientY-ty});
-addEventListener('pointermove',e=>{if(dragging&&scale>1){tx=e.clientX-startX;ty=e.clientY-startY;applyTransform()}});
-addEventListener('pointerup',e=>{if(dragging&&scale===1){const dx=e.clientX-startX;if(dx<-50)$('vNext').click();if(dx>50)$('vPrev').click()}dragging=false});
-$('vImg').ondblclick=()=>{scale=scale>1?1:2.5;tx=ty=0;applyTransform()};
-$('vImg').onwheel=e=>{e.preventDefault();scale=Math.min(5,Math.max(1,scale+(e.deltaY<0?.2:-.2)));applyTransform()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('viewer').style.display='none'}if(e.key==='ArrowRight')$('vNext').click();if(e.key==='ArrowLeft')$('vPrev').click()});
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+function highlighted(text, query) {
+  const frag = document.createDocumentFragment();
+  if (!query) { frag.append(text); return frag; }
+  let rest = text;
+  while (rest.length > 0) {
+    const idx = rest.indexOf(query);
+    if (idx === -1) { frag.append(rest); break; }
+    if (idx > 0) frag.append(rest.slice(0, idx));
+    const mark = el("mark", "search-hit", query);
+    frag.append(mark);
+    rest = rest.slice(idx + query.length);
+  }
+  return frag;
+}
+function entryTitlePreview(body, query) {
+  const lines = body.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) return { title: "(本文なし)", preview: "" };
+  let title = lines[0];
+  let preview = lines.slice(1).join(" ");
+  if (!preview) {
+    const m = title.match(/^(.+?[。！？!?])\s*(\S.*)$/s);
+    if (m) { title = m[1]; preview = m[2]; }
+  }
+  if (query) {
+    const snippet = (t) => {
+      const idx = t.indexOf(query);
+      return idx > 20 ? "…" + t.slice(idx - 8) : t;
+    };
+    title = snippet(title);
+    preview = snippet(preview);
+  }
+  return { title, preview };
+}
+function formatBytes(bytes) {
+  if (bytes >= 1000000) return "約" + (bytes / 1000000).toFixed(0) + "MB";
+  if (bytes >= 1000) return "約" + (bytes / 1000).toFixed(0) + "KB";
+  return bytes + "B";
+}
+function formatDateTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
 
-// --- calendar / settings ---
-let viewMode='list',calCursor=new Date();calCursor.setDate(1);
-const pad=n=>String(n).padStart(2,'0');
-const dateStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-function setView(m){viewMode=m;$('tabList').classList.toggle('on',m==='list');$('tabCal').classList.toggle('on',m==='cal');$('list').hidden=m!=='list';$('calendar').hidden=m!=='cal';if(m==='cal')renderCalendar()}
-$('tabList').onclick=()=>{setView('list');closeDrawer()};$('tabCal').onclick=()=>{setView('cal');closeDrawer()};
-window.calMove=n=>{calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()};
-window.calToday=()=>{calCursor=new Date();calCursor.setDate(1);renderCalendar()};
-window.openDay=ds=>{const es=entries.filter(e=>e.date===ds);if(es.length)openEditor(es[0].id);else openEditor(null,ds)};
-function renderCalendar(){
- const y=calCursor.getFullYear(),m=calCursor.getMonth();
- const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),today=dateStr(new Date());
- let html=`<div class="calhead"><button onclick="calMove(-1)">‹</button><h2>${y}/${pad(m+1)}</h2><button onclick="calToday()">今日</button><button onclick="calMove(1)">›</button></div><div class="cal">`;
- html+=['日','月','火','水','木','金','土'].map((d,i)=>`<div class="dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
- for(let i=0;i<42;i++){
-  const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d);
-  const es=entries.filter(e=>e.date===ds);
-  const ps=es.flatMap(e=>photos.filter(p=>p.entryId===e.id).sort((a,b)=>a.order-b.order));
-  const dow=d.getDay();
-  html+=`<button class="cell ${d.getMonth()!==m?'other':''} ${ds===today?'today':''} ${dow===0?'sun':dow===6?'sat':''} ${ps.length?'hasphoto':''}" onclick="openDay('${ds}')" title="${fmt(ds)}">`
-   +(ps.length?`<img src="${URL.createObjectURL(ps[0].blob)}">`:'')
-   +`<span class="d">${d.getDate()}</span>`
-   +(es.length?`<span class="has" title="日記あり">●</span>`:'')
-   +(!ps.length&&es.length&&es[0].body?`<span class="snip">${esc(es[0].body.slice(0,40))}</span>`:'')
-   +`</button>`;
- }
- $('calendar').innerHTML=html+'</div>';
+/* ---------- IndexedDB (旧GitHub版と同じDB・ストアを引き継ぐ) ---------- */
+let db = null;
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("diary", 2);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains("entries")) d.createObjectStore("entries", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("settings")) d.createObjectStore("settings", { keyPath: "key" });
+    };
+    req.onsuccess = () => { db = req.result; resolve(); };
+    req.onerror = () => reject(req.error);
+  });
 }
-const FONTS={biz:'"BIZ UDPGothic","Hiragino Sans",system-ui,sans-serif',maru:'"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif',rounded:'"M PLUS Rounded 1c",sans-serif',mincho:'"Noto Serif JP","Hiragino Mincho ProN",serif',kaisei:'"Kaisei Decol","Hiragino Mincho ProN",serif',system:'system-ui,"Hiragino Sans",sans-serif'};
-const BGS=[
- {name:'くすみ青',bg:'#f4f7f9',surface:'#ffffff',accent:'#5b7e91',text:'#22333f'},
- {name:'白',bg:'#ffffff',surface:'#f7f7f7',accent:'#5b7e91',text:'#222222'},
- {name:'クリーム',bg:'#faf3e3',surface:'#fffdf6',accent:'#a98a5b',text:'#3d3425'},
- {name:'くすみ緑',bg:'#eef4ee',surface:'#ffffff',accent:'#6f8f74',text:'#26332a'},
- {name:'くすみピンク',bg:'#f9eef1',surface:'#ffffff',accent:'#b57d8d',text:'#3a2a30'},
- {name:'ラベンダー',bg:'#efedf7',surface:'#ffffff',accent:'#7d76a8',text:'#2e2b3d'},
- {name:'ダーク',bg:'#10181e',surface:'#1a242c',accent:'#8fb0c2',text:'#e6eef3'},
+function store(name, mode) { return db.transaction(name, mode || "readonly").objectStore(name); }
+function idbAll(name) {
+  return new Promise((resolve, reject) => {
+    const r = store(name).getAll();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+function idbGet(name, key) {
+  return new Promise((resolve, reject) => {
+    const r = store(name).get(key);
+    r.onsuccess = () => resolve(r.result || null);
+    r.onerror = () => reject(r.error);
+  });
+}
+function idbPut(name, value) {
+  return new Promise((resolve, reject) => {
+    const r = store(name, "readwrite").put(value);
+    r.onsuccess = () => resolve();
+    r.onerror = () => reject(r.error);
+  });
+}
+function idbDelete(name, key) {
+  return new Promise((resolve, reject) => {
+    const r = store(name, "readwrite").delete(key);
+    r.onsuccess = () => resolve();
+    r.onerror = () => reject(r.error);
+  });
+}
+function idbClear(name) {
+  return new Promise((resolve, reject) => {
+    const r = store(name, "readwrite").clear();
+    r.onsuccess = () => resolve();
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/* ---------- 状態 ---------- */
+let entries = [];        // 新しい順 {id,date:'YYYY-MM-DD',body,created,updated,importKey}
+let photos = [];         // {id,entryId,blob,name,order,originalName,thumbBlob,displayBlob}
+let photosByEntry = new Map();
+let loaded = false;
+let loadError = null;
+let query = "";
+let selectedYear = null;
+let calendarOpen = false;
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth() + 1;
+let selectedDate = todaySlash();
+let detailId = null;
+let detailQuery = "";
+let actionError = null;
+const urlCache = new Map(); // photoId+kind -> object URL
+
+function photoUrl(photo, kind) {
+  const key = photo.id + ":" + kind;
+  if (urlCache.has(key)) return urlCache.get(key);
+  const blob = kind === "thumb" ? (photo.thumbBlob || photo.displayBlob || photo.blob)
+    : kind === "display" ? (photo.displayBlob || photo.blob)
+    : photo.blob;
+  const url = URL.createObjectURL(blob);
+  urlCache.set(key, url);
+  return url;
+}
+function dropPhotoUrls(photoId) {
+  for (const kind of ["thumb", "display", "orig"]) {
+    const key = photoId + ":" + kind;
+    if (urlCache.has(key)) { URL.revokeObjectURL(urlCache.get(key)); urlCache.delete(key); }
+  }
+}
+function rebuildPhotoIndex() {
+  photosByEntry = new Map();
+  const sorted = [...photos].sort((a, b) => (a.order - b.order) || String(a.id).localeCompare(String(b.id)));
+  for (const p of sorted) {
+    if (!photosByEntry.has(p.entryId)) photosByEntry.set(p.entryId, []);
+    photosByEntry.get(p.entryId).push(p);
+  }
+}
+function entryPhotos(entryId) { return photosByEntry.get(entryId) || []; }
+function sortEntries() {
+  entries.sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0) || String(b.id).localeCompare(String(a.id)));
+}
+async function seedSamples() {
+  try {
+    if (localStorage.getItem("diarySamplesSeeded")) return;
+    const existing = await idbAll("entries");
+    if (!existing.length) {
+      const samples = [
+        { id: "sample-1", date: "2026-12-14", body: "(サンプル)今日は新しい日記アプリを試してみた日。カレンダー表示と写真サムネイルが見やすいか確認中です。", created: 1 },
+        { id: "sample-2", date: "2026-12-12", body: "(サンプル)週末はゆっくり散歩して、温かい飲み物でほっと一息。こんなふうに短い記録でも残せます。", created: 2 },
+        { id: "sample-3", date: "2026-12-08", body: "(サンプル)お気に入りの本を読み返した。ランダムで、昔の記録を振り返るのも楽しそう。", created: 3 },
+      ];
+      for (const e of samples) await idbPut("entries", e);
+    }
+    localStorage.setItem("diarySamplesSeeded", "1");
+  } catch (e) { /* サンプルは任意 */ }
+}
+async function loadAll() {
+  entries = await idbAll("entries");
+  photos = await idbAll("photos");
+  sortEntries();
+  rebuildPhotoIndex();
+}
+
+/* ---------- 見た目 ---------- */
+const FONT_OPTIONS = [
+  { id: "default", label: "デフォルト", stack: 'system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", sans-serif' },
+  { id: "rounded", label: "Rounded Mgen+", stack: '"Rounded Mgen+", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif' },
+  { id: "mamelon", label: "マメロン", stack: '"Mamelon", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif' },
+  { id: "biz", label: "BIZ UDPゴシック", stack: '"BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif' },
+  { id: "maru", label: "ヒラギノ丸ゴ", stack: '"Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c", "Hiragino Sans", system-ui, sans-serif' },
+  { id: "zenmaru", label: "Zen Maru Gothic", stack: '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif' },
+  { id: "mincho", label: "ヒラギノ明朝", stack: '"Hiragino Mincho ProN", "Hiragino Mincho Pro", "Shippori Mincho", "Yu Mincho", serif' },
 ];
-let settings={bg:0,custom:'',font:'biz'};
-try{Object.assign(settings,JSON.parse(localStorage.getItem('diary-settings')||'{}'))}catch(e){}
-function hexRgb(h){h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
-function mix(a,b,t){const A=hexRgb(a),B=hexRgb(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-function lum(h){const c=hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
-function applySettings(){
- const b=BGS[settings.bg]||BGS[0],r=document.documentElement.style;
- const base=settings.custom||b.bg,dark=lum(base)<.22;
- const text=dark?'#f2f6f8':'#22333f';
- const surface=dark?mix(base,'#ffffff',.10):mix(base,'#ffffff',.62);
- const drawer=dark?mix(base,'#ffffff',.05):mix(base,b.accent,.14);
- let accent=settings.custom?(dark?mix(base,'#ffffff',.45):mix(base,'#000000',.38)):b.accent;
- r.setProperty('--bg',base);r.setProperty('--surface',surface);r.setProperty('--drawer',drawer);
- r.setProperty('--alt',dark?mix(base,'#ffffff',.16):mix(base,'#000000',.05));
- r.setProperty('--pale',drawer);r.setProperty('--hi',dark?mix(base,'#ffffff',.28):mix(base,b.accent,.30));
- r.setProperty('--border',dark?mix(mix(base,accent,.45),'#000000',.15):mix(base,'#000000',.32));
- r.setProperty('--dim',dark?'#b8c6d0':mix(text,base,.38));
- r.setProperty('--accent',accent);r.setProperty('--strong',accent);r.setProperty('--text',text);
- r.setProperty('--on-accent',lum(accent)<.32?'#ffffff':'#16222b');
- r.setProperty('--font',FONTS[settings.font]||FONTS.biz);
- $('fontSel').value=settings.font;if(settings.custom)$('bgCustom').value=settings.custom;
- $('swatches').innerHTML=BGS.map((x,i)=>`<button class="swatch ${!settings.custom&&settings.bg===i?'on':''}" title="${x.name}" style="background:${x.bg}" onclick="pickBg(${i})"></button>`).join('');
- localStorage.setItem('diary-settings',JSON.stringify(settings));
+const COLOR_PRESETS = [
+  { label: "淡い青", value: "#e8eef2" }, { label: "淡い緑", value: "#e2ece4" },
+  { label: "淡い砂", value: "#f3ead9" }, { label: "淡い桃", value: "#f6e3e0" },
+  { label: "淡い紫", value: "#e7e2f1" }, { label: "くすみ青", value: "#5b7e91" },
+  { label: "深い青灰", value: "#33424e" }, { label: "苔色", value: "#4a5d4f" },
+  { label: "茶色", value: "#6b4f3a" }, { label: "濃紺", value: "#22333f" },
+  { label: "黒に近い灰", value: "#20242a" },
+];
+let appearance = {
+  backgroundKind: "default", backgroundColor: null, font: "biz",
+  photoOverlay: 30, colorMode: "system", photoBlob: null,
+};
+let bgPhotoUrl = null;
+function luminance(hex) {
+  const ch = (i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
 }
-window.pickBg=i=>{settings.bg=i;settings.custom='';applySettings()};
-$('bgCustom').oninput=e=>{settings.custom=e.target.value;applySettings()};
-$('fontSel').onchange=e=>{settings.font=e.target.value;applySettings()};
-$('settingsBtn').onclick=()=>{closeDrawer();$('settingsOverlay').style.display='flex'};
-$('settingsClose').onclick=()=>{$('settingsOverlay').style.display='none'};
-$('settingsOverlay').onclick=e=>{if(e.target.id==='settingsOverlay')e.target.style.display='none'};
-applySettings();
+function applyAppearance() {
+  const root = document.documentElement;
+  if (appearance.colorMode === "system") root.removeAttribute("data-color-mode");
+  else root.setAttribute("data-color-mode", appearance.colorMode);
+  const font = FONT_OPTIONS.find((f) => f.id === appearance.font) || FONT_OPTIONS[3];
+  root.style.setProperty("--font-sans", font.stack);
+  const layer = $("bgPhotoLayer");
+  if (appearance.backgroundKind === "color" && appearance.backgroundColor) {
+    root.style.setProperty("--bg", appearance.backgroundColor);
+    const dark = luminance(appearance.backgroundColor) < 0.22;
+    root.style.setProperty("--on-bg", dark ? "#ffffff" : "#22333f");
+    root.style.setProperty("--on-bg-dim", dark ? "rgba(255,255,255,0.82)" : "#68798a");
+    layer.hidden = true;
+  } else if (appearance.backgroundKind === "photo" && appearance.photoBlob) {
+    root.style.removeProperty("--bg");
+    root.style.setProperty("--on-bg", "#ffffff");
+    root.style.setProperty("--on-bg-dim", "rgba(255,255,255,0.85)");
+    if (!bgPhotoUrl) bgPhotoUrl = URL.createObjectURL(appearance.photoBlob);
+    $("bgPhotoImg").src = bgPhotoUrl;
+    $("bgPhotoShade").style.opacity = String(appearance.photoOverlay / 100);
+    layer.hidden = false;
+  } else {
+    root.style.removeProperty("--bg");
+    root.style.removeProperty("--on-bg");
+    root.style.removeProperty("--on-bg-dim");
+    layer.hidden = true;
+  }
+  const detail = document.querySelector(".detail");
+  if (detail) detail.classList.toggle("hasphoto", appearance.backgroundKind === "photo" && !!appearance.photoBlob);
+}
+async function saveAppearance() {
+  await idbPut("settings", { key: "appearance", value: { ...appearance } });
+}
+async function loadAppearance() {
+  const row = await idbGet("settings", "appearance");
+  if (row && row.value) {
+    appearance = { ...appearance, ...row.value };
+    return;
+  }
+  // 旧GitHub版の設定 (diary-settings) があれば引き継ぐ
+  try {
+    const old = JSON.parse(localStorage.getItem("diary-settings") || "null");
+    if (old) {
+      const oldBgs = ["#f4f7f9", "#ffffff", "#faf3e3", "#eef4ee", "#f9eef1", "#efedf7", "#10181e"];
+      const fontMap = { biz: "biz", maru: "zenmaru", rounded: "maru", mincho: "mincho", kaisei: "mincho", system: "default" };
+      if (fontMap[old.font]) appearance.font = fontMap[old.font];
+      const bg = old.custom || (old.bg > 0 ? oldBgs[old.bg] : null);
+      if (bg) { appearance.backgroundKind = "color"; appearance.backgroundColor = bg; }
+      await saveAppearance();
+    }
+  } catch (e) { /* 旧設定が読めなければデフォルト */ }
+}
 
-// --- drawer menu ---
-function openDrawer(){$('drawer').classList.add('open');$('backdrop').classList.add('open')}
-function closeDrawer(){$('drawer').classList.remove('open');$('backdrop').classList.remove('open')}
-$('menuBtn').onclick=openDrawer;$('drawerClose').onclick=closeDrawer;$('backdrop').onclick=closeDrawer;
-let touchX=null,touchY=null;
-addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY},{passive:true});
-addEventListener('touchend',e=>{
- if(touchX===null)return;const t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;
- const busy=$('overlay').style.display==='flex'||$('settingsOverlay').style.display==='flex'||$('viewer').style.display==='flex';
- if(!busy&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){
-  if(dx>0&&touchX<28)openDrawer();
-  else if(dx<0&&$('drawer').classList.contains('open'))closeDrawer();
- }
- touchX=touchY=null;
-},{passive:true});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){setView('list');closeDrawer()}});
-openDB().then(load);
-</script></body></html>
+/* ---------- 一覧・検索・カレンダー描画 ---------- */
+function yearsList() {
+  return [...new Set(entries.map((e) => Number(e.date.slice(0, 4))))].sort((a, b) => b - a);
+}
+function displayedYear() {
+  if (calendarOpen) return calYear;
+  const ys = yearsList();
+  if (selectedYear != null && ys.includes(selectedYear)) return selectedYear;
+  return ys[0] != null ? ys[0] : new Date().getFullYear();
+}
+function entryCard(entry, q) {
+  const card = el("article", "entrycard float-card");
+  const row = el("div", "row");
+  const slash = toSlash(entry.date);
+  const main = el("button", "main");
+  main.type = "button";
+  main.setAttribute("aria-label", slash + "の日記を開く");
+  const dateSpan = el("span", "date", slash + "(" + weekdayOf(slash) + ")");
+  const tp = entryTitlePreview(entry.body || "", q);
+  const title = el("span", "title");
+  title.append(highlighted(tp.title, q));
+  main.append(dateSpan, title);
+  if (tp.preview) {
+    const preview = el("span", "preview");
+    preview.append(highlighted(tp.preview, q));
+    main.append(preview);
+  }
+  main.addEventListener("click", () => openDetail(entry.id, q));
+  row.append(main);
+  const ps = entryPhotos(entry.id);
+  if (ps.length) {
+    const thumb = el("button", "thumb");
+    thumb.type = "button";
+    thumb.setAttribute("aria-label", slash + "の写真を拡大" + (ps.length > 1 ? "(全" + ps.length + "枚)" : ""));
+    const img = el("img");
+    img.src = photoUrl(ps[0], "thumb");
+    img.alt = "";
+    img.loading = "lazy";
+    thumb.append(img);
+    if (ps.length > 1) thumb.append(el("span", "badge", "+" + (ps.length - 1)));
+    thumb.addEventListener("click", () => openLightbox(entry, 0, null));
+    row.append(thumb);
+  }
+  card.append(row);
+  return card;
+}
+function expandedEntry(entry, q, tappable) {
+  const frag = document.createDocumentFragment();
+  const bodyP = el("p", "bodytext" + ((entry.body || "").trim() ? "" : " dim"));
+  if ((entry.body || "").trim()) bodyP.append(highlighted(entry.body, q));
+  else bodyP.textContent = "(本文なし)";
+  if (tappable) {
+    const btn = el("button", "bodybtn");
+    btn.type = "button";
+    btn.setAttribute("aria-label", toSlash(entry.date) + "の日記を開く");
+    btn.append(bodyP);
+    btn.addEventListener("click", () => openDetail(entry.id, ""));
+    frag.append(btn);
+  } else {
+    frag.append(bodyP);
+  }
+  const ps = entryPhotos(entry.id);
+  if (ps.length) {
+    const wrap = el("div", "expandedphotos");
+    ps.forEach((photo, i) => {
+      const btn = el("button");
+      btn.type = "button";
+      btn.setAttribute("aria-label", toSlash(entry.date) + "の写真" + (i + 1) + "枚目を拡大");
+      const img = el("img");
+      img.src = photoUrl(photo, "display");
+      img.alt = "";
+      img.loading = "lazy";
+      btn.append(img);
+      btn.addEventListener("click", () => openLightbox(entry, i, null));
+      wrap.append(btn);
+    });
+    frag.append(wrap);
+  }
+  return frag;
+}
+function renderCalendar(container) {
+  const section = el("section", "pad");
+  const card = el("div", "calcard float-card");
+  const bar = el("div", "calbar");
+  const prev = el("button", "nav", "‹");
+  prev.type = "button";
+  prev.setAttribute("aria-label", "前の月");
+  prev.addEventListener("click", () => shiftMonth(-1));
+  const h2 = el("h2");
+  const titleBtn = el("button", "title");
+  titleBtn.type = "button";
+  titleBtn.setAttribute("aria-label", calYear + "年" + calMonth + "月(タップして年月を選ぶ)");
+  titleBtn.setAttribute("aria-expanded", pickerOpen ? "true" : "false");
+  titleBtn.append(document.createTextNode(calYear + "年" + calMonth + "月"));
+  titleBtn.append(el("span", "tri", pickerOpen ? "▲" : "▼"));
+  titleBtn.addEventListener("click", () => {
+    if (!pickerOpen) pickerYear = calYear;
+    pickerOpen = !pickerOpen;
+    render();
+  });
+  h2.append(titleBtn);
+  const todayBtn = el("button", "todaychip", "今日");
+  todayBtn.type = "button";
+  todayBtn.addEventListener("click", () => {
+    pickerOpen = false;
+    selectCalendarDate(todaySlash());
+  });
+  const next = el("button", "nav", "›");
+  next.type = "button";
+  next.setAttribute("aria-label", "次の月");
+  next.addEventListener("click", () => shiftMonth(1));
+  bar.append(prev, h2, todayBtn, next);
+  card.append(bar);
+
+  if (pickerOpen) {
+    const picker = el("div", "picker");
+    const yearsCol = el("div", "years");
+    yearsCol.append(el("div", "ylabel", "年"));
+    const yearChoices = [...new Set([...yearsList(), calYear])].sort((a, b) => a - b);
+    const yearList = el("div", "yearlist thin-scroll");
+    if (yearChoices.length > 5) {
+      const up = el("button", "scrollbtn", "▲");
+      up.type = "button";
+      up.setAttribute("aria-label", "もっと前の年を表示");
+      up.addEventListener("click", () => yearList.scrollBy({ top: -108, behavior: "smooth" }));
+      yearsCol.append(up);
+    }
+    for (const y of yearChoices) {
+      const b = el("button", y === pickerYear ? "on" : "", y + "年");
+      b.type = "button";
+      b.dataset.year = String(y);
+      b.setAttribute("aria-label", y + "年");
+      b.setAttribute("aria-pressed", y === pickerYear ? "true" : "false");
+      b.addEventListener("click", () => { pickerYear = y; render(); });
+      yearList.append(b);
+    }
+    yearsCol.append(yearList);
+    if (yearChoices.length > 5) {
+      const down = el("button", "scrollbtn", "▼");
+      down.type = "button";
+      down.setAttribute("aria-label", "もっと後の年を表示");
+      down.addEventListener("click", () => yearList.scrollBy({ top: 108, behavior: "smooth" }));
+      yearsCol.append(down);
+    }
+    const monthsCol = el("div", "months");
+    monthsCol.append(el("div", "mlabel", "月"));
+    const mgrid = el("div", "mgrid");
+    for (let m = 1; m <= 12; m++) {
+      const on = pickerYear === calYear && m === calMonth;
+      const b = el("button", on ? "on" : "", m + "月");
+      b.type = "button";
+      b.setAttribute("aria-label", pickerYear + "年" + m + "月");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.addEventListener("click", () => {
+        pickerOpen = false;
+        navigateCalendar(pickerYear, m);
+      });
+      mgrid.append(b);
+    }
+    monthsCol.append(mgrid);
+    const pfoot = el("div", "pfoot");
+    const pclose = el("button", "pclose", "閉じる");
+    pclose.type = "button";
+    pclose.addEventListener("click", () => { pickerOpen = false; render(); });
+    pfoot.append(pclose);
+    monthsCol.append(pfoot);
+    picker.append(yearsCol, monthsCol);
+    card.append(picker);
+    requestAnimationFrame(() => {
+      const item = yearList.querySelector('[data-year="' + calYear + '"]');
+      if (item) {
+        const listRect = yearList.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+        yearList.scrollTop += itemRect.top - listRect.top - (yearList.clientHeight - itemRect.height) / 2;
+      }
+    });
+  }
+
+  const entryDates = new Set(entries.map((e) => toSlash(e.date)));
+  const firstWeekday = new Date(calYear, calMonth - 1, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+  const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+  const gridWrap = el("div", "calgridwrap");
+  const frame = el("div", "calframe");
+  const dow = el("div", "dowrow");
+  dow.setAttribute("aria-hidden", "true");
+  for (const label of WD) {
+    const d = el("div");
+    d.append(el("span", "", label));
+    dow.append(d);
+  }
+  frame.append(dow);
+  const grid = el("div", "daygrid");
+  const today = todaySlash();
+  for (let i = 0; i < cellCount; i++) {
+    const dt = new Date(calYear, calMonth - 1, 1 - firstWeekday + i);
+    const date = slashOf(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    const inMonth = dt.getMonth() + 1 === calMonth && dt.getFullYear() === calYear;
+    const selected = date === selectedDate;
+    const hasEntry = entryDates.has(date);
+    const cell = el("button", "daycell" + (i >= 7 ? " top" : "") + (i % 7 > 0 ? " left" : ""));
+    cell.type = "button";
+    cell.setAttribute("aria-label", date + (hasEntry ? "(日記あり)" : ""));
+    cell.setAttribute("aria-pressed", selected ? "true" : "false");
+    const num = el("span", "daynum" + (selected ? " sel" : !inMonth ? " out" : "") + (date === today && !selected ? " today" : ""), String(dt.getDate()));
+    const dot = el("span", "daydot" + (hasEntry ? " has" : "") + (selected ? " sel" : ""));
+    dot.setAttribute("aria-hidden", "true");
+    cell.append(num, dot);
+    cell.addEventListener("click", () => {
+      if (Date.now() - lastSwipeAt < 400) return;
+      selectCalendarDate(date);
+    });
+    grid.append(cell);
+  }
+  frame.append(grid);
+  gridWrap.append(frame);
+  attachCalendarSwipe(gridWrap);
+  card.append(gridWrap);
+  section.append(card);
+
+  const selEntries = entries.filter((e) => toSlash(e.date) === selectedDate);
+  const head = el("div", "selhead");
+  const h3 = el("h3", "", Number(selectedDate.slice(0, 4)) + "年" + Number(selectedDate.slice(5, 7)) + "月" + Number(selectedDate.slice(8, 10)) + "日(" + weekdayOf(selectedDate) + ")");
+  const write = el("button", "writebtn float-card");
+  write.type = "button";
+  write.setAttribute("aria-label", selectedDate + "の日記を書く");
+  write.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+  write.append(document.createTextNode("書く"));
+  write.addEventListener("click", () => openEditor(null, selectedDate));
+  head.append(h3, write);
+  section.append(head);
+  if (selEntries.length === 0) {
+    section.append(el("p", "note", "この日の日記はありません"));
+  } else {
+    const list = el("div", "cardlist");
+    for (const entry of selEntries) {
+      const art = el("article", "expandedcard float-card");
+      art.append(expandedEntry(entry, "", true));
+      list.append(art);
+    }
+    section.append(list);
+  }
+  container.append(section);
+}
+let pickerOpen = false;
+let pickerYear = calYear;
+let lastSwipeAt = 0;
+function navigateCalendar(year, month) {
+  calYear = year;
+  calMonth = month;
+  selectedYear = year;
+  render();
+}
+function shiftMonth(delta) {
+  const dt = new Date(calYear, calMonth - 1 + delta, 1);
+  pickerYear = dt.getFullYear();
+  navigateCalendar(dt.getFullYear(), dt.getMonth() + 1);
+}
+function selectCalendarDate(date) {
+  selectedDate = date;
+  calYear = Number(date.slice(0, 4));
+  calMonth = Number(date.slice(5, 7));
+  selectedYear = calYear;
+  render();
+}
+function attachCalendarSwipe(node) {
+  let start = null;
+  node.addEventListener("pointerdown", (e) => {
+    start = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY };
+  });
+  node.addEventListener("pointermove", (e) => {
+    if (!start || start.id !== e.pointerId) return;
+    start.lastX = e.clientX;
+    start.lastY = e.clientY;
+  });
+  const end = (e) => {
+    if (!start || start.id !== e.pointerId) return;
+    const dxUp = e.clientX - start.x;
+    const dxLast = start.lastX - start.x;
+    const useLast = Math.abs(dxLast) > Math.abs(dxUp);
+    const dx = useLast ? dxLast : dxUp;
+    const dy = (useLast ? start.lastY : e.clientY) - start.y;
+    start = null;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      lastSwipeAt = Date.now();
+      shiftMonth(dx < 0 ? 1 : -1);
+    }
+  };
+  node.addEventListener("pointerup", end);
+  node.addEventListener("pointercancel", () => { start = null; });
+}
+function render() {
+  $("yearLabel").textContent = displayedYear() + "年";
+  $("randomBtn").disabled = entries.length === 0;
+  const calBtn = $("calendarBtn");
+  calBtn.disabled = entries.length === 0;
+  calBtn.classList.toggle("on", calendarOpen);
+  calBtn.setAttribute("aria-label", calendarOpen ? "カレンダーを閉じる" : "カレンダーを開く");
+  calBtn.setAttribute("aria-pressed", calendarOpen ? "true" : "false");
+  $("searchClear").hidden = !query;
+  const main = $("mainBody");
+  main.textContent = "";
+  if (actionError) {
+    const p = el("p", "alert", actionError);
+    p.setAttribute("role", "alert");
+    main.append(p);
+  }
+  if (!loaded) {
+    main.append(el("p", "note", loadError ? "読み込めませんでした" : "読み込み中…"));
+    return;
+  }
+  if (entries.length === 0) {
+    const empty = el("div", "empty");
+    empty.append(el("p", "", "まだ日記がありません"));
+    const btn = el("button", "primarybtn", "バックアップから復元");
+    btn.type = "button";
+    btn.style.marginTop = "16px";
+    btn.addEventListener("click", () => $("restoreFile").click());
+    empty.append(btn);
+    main.append(empty);
+    return;
+  }
+  const q = query.trim();
+  if (calendarOpen) {
+    renderCalendar(main);
+  } else if (q) {
+    const hits = entries.filter((e) => (e.body || "").includes(q) || toSlash(e.date).includes(q));
+    const section = el("section", "pad");
+    section.append(el("p", "hitcount", hits.length + "件ヒット"));
+    if (hits.length === 0) {
+      const p = el("p", "note-sm", "見つかりませんでした");
+      p.style.textAlign = "center";
+      p.style.padding = "64px 16px";
+      section.append(p);
+    } else {
+      const list = el("div", "cardlist");
+      for (const entry of hits) list.append(entryCard(entry, q));
+      section.append(list);
+    }
+    main.append(section);
+  } else {
+    const year = displayedYear();
+    const yearEntries = entries.filter((e) => Number(e.date.slice(0, 4)) === year);
+    const wrap = el("div", "pad");
+    wrap.style.paddingTop = "12px";
+    if (yearEntries.length === 0) {
+      wrap.append(el("p", "note", "この年の日記はありません"));
+    } else {
+      const list = el("div", "cardlist");
+      for (const entry of yearEntries) list.append(entryCard(entry, ""));
+      wrap.append(list);
+    }
+    main.append(wrap);
+  }
+  updateFab();
+}
+function updateFab() {
+  const busy = detailId != null || editorState != null || lightboxState != null || sheetState != null || appearanceOpen;
+  $("fabBtn").hidden = busy;
+}
+</script>
+<script>
+"use strict";
+/* ---------- 詳細画面 ---------- */
+let detailConfirmDelete = false;
+let detailDeleteError = null;
+function openDetail(entryId, q) {
+  detailId = entryId;
+  detailQuery = q || "";
+  detailConfirmDelete = false;
+  detailDeleteError = null;
+  renderDetail();
+  updateFab();
+}
+function closeDetail() {
+  detailId = null;
+  const node = document.querySelector(".detail");
+  if (node) node.remove();
+  render();
+}
+function renderDetail() {
+  const old = document.querySelector(".detail");
+  if (old) old.remove();
+  if (detailId == null) return;
+  const idx = entries.findIndex((e) => e.id === detailId);
+  if (idx === -1) { detailId = null; return; }
+  const entry = entries[idx];
+  const older = entries[idx + 1] || null;
+  const newer = entries[idx - 1] || null;
+  const slash = toSlash(entry.date);
+  const root = el("div", "detail" + (appearance.backgroundKind === "photo" && appearance.photoBlob ? " hasphoto" : ""));
+  root.setAttribute("role", "dialog");
+  root.setAttribute("aria-label", "日記の詳細");
+  const inner = el("div", "inner");
+  const bar = el("div", "detailbar");
+  const back = el("button", "backbtn float-card");
+  back.type = "button";
+  back.setAttribute("aria-label", "一覧に戻る");
+  back.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  back.addEventListener("click", closeDetail);
+  const pillWrap = el("div", "datepill");
+  const pill = el("span", "pill float-card");
+  const prevBtn = el("button", "step");
+  prevBtn.type = "button";
+  prevBtn.disabled = !older;
+  prevBtn.setAttribute("aria-label", older ? "前の日記(" + toSlash(older.date) + ")へ" : "前の日記へ");
+  prevBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  prevBtn.addEventListener("click", () => { if (older) openDetail(older.id, ""); });
+  const label = el("span", "datelabel",
+    Number(slash.slice(0, 4)) + "年" + Number(slash.slice(5, 7)) + "月" + Number(slash.slice(8, 10)) + "日(" + weekdayOf(slash) + ")");
+  const nextBtn = el("button", "step");
+  nextBtn.type = "button";
+  nextBtn.disabled = !newer;
+  nextBtn.setAttribute("aria-label", newer ? "次の日記(" + toSlash(newer.date) + ")へ" : "次の日記へ");
+  nextBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  nextBtn.addEventListener("click", () => { if (newer) openDetail(newer.id, ""); });
+  pill.append(prevBtn, label, nextBtn);
+  pillWrap.append(pill);
+  const editBtn = el("button", "editpill", "編集");
+  editBtn.type = "button";
+  editBtn.addEventListener("click", () => openEditor(entry.id, null));
+  const deleteBtn = el("button", "deletepill", "削除");
+  deleteBtn.type = "button";
+  deleteBtn.addEventListener("click", () => {
+    detailDeleteError = null;
+    detailConfirmDelete = true;
+    renderDetail();
+  });
+  bar.append(back, pillWrap, editBtn, deleteBtn);
+  inner.append(bar);
+  if (detailConfirmDelete) {
+    const confirm = el("div", "confirmcard float-card");
+    confirm.append(el("span", "msg", "本当に削除しますか?"));
+    const doDelete = el("button", "dangerbtn", "削除する");
+    doDelete.type = "button";
+    doDelete.addEventListener("click", async () => {
+      doDelete.disabled = true;
+      doDelete.textContent = "削除中…";
+      try {
+        await deleteEntry(entry.id);
+        closeDetail();
+      } catch (e) {
+        detailDeleteError = e && e.message ? e.message : "削除できませんでした";
+        renderDetail();
+      }
+    });
+    const cancel = el("button", "altbtn", "やめる");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { detailConfirmDelete = false; renderDetail(); });
+    confirm.append(doDelete, cancel);
+    if (detailDeleteError) {
+      const err = el("p", "err", detailDeleteError);
+      err.setAttribute("role", "alert");
+      confirm.append(err);
+    }
+    inner.append(confirm);
+  }
+  const art = el("article", "expandedcard float-card");
+  art.append(expandedEntry(entry, detailQuery, false));
+  inner.append(art);
+  root.append(inner);
+  document.body.append(root);
+  root.scrollTop = 0;
+}
+async function deleteEntry(entryId) {
+  for (const photo of entryPhotos(entryId)) {
+    await idbDelete("photos", photo.id);
+    dropPhotoUrls(photo.id);
+  }
+  photos = photos.filter((p) => p.entryId !== entryId);
+  await idbDelete("entries", entryId);
+  entries = entries.filter((e) => e.id !== entryId);
+  rebuildPhotoIndex();
+}
+
+/* ---------- 写真の準備 (原本保持 + 表示用/サムネイル) ---------- */
+const MAX_PHOTO_BYTES = 12000000;
+async function decodeImage(blob) {
+  try {
+    const bitmap = await createImageBitmap(blob);
+    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close && bitmap.close() };
+  } catch (e) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
+    } catch (e2) {
+      URL.revokeObjectURL(url);
+      throw new Error("画像を読み込めませんでした");
+    }
+  }
+}
+async function scaledJpeg(blob, maxEdge, quality) {
+  const decoded = await decodeImage(blob);
+  try {
+    const scale = Math.min(1, maxEdge / Math.max(decoded.width, decoded.height));
+    if (scale >= 1 && maxEdge >= 1600) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(decoded.width * scale));
+    canvas.height = Math.max(1, Math.round(decoded.height * scale));
+    const cx = canvas.getContext("2d");
+    if (!cx) return null;
+    cx.drawImage(decoded.source, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+  } catch (e) {
+    return null;
+  } finally {
+    decoded.close();
+  }
+}
+async function preparePhoto(file) {
+  const okTypes = ["image/jpeg", "image/png", "image/webp"];
+  let blob;
+  if (okTypes.includes(file.type) && file.size <= MAX_PHOTO_BYTES) {
+    blob = file;
+  } else {
+    const decoded = await decodeImage(file);
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, decoded.width);
+      canvas.height = Math.max(1, decoded.height);
+      const cx = canvas.getContext("2d");
+      if (!cx) throw new Error("画像を処理できませんでした");
+      cx.drawImage(decoded.source, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      if (!blob) throw new Error("画像を処理できませんでした");
+      if (blob.size > MAX_PHOTO_BYTES) throw new Error("写真が大きすぎます");
+    } finally {
+      decoded.close();
+    }
+  }
+  const displayBlob = await scaledJpeg(blob, 1600, 0.85);
+  const thumbBlob = await scaledJpeg(blob, 384, 0.8);
+  return { blob, displayBlob, thumbBlob, name: file.name || null };
+}
+
+/* ---------- 編集シート ---------- */
+let editorState = null;
+function openEditor(entryId, initialDateSlash) {
+  const entry = entryId ? entries.find((e) => e.id === entryId) : null;
+  const dateIso = entry ? entry.date : initialDateSlash ? toIso(initialDateSlash) : toIso(todaySlash());
+  editorState = {
+    id: entry ? entry.id : null,
+    isNew: !entry,
+    dateIso,
+    body: entry ? entry.body || "" : "",
+    savedDateIso: dateIso,
+    savedBody: entry ? entry.body || "" : "",
+    pending: [], // {key, blob, displayBlob, thumbBlob, name, url}
+    pendingKey: 0,
+    timer: null,
+    saving: false,
+    queued: false,
+    status: "saved",
+    error: null,
+    photoBusy: false,
+    confirmDelete: false,
+  };
+  renderEditor();
+  updateFab();
+}
+function editorExistingPhotos() {
+  return editorState && editorState.id ? entryPhotos(editorState.id) : [];
+}
+function renderEditor() {
+  const old = document.querySelector(".editor-overlay");
+  if (old) old.remove();
+  if (!editorState) return;
+  const st = editorState;
+  const overlay = el("div", "overlay editor-overlay");
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-label", st.isNew && !st.id ? "新しい記事" : "記事を編集");
+  const sheet = el("div", "sheet");
+  const head = el("div", "sheethead");
+  head.append(el("h2", "", st.isNew && !st.id ? "新しい記事" : "記事を編集"));
+  const x = el("button", "x", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "編集を閉じる");
+  x.addEventListener("click", () => void closeEditor());
+  head.append(x);
+  sheet.append(head);
+
+  const dateLabel = el("label", "flabel", "日付");
+  dateLabel.htmlFor = "editor-date";
+  const dateInput = el("input");
+  dateInput.id = "editor-date";
+  dateInput.type = "date";
+  dateInput.setAttribute("aria-label", "日付");
+  dateInput.value = st.dateIso;
+  dateInput.addEventListener("change", () => {
+    st.dateIso = dateInput.value;
+    scheduleEditorSave();
+  });
+  sheet.append(dateLabel, dateInput);
+
+  const bodyLabel = el("label", "flabel", "本文");
+  bodyLabel.htmlFor = "editor-body";
+  const textarea = el("textarea");
+  textarea.id = "editor-body";
+  textarea.setAttribute("aria-label", "本文");
+  textarea.rows = 10;
+  textarea.value = st.body;
+  const autosize = () => {
+    textarea.style.height = "auto";
+    textarea.style.height = textarea.scrollHeight + "px";
+  };
+  textarea.addEventListener("input", () => {
+    st.body = textarea.value;
+    autosize();
+    scheduleEditorSave();
+  });
+  sheet.append(bodyLabel, textarea);
+
+  const photoHead = el("span", "flabel", "写真");
+  photoHead.style.display = "block";
+  sheet.append(photoHead);
+  const existing = editorExistingPhotos();
+  if (existing.length || st.pending.length) {
+    const grid = el("div", "photogrid");
+    existing.forEach((photo, i) => {
+      const btn = el("button");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "写真" + (i + 1) + "を拡大表示");
+      const img = el("img");
+      img.src = photoUrl(photo, "thumb");
+      img.alt = "";
+      img.loading = "lazy";
+      btn.append(img);
+      btn.addEventListener("click", () => openEditorLightbox(i));
+      grid.append(btn);
+    });
+    st.pending.forEach((photo, i) => {
+      const btn = el("button");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "追加する写真" + (i + 1) + "を拡大表示");
+      const img = el("img");
+      img.src = photo.url;
+      img.alt = "";
+      btn.append(img);
+      btn.addEventListener("click", () => openEditorLightbox(existing.length + i));
+      grid.append(btn);
+    });
+    sheet.append(grid);
+  }
+  const fileInput = el("input");
+  fileInput.id = "editor-photo-file";
+  fileInput.type = "file";
+  fileInput.hidden = true;
+  fileInput.accept = "image/*";
+  fileInput.multiple = true;
+  fileInput.setAttribute("aria-label", "写真を追加");
+  fileInput.addEventListener("change", () => void handleEditorFiles(fileInput));
+  const fileLabel = el("label", "filelabel", "ファイルを選択");
+  fileLabel.htmlFor = "editor-photo-file";
+  fileLabel.style.marginTop = existing.length || st.pending.length ? "8px" : "4px";
+  sheet.append(fileInput, fileLabel);
+  if (st.photoBusy) {
+    const p = el("p", "", "写真を処理中…");
+    p.style.marginTop = "4px";
+    p.style.fontSize = "13px";
+    p.style.color = "var(--dim)";
+    sheet.append(p);
+  }
+  if (st.error) {
+    const err = el("p", "errtext", st.error);
+    err.setAttribute("role", "alert");
+    sheet.append(err);
+  }
+  const foot = el("div", "sheetfoot");
+  if (st.status !== "saved") {
+    const status = el("span", "savestate" + (st.status === "error" ? " err" : ""),
+      st.status === "saving" ? "保存中…" : st.status === "dirty" ? "未保存の変更があります" : st.error || "保存できませんでした");
+    status.setAttribute("aria-live", "polite");
+    foot.append(status);
+  }
+  const closeBtn = el("button", "closebtn", "閉じる");
+  closeBtn.type = "button";
+  closeBtn.addEventListener("click", () => void closeEditor());
+  foot.append(closeBtn);
+  if (st.id) {
+    if (st.confirmDelete) {
+      const wrap = el("span");
+      wrap.style.marginLeft = "auto";
+      wrap.style.display = "flex";
+      wrap.style.alignItems = "center";
+      wrap.style.gap = "8px";
+      wrap.style.flexWrap = "wrap";
+      const msg = el("span", "", "本当に削除しますか?");
+      msg.style.fontSize = "13px";
+      msg.style.fontWeight = "700";
+      msg.style.color = "var(--danger)";
+      const doDelete = el("button", "dangerbtn", "削除する");
+      doDelete.type = "button";
+      doDelete.addEventListener("click", async () => {
+        if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+        try {
+          await deleteEntry(st.id);
+          editorState = null;
+          document.querySelector(".editor-overlay")?.remove();
+          if (detailId) closeDetail(); else render();
+          updateFab();
+        } catch (e) {
+          st.error = e && e.message ? e.message : "削除できませんでした";
+          renderEditor();
+        }
+      });
+      const cancel = el("button", "altbtn", "やめる");
+      cancel.type = "button";
+      cancel.addEventListener("click", () => { st.confirmDelete = false; renderEditor(); });
+      wrap.append(msg, doDelete, cancel);
+      foot.append(wrap);
+    } else {
+      const del = el("button", "deletelink", "この記事を削除");
+      del.type = "button";
+      del.addEventListener("click", () => { st.confirmDelete = true; renderEditor(); });
+      foot.append(del);
+    }
+  }
+  sheet.append(foot);
+  const spacer = el("div");
+  spacer.setAttribute("aria-hidden", "true");
+  spacer.style.height = "7rem";
+  sheet.append(spacer);
+  overlay.append(sheet);
+  document.body.append(overlay);
+  requestAnimationFrame(autosize);
+}
+function scheduleEditorSave() {
+  const st = editorState;
+  if (!st) return;
+  const changed = st.dateIso !== st.savedDateIso || st.body !== st.savedBody || st.pending.length > 0;
+  if (!changed) {
+    if (st.status !== "saving") { st.status = "saved"; renderEditorKeepFocus(); }
+    return;
+  }
+  if (!st.id && st.body.trim() === "" && st.pending.length === 0) {
+    st.status = "saved";
+    return;
+  }
+  if (st.status !== "saving") st.status = "dirty";
+  renderEditorKeepFocus();
+  if (st.timer) clearTimeout(st.timer);
+  st.timer = setTimeout(() => { st.timer = null; void doEditorSave(); }, 1000);
+}
+// 再描画で入力中のフォーカスとカーソルを失わないよう、状態表示だけ更新する
+function renderEditorKeepFocus() {
+  const st = editorState;
+  if (!st) return;
+  const foot = document.querySelector(".editor-overlay .sheetfoot");
+  if (!foot) { renderEditor(); return; }
+  let status = foot.querySelector(".savestate");
+  if (st.status === "saved") {
+    if (status) status.remove();
+    return;
+  }
+  const text = st.status === "saving" ? "保存中…" : st.status === "dirty" ? "未保存の変更があります" : st.error || "保存できませんでした";
+  if (!status) {
+    status = el("span", "savestate");
+    status.setAttribute("aria-live", "polite");
+    foot.prepend(status);
+  }
+  status.className = "savestate" + (st.status === "error" ? " err" : "");
+  status.textContent = text;
+}
+async function doEditorSave() {
+  const st = editorState;
+  if (!st) return;
+  if (st.saving) { st.queued = true; return; }
+  const slash = toSlash(st.dateIso || "");
+  if (!isRealDate(slash)) {
+    st.status = "error";
+    st.error = "日付が正しくありません";
+    renderEditorKeepFocus();
+    return;
+  }
+  const changed = st.dateIso !== st.savedDateIso || st.body !== st.savedBody;
+  const pendingToAdd = [...st.pending];
+  if (!changed && pendingToAdd.length === 0) {
+    if (st.status !== "saving") st.status = "saved";
+    renderEditorKeepFocus();
+    return;
+  }
+  if (!st.id && st.body.trim() === "" && pendingToAdd.length === 0) {
+    st.status = "saved";
+    renderEditorKeepFocus();
+    return;
+  }
+  st.saving = true;
+  st.status = "saving";
+  st.error = null;
+  renderEditorKeepFocus();
+  try {
+    const now = Date.now();
+    if (!st.id) {
+      const entry = { id: uid(), date: st.dateIso, body: st.body, created: now, updated: now, importKey: null };
+      await idbPut("entries", entry);
+      entries.unshift(entry);
+      st.id = entry.id;
+    } else if (changed) {
+      const entry = entries.find((e) => e.id === st.id);
+      if (entry) {
+        entry.date = st.dateIso;
+        entry.body = st.body;
+        entry.updated = now;
+        await idbPut("entries", { ...entry });
+      }
+    }
+    st.savedDateIso = st.dateIso;
+    st.savedBody = st.body;
+    if (pendingToAdd.length) {
+      let order = entryPhotos(st.id).length;
+      for (const p of pendingToAdd) {
+        const photo = {
+          id: uid(), entryId: st.id, blob: p.blob, name: p.name, order: order++,
+          originalName: null, displayBlob: p.displayBlob, thumbBlob: p.thumbBlob,
+        };
+        await idbPut("photos", photo);
+        photos.push(photo);
+        URL.revokeObjectURL(p.url);
+      }
+      st.pending = st.pending.filter((p) => !pendingToAdd.includes(p));
+      rebuildPhotoIndex();
+    }
+    sortEntries();
+    const stillDirty = st.dateIso !== st.savedDateIso || st.body !== st.savedBody || st.pending.length > 0;
+    st.status = stillDirty ? "dirty" : "saved";
+    render();
+    if (detailId) renderDetail();
+    // 写真グリッドや削除ボタンの出現を反映 (入力中なら状態表示のみ)
+    const active = document.activeElement;
+    if (!active || (active.id !== "editor-body" && active.id !== "editor-date")) renderEditor();
+    else renderEditorKeepFocus();
+  } catch (e) {
+    st.status = "error";
+    st.error = e && e.message ? e.message : "保存できませんでした";
+    renderEditorKeepFocus();
+  } finally {
+    st.saving = false;
+    if (st.queued) { st.queued = false; void doEditorSave(); }
+  }
+}
+async function closeEditor() {
+  const st = editorState;
+  if (!st) return;
+  if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+  await doEditorSave();
+  while (st.saving) await new Promise((r) => setTimeout(r, 120));
+  await doEditorSave();
+  for (const p of st.pending) URL.revokeObjectURL(p.url);
+  editorState = null;
+  document.querySelector(".editor-overlay")?.remove();
+  render();
+  if (detailId) renderDetail();
+  updateFab();
+}
+async function handleEditorFiles(fileInput) {
+  const st = editorState;
+  const files = fileInput.files ? [...fileInput.files] : [];
+  fileInput.value = "";
+  if (!st || !files.length) return;
+  st.error = null;
+  st.photoBusy = true;
+  renderEditor();
+  try {
+    for (const file of files) {
+      const prepared = await preparePhoto(file);
+      if (st.id) {
+        const photo = {
+          id: uid(), entryId: st.id, blob: prepared.blob, name: prepared.name,
+          order: entryPhotos(st.id).length, originalName: null,
+          displayBlob: prepared.displayBlob, thumbBlob: prepared.thumbBlob,
+        };
+        await idbPut("photos", photo);
+        photos.push(photo);
+        rebuildPhotoIndex();
+      } else {
+        st.pendingKey += 1;
+        st.pending.push({ ...prepared, key: st.pendingKey, url: URL.createObjectURL(prepared.blob) });
+      }
+    }
+    render();
+    if (detailId) renderDetail();
+    if (!st.id) scheduleEditorSave();
+  } catch (e) {
+    st.error = e && e.message ? e.message : "写真を追加できませんでした";
+  } finally {
+    st.photoBusy = false;
+    renderEditor();
+  }
+}
+function openEditorLightbox(index) {
+  const st = editorState;
+  if (!st) return;
+  const existing = editorExistingPhotos();
+  const items = [
+    ...existing.map((photo) => ({ photo, pendingKey: null })),
+    ...st.pending.map((p) => ({ photo: null, pendingKey: p.key, pending: p })),
+  ];
+  if (!items.length) return;
+  openLightboxItems(toSlash(st.dateIso), items, index, async (item) => {
+    if (item.photo) {
+      await idbDelete("photos", item.photo.id);
+      dropPhotoUrls(item.photo.id);
+      photos = photos.filter((p) => p.id !== item.photo.id);
+      rebuildPhotoIndex();
+    } else {
+      const p = st.pending.find((x) => x.key === item.pendingKey);
+      if (p) URL.revokeObjectURL(p.url);
+      st.pending = st.pending.filter((x) => x.key !== item.pendingKey);
+    }
+    render();
+    if (detailId) renderDetail();
+    renderEditor();
+  });
+}
+
+/* ---------- 写真ビューア ---------- */
+let lightboxState = null;
+function openLightbox(entry, index, _unused) {
+  const items = entryPhotos(entry.id).map((photo) => ({ photo, pendingKey: null }));
+  if (!items.length) return;
+  openLightboxItems(toSlash(entry.date), items, index, async (item) => {
+    await idbDelete("photos", item.photo.id);
+    dropPhotoUrls(item.photo.id);
+    photos = photos.filter((p) => p.id !== item.photo.id);
+    rebuildPhotoIndex();
+    render();
+    if (detailId) renderDetail();
+  });
+}
+function openLightboxItems(dateSlash, items, index, onDelete) {
+  lightboxState = {
+    dateSlash, items, index, onDelete,
+    scale: 1, offsetX: 0, offsetY: 0,
+    confirmingDelete: false, deleting: false, deleteError: null,
+  };
+  renderLightbox();
+  updateFab();
+}
+function closeLightbox() {
+  lightboxState = null;
+  document.querySelector(".lightbox")?.remove();
+  updateFab();
+}
+function renderLightbox() {
+  document.querySelector(".lightbox")?.remove();
+  const st = lightboxState;
+  if (!st || !st.items[st.index]) { lightboxState = null; return; }
+  const item = st.items[st.index];
+  const root = el("div", "lightbox");
+  root.setAttribute("role", "dialog");
+  root.setAttribute("aria-label", "写真ビューア");
+  const bar = el("div", "bar");
+  const meta = el("span", "meta");
+  meta.append(el("span", "", st.dateSlash + "(" + weekdayOf(st.dateSlash) + ")"));
+  meta.append(el("span", "count", (st.index + 1) + " / " + st.items.length));
+  const zoomReset = el("button", "zoomreset", Math.round(st.scale * 100) + "%");
+  zoomReset.type = "button";
+  zoomReset.setAttribute("aria-label", "拡大をリセット");
+  zoomReset.hidden = st.scale <= 1;
+  zoomReset.addEventListener("click", () => { st.scale = 1; st.offsetX = 0; st.offsetY = 0; applyLightboxTransform(); });
+  meta.append(zoomReset);
+  const actions = el("span", "baractions");
+  if (!st.confirmingDelete) {
+    const del = el("button", "delphoto", "この写真を削除");
+    del.type = "button";
+    del.setAttribute("aria-label", "この写真を削除");
+    del.addEventListener("click", () => { st.confirmingDelete = true; st.deleteError = null; renderLightbox(); });
+    actions.append(del);
+  }
+  const x = el("button", "x", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "写真ビューアを閉じる");
+  x.addEventListener("click", closeLightbox);
+  actions.append(x);
+  bar.append(meta, actions);
+  root.append(bar);
+
+  const stage = el("div", "stage");
+  const img = el("img");
+  img.src = item.photo ? photoUrl(item.photo, "display") : item.pending.url;
+  img.alt = st.dateSlash + "の写真" + (st.index + 1);
+  img.draggable = false;
+  stage.append(img);
+  root.append(stage);
+
+  if (st.items.length > 1 && !st.confirmingDelete) {
+    const nav = el("div", "navrow");
+    const prev = el("button", "navbtn", "‹");
+    prev.type = "button";
+    prev.disabled = st.index <= 0;
+    prev.setAttribute("aria-label", "前の写真");
+    prev.addEventListener("click", () => lightboxGo(st.index - 1));
+    const next = el("button", "navbtn", "›");
+    next.type = "button";
+    next.disabled = st.index >= st.items.length - 1;
+    next.setAttribute("aria-label", "次の写真");
+    next.addEventListener("click", () => lightboxGo(st.index + 1));
+    nav.append(prev, next);
+    root.append(nav);
+  }
+  if (st.confirmingDelete) {
+    const wrap = el("div", "confirmwrap");
+    const box = el("div", "confirmbox");
+    box.append(el("p", "", "削除しますか？"));
+    if (st.deleteError) {
+      const err = el("p", "err", st.deleteError);
+      err.setAttribute("role", "alert");
+      box.append(err);
+    }
+    const row = el("div", "row");
+    const cancel = el("button", "cancel", "キャンセル");
+    cancel.type = "button";
+    cancel.disabled = st.deleting;
+    cancel.addEventListener("click", () => { st.confirmingDelete = false; renderLightbox(); });
+    const del = el("button", "del", st.deleting ? "削除中…" : "削除する");
+    del.type = "button";
+    del.disabled = st.deleting;
+    del.addEventListener("click", async () => {
+      st.deleting = true;
+      st.deleteError = null;
+      renderLightbox();
+      try {
+        await st.onDelete(item);
+        st.items = st.items.filter((it) => it !== item);
+        st.confirmingDelete = false;
+        st.deleting = false;
+        if (!st.items.length) { closeLightbox(); return; }
+        st.index = Math.min(st.index, st.items.length - 1);
+        st.scale = 1; st.offsetX = 0; st.offsetY = 0;
+        renderLightbox();
+      } catch (e) {
+        st.deleting = false;
+        st.deleteError = e && e.message ? e.message : "写真を削除できませんでした";
+        renderLightbox();
+      }
+    });
+    row.append(cancel, del);
+    box.append(row);
+    wrap.append(box);
+    root.append(wrap);
+  }
+  document.body.append(root);
+  attachLightboxGestures(stage, img, zoomReset);
+  applyLightboxTransform();
+}
+function applyLightboxTransform() {
+  const st = lightboxState;
+  const img = document.querySelector(".lightbox .stage img");
+  if (!st || !img) return;
+  img.style.transform = "translate(" + st.offsetX + "px," + st.offsetY + "px) scale(" + st.scale + ")";
+  const zoomReset = document.querySelector(".lightbox .zoomreset");
+  if (zoomReset) {
+    zoomReset.hidden = st.scale <= 1;
+    zoomReset.textContent = Math.round(st.scale * 100) + "%";
+  }
+}
+function lightboxGo(next) {
+  const st = lightboxState;
+  if (!st || next < 0 || next >= st.items.length || next === st.index) return;
+  st.index = next;
+  st.scale = 1; st.offsetX = 0; st.offsetY = 0;
+  st.confirmingDelete = false;
+  st.deleteError = null;
+  renderLightbox();
+}
+function attachLightboxGestures(stage, img, _zoomReset) {
+  const st = lightboxState;
+  const pointers = new Map();
+  let mode = "none";
+  let startX = 0, startY = 0, startOffsetX = 0, startOffsetY = 0;
+  let lastDist = 0, moved = false, startedAt = 0;
+  let lastX = 0, lastY = 0, lastMoveAt = 0, velX = 0;
+  let lastTap = null;
+  const clamp = () => {
+    if (st.scale <= 1) { st.offsetX = 0; st.offsetY = 0; return; }
+    const maxX = (stage.clientWidth * (st.scale - 1)) / 2 + 48;
+    const maxY = (stage.clientHeight * (st.scale - 1)) / 2 + 48;
+    st.offsetX = Math.min(maxX, Math.max(-maxX, st.offsetX));
+    st.offsetY = Math.min(maxY, Math.max(-maxY, st.offsetY));
+  };
+  const zoomAt = (clientX, clientY, target) => {
+    const next = Math.min(5, Math.max(1, target));
+    const rect = stage.getBoundingClientRect();
+    const px = clientX - (rect.left + rect.width / 2);
+    const py = clientY - (rect.top + rect.height / 2);
+    const ratio = next / st.scale;
+    st.offsetX = px - (px - st.offsetX) * ratio;
+    st.offsetY = py - (py - st.offsetY) * ratio;
+    st.scale = next;
+    clamp();
+    applyLightboxTransform();
+  };
+  stage.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, st.scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
+  }, { passive: false });
+  stage.addEventListener("pointerdown", (e) => {
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      mode = "pinch";
+      lastDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      moved = true;
+    } else if (pointers.size === 1) {
+      mode = "drag";
+      startX = e.clientX; startY = e.clientY;
+      startOffsetX = st.offsetX; startOffsetY = st.offsetY;
+      moved = false;
+      startedAt = Date.now();
+      lastX = e.clientX; lastY = e.clientY; lastMoveAt = startedAt; velX = 0;
+    }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mode === "pinch" && pointers.size >= 2) {
+      const pts = [...pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastDist > 0) zoomAt((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, st.scale * (dist / lastDist));
+      lastDist = dist;
+      return;
+    }
+    if (mode === "drag") {
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+      const now = Date.now();
+      const dt = now - lastMoveAt;
+      if (dt > 0) {
+        const inst = (e.clientX - lastX) / dt;
+        velX = velX === 0 ? inst : velX * 0.5 + inst * 0.5;
+      }
+      lastX = e.clientX; lastY = e.clientY; lastMoveAt = now;
+      if (st.scale > 1) {
+        st.offsetX = startOffsetX + dx;
+        st.offsetY = startOffsetY + dy;
+        clamp();
+        applyLightboxTransform();
+      } else if (moved && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        const atEdge = (dx > 0 && st.index <= 0) || (dx < 0 && st.index >= st.items.length - 1);
+        st.offsetX = atEdge ? dx / 3 : dx;
+        st.offsetY = 0;
+        applyLightboxTransform();
+      }
+    }
+  });
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    if (mode === "pinch") {
+      const remaining = [...pointers.values()][0];
+      if (remaining) {
+        mode = "drag";
+        startX = remaining.x; startY = remaining.y;
+        startOffsetX = st.offsetX; startOffsetY = st.offsetY;
+        moved = true;
+        lastX = remaining.x; lastY = remaining.y; lastMoveAt = Date.now(); velX = 0;
+      } else mode = "none";
+      return;
+    }
+    if (mode !== "drag" || pointers.size > 0) return;
+    mode = "none";
+    const dx = (moved ? lastX : e.clientX) - startX;
+    const dy = (moved ? lastY : e.clientY) - startY;
+    if (!moved && Date.now() - startedAt < 350) {
+      if (e.pointerType === "mouse") {
+        if (st.scale > 1) { st.scale = 1; st.offsetX = 0; st.offsetY = 0; applyLightboxTransform(); }
+        else zoomAt(e.clientX, e.clientY, 2.5);
+        return;
+      }
+      if (lastTap && Date.now() - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 48) {
+        lastTap = null;
+        if (st.scale > 1) { st.scale = 1; st.offsetX = 0; st.offsetY = 0; applyLightboxTransform(); }
+        else zoomAt(e.clientX, e.clientY, 2.5);
+      } else {
+        lastTap = { t: Date.now(), x: e.clientX, y: e.clientY };
+      }
+      return;
+    }
+    if (st.scale <= 1) {
+      const horizontal = Math.abs(dx) > Math.abs(dy) * 1.3;
+      const flick = Math.abs(dx) >= 20 && Math.abs(velX) >= 0.45 && Math.sign(velX) === Math.sign(dx);
+      if (horizontal && (Math.abs(dx) >= 48 || flick)) {
+        lightboxGo(dx < 0 ? st.index + 1 : st.index - 1);
+      } else if (st.offsetX !== 0 || st.offsetY !== 0) {
+        st.offsetX = 0; st.offsetY = 0;
+        applyLightboxTransform();
+      }
+    }
+  };
+  stage.addEventListener("pointerup", endPointer);
+  stage.addEventListener("pointercancel", endPointer);
+}
+document.addEventListener("keydown", (e) => {
+  if (lightboxState) {
+    if (e.key === "Escape") {
+      if (lightboxState.confirmingDelete) { lightboxState.confirmingDelete = false; renderLightbox(); }
+      else closeLightbox();
+    } else if (e.key === "ArrowLeft") lightboxGo(lightboxState.index - 1);
+    else if (e.key === "ArrowRight") lightboxGo(lightboxState.index + 1);
+  }
+});
+</script>
+<script>
+"use strict";
+/* ---------- 見た目シート ---------- */
+let appearanceOpen = false;
+let appearanceError = null;
+let appearancePhotoBusy = false;
+let appearanceConfirmDeletePhoto = false;
+async function updateAppearance(patch) {
+  appearance = { ...appearance, ...patch };
+  if (patch.photoBlob !== undefined && bgPhotoUrl) {
+    URL.revokeObjectURL(bgPhotoUrl);
+    bgPhotoUrl = null;
+  }
+  applyAppearance();
+  try {
+    await saveAppearance();
+    appearanceError = null;
+  } catch (e) {
+    appearanceError = e && e.message ? e.message : "設定を保存できませんでした";
+  }
+  renderAppearanceSheet();
+}
+function openAppearanceSheet() {
+  appearanceOpen = true;
+  appearanceError = null;
+  appearanceConfirmDeletePhoto = false;
+  renderAppearanceSheet();
+  updateFab();
+}
+function closeAppearanceSheet() {
+  appearanceOpen = false;
+  document.querySelector(".appearance-overlay")?.remove();
+  updateFab();
+}
+function renderAppearanceSheet() {
+  document.querySelector(".appearance-overlay")?.remove();
+  if (!appearanceOpen) return;
+  const overlay = el("div", "overlay appearance-overlay");
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-label", "見た目");
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeAppearanceSheet(); });
+  const sheet = el("div", "sheet narrow");
+  const head = el("div", "sheethead");
+  head.append(el("h2", "", "見た目"));
+  const x = el("button", "x", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "閉じる");
+  x.addEventListener("click", closeAppearanceSheet);
+  head.append(x);
+  sheet.append(head);
+  sheet.append(el("p", "subnote", "この日記だけに効きます。選ぶとすぐ変わります。"));
+
+  sheet.append(el("h3", "", "カラー"));
+  const modes = el("div", "colormodes");
+  for (const option of [{ id: "light", label: "明るい" }, { id: "dark", label: "ダーク" }, { id: "system", label: "システム" }]) {
+    const b = el("button", appearance.colorMode === option.id ? "on" : "", option.label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", appearance.colorMode === option.id ? "true" : "false");
+    b.addEventListener("click", () => void updateAppearance({ colorMode: option.id }));
+    modes.append(b);
+  }
+  sheet.append(modes);
+
+  sheet.append(el("h3", "", "背景色"));
+  const swatches = el("div", "swatches");
+  const kind = appearance.backgroundKind;
+  const selectedColor = kind === "color" ? appearance.backgroundColor : null;
+  const defaultBtn = el("button", "swatch" + (kind === "default" ? " on" : ""));
+  defaultBtn.type = "button";
+  defaultBtn.setAttribute("aria-pressed", kind === "default" ? "true" : "false");
+  const defaultDot = el("span", "dot");
+  defaultDot.setAttribute("aria-hidden", "true");
+  defaultDot.style.background = "linear-gradient(135deg, #f4f6f7 50%, #1a262e 50%)";
+  defaultBtn.append(defaultDot, el("span", "slabel", "デフォルト"));
+  defaultBtn.addEventListener("click", () => void updateAppearance({ backgroundKind: "default" }));
+  swatches.append(defaultBtn);
+  for (const preset of COLOR_PRESETS) {
+    const b = el("button", "swatch" + (selectedColor === preset.value ? " on" : ""));
+    b.type = "button";
+    b.setAttribute("aria-pressed", selectedColor === preset.value ? "true" : "false");
+    b.setAttribute("aria-label", "背景色 " + preset.label);
+    const dot = el("span", "dot");
+    dot.setAttribute("aria-hidden", "true");
+    dot.style.backgroundColor = preset.value;
+    b.append(dot, el("span", "slabel", preset.label));
+    b.addEventListener("click", () => void updateAppearance({ backgroundKind: "color", backgroundColor: preset.value }));
+    swatches.append(b);
+  }
+  const customLabel = el("label", "swatch");
+  const customDot = el("span", "dot");
+  customDot.setAttribute("aria-hidden", "true");
+  customDot.style.background = "conic-gradient(#e57373, #ffb74d, #fff176, #81c784, #64b5f6, #ba68c8, #e57373)";
+  const colorInput = el("input");
+  colorInput.type = "color";
+  colorInput.hidden = true;
+  colorInput.setAttribute("aria-label", "背景色を自由に選ぶ");
+  colorInput.value = appearance.backgroundColor || "#5b7e91";
+  let colorTimer = null;
+  colorInput.addEventListener("input", () => {
+    appearance = { ...appearance, backgroundKind: "color", backgroundColor: colorInput.value };
+    applyAppearance();
+    if (colorTimer) clearTimeout(colorTimer);
+    colorTimer = setTimeout(() => { void saveAppearance().then(renderAppearanceSheet); }, 400);
+  });
+  customLabel.append(customDot, el("span", "slabel", "自由に選ぶ"), colorInput);
+  swatches.append(customLabel);
+  sheet.append(swatches);
+
+  sheet.append(el("h3", "", "背景写真"));
+  const bgRow = el("div", "bgphotorow");
+  if (appearance.photoBlob) {
+    if (!bgPhotoUrl) bgPhotoUrl = URL.createObjectURL(appearance.photoBlob);
+    const img = el("img", "preview" + (kind === "photo" ? " on" : ""));
+    img.src = bgPhotoUrl;
+    img.alt = "今の背景写真";
+    bgRow.append(img);
+  } else {
+    const ph = el("span", "placeholder");
+    ph.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+    bgRow.append(ph);
+  }
+  const bgActions = el("div", "actions");
+  const photoInput = el("input");
+  photoInput.type = "file";
+  photoInput.hidden = true;
+  photoInput.accept = "image/*";
+  photoInput.setAttribute("aria-label", "背景写真を選ぶ");
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files && photoInput.files[0];
+    photoInput.value = "";
+    if (!file) return;
+    appearanceError = null;
+    appearancePhotoBusy = true;
+    renderAppearanceSheet();
+    try {
+      const scaled = await scaledJpeg(file, 1600, 0.85);
+      const blob = scaled || file;
+      appearancePhotoBusy = false;
+      await updateAppearance({ backgroundKind: "photo", photoBlob: blob });
+    } catch (e) {
+      appearancePhotoBusy = false;
+      appearanceError = e && e.message ? e.message : "写真を読み取れませんでした";
+      renderAppearanceSheet();
+    }
+  });
+  const pickBtn = el("button", "primarybtn", appearancePhotoBusy ? "写真を保存中…" : appearance.photoBlob ? "写真を変える" : "写真を選ぶ");
+  pickBtn.type = "button";
+  pickBtn.disabled = appearancePhotoBusy;
+  pickBtn.addEventListener("click", () => photoInput.click());
+  bgActions.append(pickBtn);
+  if (appearance.photoBlob && kind !== "photo") {
+    const useBtn = el("button", "quietbtn", "この写真を使う");
+    useBtn.type = "button";
+    useBtn.addEventListener("click", () => void updateAppearance({ backgroundKind: "photo" }));
+    bgActions.append(useBtn);
+  }
+  if (appearance.photoBlob && !appearanceConfirmDeletePhoto) {
+    const delBtn = el("button", "textdanger", "写真を削除");
+    delBtn.type = "button";
+    delBtn.disabled = appearancePhotoBusy;
+    delBtn.addEventListener("click", () => { appearanceConfirmDeletePhoto = true; renderAppearanceSheet(); });
+    bgActions.append(delBtn);
+  }
+  bgRow.append(bgActions, photoInput);
+  sheet.append(bgRow);
+  if (appearance.photoBlob && appearanceConfirmDeletePhoto) {
+    const row = el("div");
+    row.style.marginTop = "12px";
+    row.style.display = "flex";
+    row.style.flexWrap = "wrap";
+    row.style.alignItems = "center";
+    row.style.gap = "8px";
+    const msg = el("span", "", "この写真を削除しますか?");
+    msg.style.fontSize = "13px";
+    msg.style.fontWeight = "700";
+    const cancel = el("button", "quietbtn", "やめる");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { appearanceConfirmDeletePhoto = false; renderAppearanceSheet(); });
+    const del = el("button", "dangerbtn", "削除する");
+    del.type = "button";
+    del.style.height = "auto";
+    del.style.padding = "10px 20px";
+    del.addEventListener("click", async () => {
+      appearanceConfirmDeletePhoto = false;
+      await updateAppearance({
+        photoBlob: null,
+        backgroundKind: appearance.backgroundKind === "photo" ? "default" : appearance.backgroundKind,
+      });
+    });
+    row.append(msg, cancel, del);
+    sheet.append(row);
+  }
+  if (kind === "photo") {
+    const ctl = el("div", "overlayctl");
+    const label = el("label", "", "写真の暗さ(" + appearance.photoOverlay + "%)");
+    label.htmlFor = "photo-overlay";
+    const range = el("input");
+    range.id = "photo-overlay";
+    range.type = "range";
+    range.min = "0";
+    range.max = "80";
+    range.step = "5";
+    range.value = String(appearance.photoOverlay);
+    let rangeTimer = null;
+    range.addEventListener("input", () => {
+      appearance = { ...appearance, photoOverlay: Number(range.value) };
+      label.textContent = "写真の暗さ(" + appearance.photoOverlay + "%)";
+      applyAppearance();
+      if (rangeTimer) clearTimeout(rangeTimer);
+      rangeTimer = setTimeout(() => { void saveAppearance(); }, 400);
+    });
+    ctl.append(label, range);
+    sheet.append(ctl);
+  }
+
+  sheet.append(el("h3", "", "フォント"));
+  const fontList = el("div", "fontlist");
+  for (const option of FONT_OPTIONS) {
+    const b = el("button", "fontopt" + (appearance.font === option.id ? " on" : ""));
+    b.type = "button";
+    b.dataset.fontOption = option.id;
+    b.setAttribute("aria-pressed", appearance.font === option.id ? "true" : "false");
+    b.style.fontFamily = option.stack;
+    const fl = el("span", "fl", option.label);
+    fl.style.fontFamily = option.stack;
+    const fs = el("span", "fs", "あいうえお 2026/12/16");
+    fs.style.fontFamily = option.stack;
+    b.append(fl, fs);
+    b.addEventListener("click", () => void updateAppearance({ font: option.id }));
+    fontList.append(b);
+  }
+  sheet.append(fontList);
+  if (appearanceError) {
+    const err = el("p", "errtext", appearanceError);
+    err.setAttribute("role", "alert");
+    sheet.append(err);
+  }
+  const foot = el("div", "btnrow between");
+  foot.style.marginTop = "24px";
+  const reset = el("button", "quietbtn", "元の見た目に戻す");
+  reset.type = "button";
+  reset.addEventListener("click", () => void updateAppearance({ backgroundKind: "default", font: "biz", colorMode: "system" }));
+  const close = el("button", "primarybtn", "閉じる");
+  close.type = "button";
+  close.addEventListener("click", closeAppearanceSheet);
+  foot.append(reset, close);
+  sheet.append(foot);
+  overlay.append(sheet);
+  document.body.append(overlay);
+}
+
+/* ---------- ZIP (日記スペースのzip.tsと同じ方式) ---------- */
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(files, date) {
+  if (files.length >= 0xffff) throw new Error("ファイル数が多すぎてZIPにできません");
+  const encoder = new TextEncoder();
+  const year = Math.min(2107, Math.max(1980, date.getFullYear()));
+  const time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+  const day = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (const file of files) {
+    if (file.size >= 0xffffffff || offset >= 0xffffffff) throw new Error("バックアップが大きすぎてZIPにできません");
+    const nameBytes = encoder.encode(file.name);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, day, true);
+    local.setUint32(14, file.crc32, true);
+    local.setUint32(18, file.size, true);
+    local.setUint32(22, file.size, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    parts.push(local.buffer, nameBytes, file.data);
+    const entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint16(8, 0x0800, true);
+    entry.setUint16(10, 0, true);
+    entry.setUint16(12, time, true);
+    entry.setUint16(14, day, true);
+    entry.setUint32(16, file.crc32, true);
+    entry.setUint32(20, file.size, true);
+    entry.setUint32(24, file.size, true);
+    entry.setUint16(28, nameBytes.length, true);
+    entry.setUint32(42, offset, true);
+    central.push(new Uint8Array(entry.buffer), nameBytes);
+    offset += 30 + nameBytes.length + file.size;
+  }
+  const centralStart = offset;
+  let centralSize = 0;
+  for (const chunk of central) { parts.push(chunk); centralSize += chunk.length; }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, centralStart, true);
+  parts.push(end.buffer);
+  return new Blob(parts, { type: "application/zip" });
+}
+async function sliceBytes(file, start, length) {
+  return new Uint8Array(await file.slice(start, start + length).arrayBuffer());
+}
+async function openZip(file) {
+  if (file.size < 22) throw new Error("ZIPファイルとして読み取れませんでした");
+  const tailLength = Math.min(file.size, 22 + 65535);
+  const tail = await sliceBytes(file, file.size - tailLength, tailLength);
+  const tailView = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+  let eocd = -1;
+  for (let i = tail.length - 22; i >= 0; i--) {
+    if (tailView.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error("ZIPファイルとして読み取れませんでした");
+  const count = tailView.getUint16(eocd + 10, true);
+  const centralSize = tailView.getUint32(eocd + 12, true);
+  const centralOffset = tailView.getUint32(eocd + 16, true);
+  if (count === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff) {
+    throw new Error("このZIP(ZIP64形式)には対応していません");
+  }
+  const central = await sliceBytes(file, centralOffset, centralSize);
+  const view = new DataView(central.buffer, central.byteOffset, central.byteLength);
+  const decoder = new TextDecoder();
+  const zipEntries = new Map();
+  let pos = 0;
+  for (let i = 0; i < count; i++) {
+    if (pos + 46 > central.length || view.getUint32(pos, true) !== 0x02014b50) throw new Error("ZIPファイルが壊れています");
+    const method = view.getUint16(pos + 10, true);
+    const crc = view.getUint32(pos + 16, true);
+    const compressedSize = view.getUint32(pos + 20, true);
+    const size = view.getUint32(pos + 24, true);
+    const nameLength = view.getUint16(pos + 28, true);
+    const extraLength = view.getUint16(pos + 30, true);
+    const commentLength = view.getUint16(pos + 32, true);
+    const localOffset = view.getUint32(pos + 42, true);
+    if (compressedSize === 0xffffffff || size === 0xffffffff || localOffset === 0xffffffff) {
+      throw new Error("このZIP(ZIP64形式)には対応していません");
+    }
+    const name = decoder.decode(central.subarray(pos + 46, pos + 46 + nameLength));
+    zipEntries.set(name, { name, method, crc32: crc, compressedSize, size, localOffset });
+    pos += 46 + nameLength + extraLength + commentLength;
+  }
+  const extract = async (entry) => {
+    const header = await sliceBytes(file, entry.localOffset, 30);
+    const headerView = new DataView(header.buffer, header.byteOffset, header.byteLength);
+    if (header.length < 30 || headerView.getUint32(0, true) !== 0x04034b50) throw new Error("ZIPファイルが壊れています");
+    const nameLength = headerView.getUint16(26, true);
+    const extraLength = headerView.getUint16(28, true);
+    const dataStart = entry.localOffset + 30 + nameLength + extraLength;
+    const raw = file.slice(dataStart, dataStart + entry.compressedSize);
+    if (entry.method === 0) {
+      if (raw.size !== entry.size) throw new Error("ZIPファイルが壊れています");
+      return raw;
+    }
+    if (entry.method === 8) {
+      const stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      const blob = await new Response(stream).blob();
+      if (blob.size !== entry.size) throw new Error("ZIPファイルが壊れています");
+      return blob;
+    }
+    throw new Error("このZIPの圧縮形式には対応していません");
+  };
+  return { entries: zipEntries, extract };
+}
+
+/* ---------- バックアップ / 復元シート ---------- */
+let sheetState = null;
+let restoreSource = null; // {extractFile(name)->Promise<Blob>}
+let restoreCancel = false;
+function closeSheet() {
+  if (sheetState && sheetState.kind === "backup-ready" && sheetState.downloadUrl) {
+    const url = sheetState.downloadUrl;
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  sheetState = null;
+  document.querySelector(".backup-overlay")?.remove();
+  updateFab();
+}
+function sheetTitle() {
+  if (!sheetState) return "";
+  if (sheetState.kind.startsWith("backup")) return "バックアップ";
+  if (sheetState.kind.startsWith("restore")) return "復元";
+  if (sheetState.kind === "done") return sheetState.title;
+  if (sheetState.kind === "error") return "エラー";
+  return "お待ちください";
+}
+function renderSheet() {
+  document.querySelector(".backup-overlay")?.remove();
+  if (!sheetState) { updateFab(); return; }
+  const st = sheetState;
+  const closable = st.kind !== "loading" && st.kind !== "backup-progress" && st.kind !== "restore-progress";
+  const overlay = el("div", "overlay backup-overlay");
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-label", sheetTitle());
+  const sheet = el("div", "sheet narrow");
+  const head = el("div", "sheethead");
+  head.append(el("h2", "", sheetTitle()));
+  if (closable) {
+    const x = el("button", "x", "×");
+    x.type = "button";
+    x.setAttribute("aria-label", "閉じる");
+    x.addEventListener("click", closeSheet);
+    head.append(x);
+  }
+  sheet.append(head);
+  const progressBar = (done, total) => {
+    const bar = el("div", "progress");
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-label", "進み具合");
+    const inner = el("div");
+    inner.style.width = (total > 0 ? Math.round((done / total) * 100) : 0) + "%";
+    bar.append(inner);
+    return bar;
+  };
+  const btnRow = (...buttons) => {
+    const row = el("div", "btnrow");
+    row.append(...buttons);
+    return row;
+  };
+  const quiet = (label, fn) => {
+    const b = el("button", "quietbtn", label);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  };
+  const primary = (label, fn) => {
+    const b = el("button", "primarybtn", label);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  };
+
+  if (st.kind === "loading") {
+    const p = el("p", "pt", st.message);
+    p.style.color = "var(--dim)";
+    sheet.append(p);
+  } else if (st.kind === "backup-confirm") {
+    sheet.append(el("p", "pt",
+      "記事" + entries.length + "件・写真" + photos.length + "枚(" + formatBytes(st.totalPhotoBytes) + ")と見た目の設定" +
+      (appearance.photoBlob ? "(背景写真も含みます)" : "") + "を、写真も含めて1つのZIPファイルにまとめます。"));
+    sheet.append(btnRow(quiet("やめる", closeSheet), primary("バックアップを作る", () => void prepareBackup())));
+  } else if (st.kind === "backup-progress") {
+    sheet.append(el("p", "pt", st.message));
+    sheet.append(progressBar(st.done, st.total));
+  } else if (st.kind === "backup-ready") {
+    sheet.append(el("p", "pt",
+      "記事" + st.entryCount + "件・写真" + st.photoCount + "枚のバックアップができました(" + formatBytes(st.fileSize) + ")。保存先を選んでください。"));
+    if (st.note) {
+      const p = el("p", "pt", st.note);
+      p.style.fontWeight = "700";
+      p.style.color = "var(--danger)";
+      sheet.append(p);
+    }
+    if (st.downloadNote) {
+      const p = el("p", "pt", st.downloadNote);
+      p.style.fontSize = "13px";
+      p.style.color = "var(--dim)";
+      sheet.append(p);
+    }
+    let saveControl;
+    if (st.downloadUrl) {
+      saveControl = el("a", "primarybtn", "保存する");
+      saveControl.href = st.downloadUrl;
+      saveControl.download = st.fileName;
+      saveControl.target = "_blank";
+      saveControl.rel = "noopener";
+    } else {
+      saveControl = primary(st.saving ? "保存しています…" : "保存する", () => void saveBackup());
+      saveControl.disabled = !!st.saving;
+    }
+    sheet.append(btnRow(quiet(st.downloadUrl ? "閉じる" : "やめる", closeSheet), saveControl));
+  } else if (st.kind === "restore-confirm") {
+    const photoTotal = st.manifest.entries.reduce((sum, e) => sum + e.photos.length, 0);
+    sheet.append(el("p", "pt",
+      formatDateTime(st.manifest.exportedAt) + "のバックアップ(記事" + st.manifest.entries.length + "件・写真" + photoTotal +
+      "枚)です。今の日記は記事" + st.plan.currentEntries + "件・写真" + st.plan.currentPhotos + "枚です。"));
+    const list = el("div", "radiolist");
+    const mergeLabel = el("label", "radiocard");
+    const mergeRadio = el("input");
+    mergeRadio.type = "radio";
+    mergeRadio.name = "restore-mode";
+    mergeRadio.checked = st.mode === "merge";
+    mergeRadio.addEventListener("change", () => { st.mode = "merge"; renderSheet(); });
+    const mergeText = el("span");
+    mergeText.append(el("span", "rt", "足りない分だけ追加"));
+    mergeText.append(el("span", "rs",
+      "今ある記事はそのまま、記事" + st.plan.mergeEntriesToAdd + "件・写真" + st.plan.mergePhotosToAdd + "枚を追加します" +
+      (st.manifest.appearance ? "(見た目は今のままです)" : "")));
+    mergeLabel.append(mergeRadio, mergeText);
+    const overLabel = el("label", "radiocard");
+    const overRadio = el("input");
+    overRadio.type = "radio";
+    overRadio.name = "restore-mode";
+    overRadio.checked = st.mode === "overwrite";
+    overRadio.addEventListener("change", () => { st.mode = "overwrite"; renderSheet(); });
+    const overText = el("span");
+    overText.append(el("span", "rt", "上書きして復元"));
+    overText.append(el("span", "rs",
+      "今の日記を全部消して、バックアップの内容に置き換えます" +
+      (st.manifest.appearance ? "(見た目もバックアップのものに戻ります)" : "")));
+    overLabel.append(overRadio, overText);
+    list.append(mergeLabel, overLabel);
+    sheet.append(list);
+    sheet.append(btnRow(quiet("やめる", closeSheet), primary("復元する", () => void runRestore())));
+  } else if (st.kind === "restore-progress") {
+    sheet.append(el("p", "pt", st.message + (st.total > 0 ? " " + st.done + "/" + st.total + "枚" : "")));
+    sheet.append(progressBar(st.done, st.total));
+    if (st.cancellable) {
+      sheet.append(btnRow(quiet("やめる", () => { restoreCancel = true; })));
+    }
+  } else if (st.kind === "done") {
+    sheet.append(el("p", "pt", st.message));
+    sheet.append(btnRow(primary("閉じる", closeSheet)));
+  } else if (st.kind === "error") {
+    const p = el("p", "pt", st.message);
+    p.setAttribute("role", "alert");
+    p.style.fontWeight = "700";
+    p.style.color = "var(--danger)";
+    sheet.append(p);
+    sheet.append(btnRow(primary("閉じる", closeSheet)));
+  }
+  overlay.append(sheet);
+  document.body.append(overlay);
+  updateFab();
+}
+function sheetError(message) {
+  sheetState = { kind: "error", message };
+  renderSheet();
+}
+function backupFileName(date) {
+  return "ri-ji-backup-" + date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate()) + "-" + pad2(date.getHours()) + pad2(date.getMinutes()) + ".zip";
+}
+function extOf(mimeType) {
+  return mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+}
+function mimeOfBlob(blob, name) {
+  if (["image/jpeg", "image/png", "image/webp"].includes(blob.type)) return blob.type;
+  if (name && name.toLowerCase().endsWith(".png")) return "image/png";
+  if (name && name.toLowerCase().endsWith(".webp")) return "image/webp";
+  return "image/jpeg";
+}
+function startBackupConfirm() {
+  const totalPhotoBytes = photos.reduce((sum, p) => sum + (p.blob ? p.blob.size : 0), 0);
+  sheetState = { kind: "backup-confirm", totalPhotoBytes };
+  renderSheet();
+}
+async function prepareBackup() {
+  try {
+    const oldestFirst = [...entries].sort((a, b) => a.date.localeCompare(b.date) || (a.created || 0) - (b.created || 0));
+    const totalPhotos = photos.length;
+    sheetState = { kind: "backup-progress", message: "バックアップを作っています…", done: 0, total: totalPhotos };
+    renderSheet();
+    const usedNames = new Set();
+    const zipParts = [];
+    const manifestEntries = [];
+    let done = 0;
+    for (const entry of oldestFirst) {
+      const manifestPhotos = [];
+      for (const photo of entryPhotos(entry.id)) {
+        const mimeType = mimeOfBlob(photo.blob, photo.name);
+        const originalName = photo.originalName !== undefined ? photo.originalName : (photo.name || null);
+        let base = originalName ? originalName.replace(/[/\\]/g, "_") : "photo-" + photo.id + "." + extOf(mimeType);
+        if (usedNames.has(base)) base = base.replace(/(\.[^.]+)?$/, "-" + photo.id + "$1");
+        usedNames.add(base);
+        const file = "photos/" + base;
+        const bytes = new Uint8Array(await photo.blob.arrayBuffer());
+        const crc = crc32(bytes);
+        zipParts.push({ name: file, data: photo.blob, crc32: crc, size: photo.blob.size });
+        manifestPhotos.push({
+          file, originalName, sortOrder: photo.order || 0, mimeType,
+          size: photo.blob.size, crc32: crc,
+        });
+        done += 1;
+        if (done % 10 === 0 || done === totalPhotos) {
+          sheetState = { kind: "backup-progress", message: "バックアップを作っています…", done, total: totalPhotos };
+          renderSheet();
+        }
+      }
+      manifestEntries.push({
+        key: entry.importKey || "gh-" + entry.id,
+        date: toSlash(entry.date),
+        body: entry.body || "",
+        importKey: entry.importKey || null,
+        createdAt: entry.created || null,
+        updatedAt: entry.updated || entry.created || null,
+        photos: manifestPhotos,
+      });
+    }
+    const now = new Date();
+    const manifest = {
+      format: "ri-ji-backup", version: 1, space: "ri-ji", name: "日記",
+      exportedAt: now.toISOString(),
+      entries: manifestEntries,
+      appearance: {
+        backgroundKind: appearance.backgroundKind,
+        backgroundColor: appearance.backgroundColor,
+        font: appearance.font,
+        photoOverlay: appearance.photoOverlay,
+        colorMode: appearance.colorMode,
+        photoFile: appearance.photoBlob ? "背景写真.jpg" : null,
+      },
+    };
+    const lines = ["# 日記アーカイブ", ""];
+    if (manifestEntries.length) {
+      lines.push("全" + manifestEntries.length + "件 / " + manifestEntries[0].date + " 〜 " + manifestEntries[manifestEntries.length - 1].date, "");
+    }
+    for (const entry of manifestEntries) {
+      lines.push("## " + entry.date, "");
+      for (const photo of entry.photos) lines.push("![写真](" + photo.file + ")", "");
+      if (entry.body.trim().length > 0) lines.push(entry.body, "");
+    }
+    const textPart = (name, text) => {
+      const bytes = new TextEncoder().encode(text);
+      return { name, data: new Blob([bytes], { type: "text/plain;charset=utf-8" }), crc32: crc32(bytes), size: bytes.length };
+    };
+    const parts = [textPart("backup.json", JSON.stringify(manifest, null, 2)), textPart("diary_archive.md", lines.join("\n"))];
+    if (appearance.photoBlob) {
+      const bytes = new Uint8Array(await appearance.photoBlob.arrayBuffer());
+      parts.push({ name: "背景写真.jpg", data: appearance.photoBlob, crc32: crc32(bytes), size: appearance.photoBlob.size });
+    }
+    parts.push(...zipParts);
+    const zip = buildZipBlob(parts, now);
+    const fileName = backupFileName(now);
+    sheetState = {
+      kind: "backup-ready",
+      file: new File([zip], fileName, { type: "application/zip" }),
+      fileName, fileSize: zip.size,
+      entryCount: entries.length, photoCount: photos.length,
+      note: null, downloadUrl: null, downloadNote: null, saving: false,
+    };
+    renderSheet();
+  } catch (e) {
+    sheetError(e && e.message ? e.message : "バックアップを作れませんでした");
+  }
+}
+async function saveBackup() {
+  const st = sheetState;
+  if (!st || st.kind !== "backup-ready" || st.saving) return;
+  const file = st.file;
+  const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  if (touch && typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: file.name });
+      sheetState = { kind: "done", title: "バックアップ", message: "記事" + st.entryCount + "件・写真" + st.photoCount + "枚を" + st.fileName + "(" + formatBytes(st.fileSize) + ")に保存しました" };
+      renderSheet();
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        st.note = "保存されませんでした。もう一度「保存する」を押してください";
+        renderSheet();
+        return;
+      }
+    }
+  } else if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: file.name,
+        types: [{ description: "ZIPファイル", accept: { "application/zip": [".zip"] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(file);
+      await writable.close();
+      sheetState = { kind: "done", title: "バックアップ", message: "記事" + st.entryCount + "件・写真" + st.photoCount + "枚を" + st.fileName + "(" + formatBytes(st.fileSize) + ")に保存しました" };
+      renderSheet();
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        st.note = "保存されませんでした。もう一度「保存する」を押してください";
+        renderSheet();
+        return;
+      }
+      // ピッカーが使えない環境ではダウンロードリンクに落とす
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  st.downloadUrl = url;
+  st.downloadNote = "保存を試しました。ブラウザのダウンロード一覧に出ていないときは、もう一度「保存する」を押してください。";
+  renderSheet();
+}
+
+/* 復元: バックアップと今の日記の対応付け (日記スペースと同じ考え方) */
+function matchBackupEntries(manifestEntries) {
+  const unused = new Set(entries.map((e) => e.id));
+  const byImportKey = new Map();
+  const byDateBody = new Map();
+  for (const entry of entries) {
+    if (entry.importKey) byImportKey.set(entry.importKey, entry);
+    const key = toSlash(entry.date) + "\n" + (entry.body || "");
+    if (!byDateBody.has(key)) byDateBody.set(key, []);
+    byDateBody.get(key).push(entry);
+  }
+  const matches = [];
+  for (const mEntry of manifestEntries) {
+    let existing = null;
+    if (mEntry.key && mEntry.key.startsWith("gh-")) {
+      const candidate = entries.find((e) => e.id === mEntry.key.slice(3));
+      if (candidate && unused.has(candidate.id)) existing = candidate;
+    }
+    if (!existing && mEntry.importKey) {
+      const found = byImportKey.get(mEntry.importKey);
+      if (found && unused.has(found.id)) existing = found;
+    }
+    if (!existing) {
+      const candidates = byDateBody.get(mEntry.date + "\n" + mEntry.body) || [];
+      existing = candidates.find((c) => unused.has(c.id)) || null;
+    }
+    if (existing) unused.delete(existing.id);
+    const present = existing ? [...entryPhotos(existing.id)] : [];
+    const missingPhotos = [];
+    for (const photo of mEntry.photos) {
+      const idx = present.findIndex((p) =>
+        photo.originalName
+          ? (p.originalName !== undefined ? p.originalName : p.name) === photo.originalName
+          : (p.originalName === null || p.originalName === undefined) && p.blob && p.blob.size === photo.size);
+      if (idx === -1) missingPhotos.push(photo);
+      else present.splice(idx, 1);
+    }
+    matches.push({ entry: mEntry, existing, missingPhotos });
+  }
+  return matches;
+}
+function planRestore(manifestEntries) {
+  const matches = matchBackupEntries(manifestEntries);
+  let mergeEntriesToAdd = 0;
+  let mergePhotosToAdd = 0;
+  for (const match of matches) {
+    if (!match.existing) mergeEntriesToAdd += 1;
+    mergePhotosToAdd += match.missingPhotos.length;
+  }
+  return {
+    matches,
+    currentEntries: entries.length,
+    currentPhotos: photos.length,
+    mergeEntriesToAdd,
+    mergePhotosToAdd,
+  };
+}
+async function pickRestoreFile(file) {
+  sheetState = { kind: "loading", message: "ZIPファイルを読み取っています…" };
+  renderSheet();
+  try {
+    let manifest;
+    if (file.name.toLowerCase().endsWith(".json") || file.type === "application/json") {
+      // 旧GitHub版のJSONバックアップ
+      const data = JSON.parse(await file.text());
+      if (!data || !Array.isArray(data.entries)) throw new Error("日記のバックアップではありません");
+      const photoBlobs = new Map();
+      const byEntry = new Map();
+      for (const p of data.photos || []) {
+        const blob = await (await fetch(p.data)).blob();
+        const fileName = "photos/" + (p.name || p.id);
+        photoBlobs.set(fileName, blob);
+        if (!byEntry.has(p.entryId)) byEntry.set(p.entryId, []);
+        byEntry.get(p.entryId).push({
+          file: fileName, originalName: p.name || null, sortOrder: p.order || 0,
+          mimeType: mimeOfBlob(blob, p.name), size: blob.size, crc32: null,
+        });
+      }
+      manifest = {
+        format: "ri-ji-backup", version: 1, space: "ri-ji", name: "日記",
+        exportedAt: new Date().toISOString(),
+        entries: data.entries.map((e) => ({
+          key: "gh-" + e.id,
+          date: toSlash(e.date),
+          body: e.body || "",
+          importKey: e.importKey || null,
+          createdAt: e.created || null,
+          updatedAt: e.updated || e.created || null,
+          photos: (byEntry.get(e.id) || []).sort((a, b) => a.sortOrder - b.sortOrder),
+        })),
+        appearance: null,
+      };
+      restoreSource = {
+        extractFile: async (name) => {
+          const blob = photoBlobs.get(name);
+          if (!blob) throw new Error("写真が見つかりません(" + name + ")");
+          return blob;
+        },
+      };
+    } else {
+      const zip = await openZip(file);
+      let manifestName = null;
+      for (const name of zip.entries.keys()) {
+        if (name === "backup.json" || name.endsWith("/backup.json")) { manifestName = name; break; }
+      }
+      if (!manifestName) throw new Error("日記のバックアップZIPではありません(backup.jsonがありません)");
+      const prefix = manifestName.slice(0, manifestName.length - "backup.json".length);
+      const manifestEntry = zip.entries.get(manifestName);
+      manifest = JSON.parse(await (await zip.extract(manifestEntry)).text());
+      if (!manifest || manifest.format !== "ri-ji-backup" || manifest.version !== 1 || manifest.space !== "ri-ji" || !Array.isArray(manifest.entries)) {
+        throw new Error("日記のバックアップZIPではありません");
+      }
+      for (const entry of manifest.entries) {
+        for (const photo of entry.photos) {
+          const zipEntry = zip.entries.get(prefix + photo.file);
+          if (!zipEntry || zipEntry.size !== photo.size) throw new Error("バックアップ内の写真が足りません(" + photo.file + ")");
+        }
+      }
+      if (manifest.appearance && manifest.appearance.photoFile && !zip.entries.get(prefix + manifest.appearance.photoFile)) {
+        throw new Error("バックアップ内の背景写真が足りません(" + manifest.appearance.photoFile + ")");
+      }
+      restoreSource = {
+        extractFile: async (name) => {
+          const zipEntry = zip.entries.get(prefix + name);
+          if (!zipEntry) throw new Error("写真が見つかりません(" + name + ")");
+          return zip.extract(zipEntry);
+        },
+      };
+    }
+    const plan = planRestore(manifest.entries);
+    sheetState = { kind: "restore-confirm", manifest, plan, mode: "merge" };
+    renderSheet();
+  } catch (e) {
+    sheetError(e && e.message ? e.message : "ZIPファイルを読み取れませんでした");
+  }
+}
+async function runRestore() {
+  const st = sheetState;
+  if (!st || st.kind !== "restore-confirm") return;
+  if (!restoreSource) { sheetError("ZIPファイルをもう一度選んでください"); return; }
+  const { manifest, plan, mode } = st;
+  restoreCancel = false;
+  const photoByFile = new Map();
+  for (const entry of manifest.entries) {
+    for (const photo of entry.photos) photoByFile.set(photo.file, photo);
+  }
+  const neededFiles = mode === "overwrite"
+    ? [...photoByFile.keys()]
+    : plan.matches.flatMap((m) => m.missingPhotos.map((p) => p.file));
+  const backgroundPhotoFile = mode === "overwrite" && manifest.appearance ? manifest.appearance.photoFile : null;
+  const totalFiles = neededFiles.length + (backgroundPhotoFile ? 1 : 0);
+  try {
+    const extracted = new Map();
+    let done = 0;
+    const extractOne = async (fileName, message) => {
+      sheetState = { kind: "restore-progress", message, done, total: totalFiles, cancellable: true };
+      renderSheet();
+      const blob = await restoreSource.extractFile(fileName);
+      const meta = photoByFile.get(fileName);
+      if (meta) {
+        if (blob.size !== meta.size) throw new Error("バックアップ内の写真が壊れています(" + fileName + ")。今の日記はそのままです");
+        if (meta.crc32 != null) {
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          if (crc32(bytes) !== meta.crc32) throw new Error("バックアップ内の写真が壊れています(" + fileName + ")。今の日記はそのままです");
+        }
+      }
+      extracted.set(fileName, blob);
+      done += 1;
+    };
+    if (backgroundPhotoFile) await extractOne(backgroundPhotoFile, "背景写真を読み取っています…");
+    for (const fileName of neededFiles) {
+      if (restoreCancel) {
+        sheetState = { kind: "done", title: "復元", message: "復元をやめました。今の日記はそのままです" };
+        renderSheet();
+        return;
+      }
+      await extractOne(fileName, "写真を読み取っています…");
+    }
+    sheetState = { kind: "restore-progress", message: "日記に反映しています…", done: totalFiles, total: totalFiles, cancellable: false };
+    renderSheet();
+    let entriesAdded = 0;
+    let photosAdded = 0;
+    const makePhoto = async (entryId, meta, order) => {
+      const blob = extracted.get(meta.file);
+      const typed = blob.type ? blob : new Blob([blob], { type: meta.mimeType });
+      const photo = {
+        id: uid(), entryId, blob: typed,
+        name: meta.originalName || meta.file.split("/").pop(),
+        order, originalName: meta.originalName,
+        displayBlob: await scaledJpeg(typed, 1600, 0.85),
+        thumbBlob: await scaledJpeg(typed, 384, 0.8),
+      };
+      await idbPut("photos", photo);
+      photos.push(photo);
+      photosAdded += 1;
+    };
+    if (mode === "overwrite") {
+      for (const photo of photos) dropPhotoUrls(photo.id);
+      await idbClear("photos");
+      await idbClear("entries");
+      entries = [];
+      photos = [];
+      rebuildPhotoIndex();
+      for (const mEntry of manifest.entries) {
+        const id = mEntry.key && mEntry.key.startsWith("gh-") && !entries.some((e) => e.id === mEntry.key.slice(3))
+          ? mEntry.key.slice(3) : uid();
+        const entry = {
+          id, date: toIso(mEntry.date), body: mEntry.body,
+          created: mEntry.createdAt || Date.now(),
+          updated: mEntry.updatedAt || mEntry.createdAt || Date.now(),
+          importKey: mEntry.importKey || null,
+        };
+        await idbPut("entries", entry);
+        entries.push(entry);
+        entriesAdded += 1;
+        const sortedPhotos = [...mEntry.photos].sort((a, b) => a.sortOrder - b.sortOrder);
+        for (let i = 0; i < sortedPhotos.length; i++) await makePhoto(entry.id, sortedPhotos[i], i);
+        rebuildPhotoIndex();
+      }
+      if (manifest.appearance) {
+        const bgBlob = backgroundPhotoFile ? extracted.get(backgroundPhotoFile) : null;
+        appearance = {
+          backgroundKind: manifest.appearance.backgroundKind || "default",
+          backgroundColor: manifest.appearance.backgroundColor || null,
+          font: manifest.appearance.font === "kaku" ? "biz" : (manifest.appearance.font || "biz"),
+          photoOverlay: manifest.appearance.photoOverlay != null ? manifest.appearance.photoOverlay : 30,
+          colorMode: manifest.appearance.colorMode || "system",
+          photoBlob: bgBlob || null,
+        };
+        if (bgPhotoUrl) { URL.revokeObjectURL(bgPhotoUrl); bgPhotoUrl = null; }
+        applyAppearance();
+        await saveAppearance();
+      }
+    } else {
+      for (const match of plan.matches) {
+        let entryId;
+        if (match.existing) {
+          entryId = match.existing.id;
+        } else {
+          const mEntry = match.entry;
+          const entry = {
+            id: uid(), date: toIso(mEntry.date), body: mEntry.body,
+            created: mEntry.createdAt || Date.now(),
+            updated: mEntry.updatedAt || mEntry.createdAt || Date.now(),
+            importKey: mEntry.importKey || null,
+          };
+          await idbPut("entries", entry);
+          entries.push(entry);
+          entriesAdded += 1;
+          entryId = entry.id;
+        }
+        let order = entryPhotos(entryId).length;
+        const missing = [...match.missingPhotos].sort((a, b) => a.sortOrder - b.sortOrder);
+        for (const meta of missing) {
+          await makePhoto(entryId, meta, order++);
+          rebuildPhotoIndex();
+        }
+      }
+    }
+    sortEntries();
+    rebuildPhotoIndex();
+    detailId = null;
+    document.querySelector(".detail")?.remove();
+    render();
+    sheetState = {
+      kind: "done", title: "復元",
+      message: mode === "overwrite"
+        ? "バックアップの内容に置き換えました。記事" + entries.length + "件・写真" + photos.length + "枚です"
+        : "記事" + entriesAdded + "件・写真" + photosAdded + "枚を追加しました。今は記事" + entries.length + "件・写真" + photos.length + "枚です",
+    };
+    renderSheet();
+  } catch (e) {
+    sheetError(e && e.message ? e.message : "復元できませんでした");
+  }
+}
+</script>
+<script>
+"use strict";
+/* ---------- ヘッダー配線と初期化 ---------- */
+let yearMenuOpen = false;
+let gearMenuOpen = false;
+function renderYearMenu() {
+  const menu = $("yearMenu");
+  menu.hidden = !yearMenuOpen;
+  $("yearBtn").setAttribute("aria-expanded", yearMenuOpen ? "true" : "false");
+  if (!yearMenuOpen) return;
+  menu.textContent = "";
+  const current = displayedYear();
+  const options = [...new Set([...yearsList(), ...(calendarOpen ? [calYear] : [])])].sort((a, b) => b - a);
+  if (!options.length) options.push(new Date().getFullYear());
+  for (const year of options) {
+    const b = el("button", year === current ? "on" : "");
+    b.type = "button";
+    b.setAttribute("role", "menuitemradio");
+    b.setAttribute("aria-checked", year === current ? "true" : "false");
+    b.append(el("span", "check", year === current ? "✓" : ""));
+    b.append(document.createTextNode(year + "年"));
+    b.addEventListener("click", () => {
+      yearMenuOpen = false;
+      selectedYear = year;
+      if (calendarOpen) navigateCalendar(year, calMonth);
+      renderYearMenu();
+      render();
+    });
+    menu.append(b);
+  }
+}
+function renderGearMenu() {
+  $("gearMenu").hidden = !gearMenuOpen;
+  $("gearBtn").setAttribute("aria-expanded", gearMenuOpen ? "true" : "false");
+  $("gearBtn").classList.toggle("on", gearMenuOpen);
+}
+function toggleCalendar() {
+  if (!calendarOpen) {
+    const year = displayedYear();
+    const today = new Date();
+    const yearEntries = entries.filter((e) => Number(e.date.slice(0, 4)) === year);
+    let month;
+    if (year === today.getFullYear()) {
+      month = today.getMonth() + 1;
+    } else {
+      month = yearEntries.length ? Number(yearEntries[0].date.slice(5, 7)) : 12;
+    }
+    const firstEntry = yearEntries.find((e) => Number(e.date.slice(5, 7)) === month);
+    calYear = year;
+    calMonth = month;
+    selectedDate = year === today.getFullYear() && month === today.getMonth() + 1
+      ? todaySlash()
+      : firstEntry ? toSlash(firstEntry.date) : slashOf(year, month, 1);
+    calendarOpen = true;
+  } else {
+    calendarOpen = false;
+  }
+  render();
+}
+$("searchInput").addEventListener("input", (e) => {
+  query = e.target.value;
+  render();
+});
+$("searchClear").addEventListener("click", () => {
+  query = "";
+  $("searchInput").value = "";
+  render();
+});
+$("yearBtn").addEventListener("click", () => {
+  yearMenuOpen = !yearMenuOpen;
+  renderYearMenu();
+});
+document.addEventListener("click", (e) => {
+  if (yearMenuOpen && !e.target.closest(".yearwrap")) {
+    yearMenuOpen = false;
+    renderYearMenu();
+  }
+  if (gearMenuOpen && !e.target.closest(".gearwrap")) {
+    gearMenuOpen = false;
+    renderGearMenu();
+  }
+});
+$("randomBtn").addEventListener("click", () => {
+  if (!entries.length) return;
+  const entry = entries[Math.floor(Math.random() * entries.length)];
+  openDetail(entry.id, "");
+});
+$("calendarBtn").addEventListener("click", toggleCalendar);
+$("gearBtn").addEventListener("click", () => {
+  gearMenuOpen = !gearMenuOpen;
+  renderGearMenu();
+});
+$("menuAppearance").addEventListener("click", () => {
+  gearMenuOpen = false;
+  renderGearMenu();
+  openAppearanceSheet();
+});
+$("menuBackup").addEventListener("click", () => {
+  gearMenuOpen = false;
+  renderGearMenu();
+  startBackupConfirm();
+});
+$("menuRestore").addEventListener("click", () => {
+  gearMenuOpen = false;
+  renderGearMenu();
+  $("restoreFile").click();
+});
+$("restoreFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (file) void pickRestoreFile(file);
+});
+$("fabBtn").addEventListener("click", () => {
+  openEditor(null, calendarOpen ? selectedDate : null);
+});
+(async () => {
+  render();
+  try {
+    await openDB();
+    await seedSamples();
+    await loadAppearance();
+    applyAppearance();
+    await loadAll();
+    loaded = true;
+  } catch (e) {
+    loadError = e;
+    loaded = false;
+    actionError = null;
+    const main = $("mainBody");
+    main.textContent = "";
+    const p = el("p", "note", "読み込めませんでした");
+    p.style.fontWeight = "700";
+    p.style.color = "var(--danger)";
+    main.append(p);
+    return;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

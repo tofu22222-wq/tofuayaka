@@ -1,0 +1,1971 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>レシピ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* レシピ GitHub版: the Muse レシピ space as one self-contained file.
+   Recipes, photos and the appearance settings live in this browser
+   (IndexedDB); the gear menu's バックアップ / 復元 ZIP uses the same
+   format as the space (backup.json + レシピ.md + photos/…), so a
+   backup from either side restores on the other. */
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6f7; --surface:#ffffff; --surface-alt:#e8edf0;
+  --text:#22333f; --dim:#68798a; --border:#d1dbe0;
+  --accent:#5b7e91; --on-accent:#ffffff; --accent-soft:#e5eaed; --accent-strong:#496574;
+  --danger:#b3452f; --danger-soft:#f3e0da;
+  --on-bg:#22333f; --on-bg-dim:#68798a; --on-bg-accent:#496574;
+  --font:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141d24; --surface:#1f2c36; --surface-alt:#2a3a46;
+    --text:#e6edf1; --dim:#9db0bd; --border:#354854;
+    --accent:#5b7e91; --on-accent:#ffffff; --accent-soft:#2c404d; --accent-strong:#a8c3d1;
+    --danger:#d97762; --danger-soft:#46302b;
+    --on-bg:#e6edf1; --on-bg-dim:#9db0bd; --on-bg-accent:#a8c3d1;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--on-bg);
+  font-family:var(--font); font-size:14px; line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer;border:0;background:none;color:inherit;padding:0}
+button,input,select,summary{min-height:2rem}
+img{display:block}
+.float-card{box-shadow:0 3px 12px rgb(38 52 60/.10),0 1px 3px rgb(38 52 60/.06)}
+#bg-photo{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+#bg-photo img{width:100%;height:100%;object-fit:cover}
+#bg-photo .veil{position:absolute;inset:0;background:#000}
+main{position:relative;z-index:1;margin:0 auto;width:100%;max-width:48rem;padding:8px 16px 40px}
+
+/* list */
+.search-row{display:flex;align-items:center;gap:8px}
+.search-input{flex:1;min-width:0;border:0;border-radius:999px;background:var(--surface);color:var(--text);padding:10px 16px;font-size:16px;outline:none}
+.search-input:focus{box-shadow:0 0 0 2px var(--accent),0 3px 12px rgb(38 52 60/.10)}
+.gear-wrap{position:relative;flex-shrink:0}
+.gear-btn{width:42px;height:42px;border-radius:999px;background:var(--surface);color:var(--accent-strong);display:flex;align-items:center;justify-content:center}
+.gear-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:264px;border-radius:16px;background:var(--surface);padding:6px;box-shadow:0 16px 36px rgb(38 52 60/.22),0 4px 10px rgb(38 52 60/.12)}
+.gear-menu button{display:block;width:100%;text-align:left;border-radius:12px;padding:10px 12px;color:var(--text)}
+.gear-menu button:hover{background:var(--accent-soft)}
+.gear-menu .t{display:block;font-weight:700;font-size:14px}
+.gear-menu .d{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+.menu-scrim{position:fixed;inset:0;z-index:35}
+
+.chip-panel{margin-top:20px;border-radius:22px;background:var(--surface);width:100%}
+.chip-bar{display:flex;width:100%;height:44px;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 0 8px;text-align:left;outline:none}
+.chip-label{display:inline-flex;min-height:32px;align-items:center;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:6px 12px;font-size:12px;font-weight:700;line-height:1;letter-spacing:.04em}
+.chip-chevron{width:14px;height:14px;flex-shrink:0;color:var(--dim);transition:transform .2s}
+.chip-chevron.open{transform:rotate(180deg)}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 10px}
+.chip{display:inline-flex;min-height:32px;align-items:center;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;line-height:1;letter-spacing:.04em;background:color-mix(in srgb,var(--surface-alt) 70%,transparent);color:var(--dim);outline:none;transition:background-color .15s,color .15s}
+.chip:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+
+.recipe-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
+.recipe-card{display:flex;width:100%;align-items:center;gap:12px;border-radius:16px;background:var(--surface);padding:14px;text-align:left}
+.recipe-thumb{width:64px;height:64px;flex-shrink:0;border-radius:12px;object-fit:cover}
+.recipe-plate{width:64px;height:64px;flex-shrink:0;border-radius:12px;background:var(--surface-alt);color:var(--accent-strong);display:flex;align-items:center;justify-content:center}
+.recipe-card .ttl{display:block;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recipe-card .meta{display:block;margin-top:2px;font-size:12px;color:var(--dim)}
+.recipe-card .txt{min-width:0}
+.empty{padding:48px 0;text-align:center;font-size:12px;color:var(--on-bg-dim)}
+.add-btn{position:fixed;z-index:30;width:56px;height:56px;border-radius:999px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgb(38 52 60/.28);bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 56px),calc(var(--bottom-padding,0px) + 56px));right:max(20px,calc((100% - 48rem)/2 - 56px))}
+.add-btn:active{background:color-mix(in srgb,var(--accent) 80%,#000)}
+
+/* detail / form shared */
+.top-row{margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back-btn{width:40px;height:40px;border-radius:999px;background:var(--surface);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-pill{border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);padding:4px 12px;font-size:12px;font-weight:700}
+.servings{font-size:12px;color:var(--on-bg-dim)}
+.top-actions{margin-left:auto;display:flex;gap:8px}
+.pill-btn{border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent-strong)}
+.pill-btn.danger{background:var(--danger-soft);color:var(--danger)}
+.pill-btn.primary{background:var(--accent);color:var(--on-accent);padding:8px 20px}
+.pill-btn:disabled{opacity:.5;cursor:default}
+h2.page-title{font-size:16px;font-weight:700;color:var(--on-bg);margin:0}
+h2.recipe-title{font-size:21px;font-weight:700;line-height:1.4;color:var(--on-bg);margin:0}
+.hero{margin-top:16px;width:100%;border-radius:16px;overflow:hidden;padding:0}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover}
+section.block{margin-top:24px}
+section.block h3,.block-label{font-size:14px;font-weight:700;color:var(--on-bg-accent);margin:0}
+.not-registered{margin-top:8px;font-size:12px;color:var(--on-bg-dim)}
+.ing-list{list-style:none;margin:8px 0 0;padding:0 16px;border-radius:16px;background:var(--surface)}
+.ing-list li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0}
+.ing-list li+li{border-top:1px solid var(--border)}
+.ing-list .n{font-size:14px;color:var(--text)}
+.ing-list .a{flex-shrink:0;font-size:14px;color:var(--dim)}
+.step-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.step-list li{display:flex;gap:12px}
+.step-num{width:28px;height:28px;flex-shrink:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step-list p{margin:0;padding-top:2px;font-size:14px;line-height:1.7;color:var(--on-bg)}
+.tips{margin:8px 0 0;border-radius:16px;background:var(--surface);padding:12px 16px;font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap}
+.photo-grid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-grid button{border-radius:12px;overflow:hidden;padding:0;width:100%}
+.photo-grid img{width:100%;aspect-ratio:1;object-fit:cover}
+.memo-area{margin-top:8px;width:100%;border:0;border-radius:12px;background:var(--surface);color:var(--text);padding:8px 12px;font-size:16px;line-height:1.6;outline:none;resize:vertical}
+.memo-area:focus{box-shadow:0 0 0 2px var(--accent),0 3px 12px rgb(38 52 60/.10)}
+.row-gap{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.saved-note{font-size:12px;color:var(--on-bg-dim)}
+.error-note{margin-top:8px;font-size:12px;color:var(--danger)}
+
+/* form */
+.form-stack{display:flex;flex-direction:column;gap:16px}
+.f-label{display:block;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--on-bg)}
+.f-input{width:100%;border:0;border-radius:12px;background:var(--surface);color:var(--text);padding:8px 12px;font-size:16px;line-height:1.6;outline:none}
+textarea.f-input{resize:vertical}
+.f-input:focus{box-shadow:0 0 0 2px var(--accent),0 3px 12px rgb(38 52 60/.10)}
+.cat-row{display:flex;flex-wrap:wrap;gap:8px}
+.cat-btn{border-radius:999px;background:var(--surface);color:var(--text);padding:8px 16px;font-size:12px}
+.cat-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.ing-rows{display:flex;flex-direction:column;gap:8px}
+.ing-row{display:flex;align-items:center;gap:8px}
+.ing-row .name{flex:1;min-width:0}
+.ing-row .amount{width:112px;flex-shrink:0}
+.ing-del{width:36px;height:36px;flex-shrink:0;border-radius:999px;background:var(--surface);color:var(--dim);display:flex;align-items:center;justify-content:center;font-size:16px}
+.add-ing{margin-top:8px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);padding:6px 16px;font-size:12px;font-weight:700;line-height:1}
+.form-actions{display:flex;gap:12px;padding:4px 0 8px}
+.form-actions button{flex:1;border-radius:999px;padding:10px 16px;font-size:14px}
+.form-actions .cancel{background:var(--surface);color:var(--text)}
+.form-actions .save{background:var(--accent);color:var(--on-accent);font-weight:700}
+.form-actions .save:disabled{opacity:.5}
+
+/* dialogs & sheets */
+.scrim{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.5);display:flex;align-items:center;justify-content:center;padding:24px}
+.confirm-box{width:100%;max-width:320px;border-radius:16px;background:var(--surface);padding:20px;box-shadow:0 24px 48px rgb(0 0 0/.3)}
+.confirm-box p{margin:0;font-size:14px;color:var(--text)}
+.confirm-actions{margin-top:20px;display:flex;gap:12px}
+.confirm-actions button{flex:1;border-radius:999px;padding:8px 16px;font-size:12px}
+.confirm-actions .cancel{background:var(--surface-alt);color:var(--text)}
+.confirm-actions .danger{background:var(--danger);color:#fff;font-weight:700}
+.sheet-scrim{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.sheet-scrim{align-items:center;padding:24px}}
+.sheet{width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:20px 20px 0 0;background:var(--surface);color:var(--text);padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 24px 48px rgb(0 0 0/.3)}
+@media (min-width:640px){.sheet{border-radius:20px;padding-bottom:20px}}
+.sheet h3{margin:0;font-size:16px;font-weight:700}
+.sheet p{margin:12px 0 0;font-size:14px;line-height:1.7}
+.sheet .dim{color:var(--dim);font-size:12px}
+.sheet-actions{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.btn-quiet{border-radius:999px;background:var(--surface-alt);color:var(--text);padding:8px 20px;font-size:14px}
+.btn-primary{border-radius:999px;background:var(--accent);color:var(--on-accent);padding:8px 20px;font-size:14px;font-weight:700;text-decoration:none;display:inline-block;text-align:center}
+.btn-primary:disabled{opacity:.5}
+.mode-option{display:flex;cursor:pointer;align-items:flex-start;gap:12px;border-radius:14px;background:var(--accent-soft);padding:12px 16px;margin-top:8px}
+.mode-option input{margin-top:4px;width:20px;height:20px;flex-shrink:0;accent-color:var(--accent-strong)}
+.mode-option .t{display:block;font-weight:700}
+.mode-option .d{display:block;font-size:12px;color:var(--dim)}
+.progress{margin-top:12px;height:8px;border-radius:999px;background:var(--surface-alt);overflow:hidden}
+.progress div{height:100%;background:var(--accent);border-radius:999px;transition:width .2s}
+
+/* appearance sheet */
+.appear h4{margin:24px 0 0;font-size:14px;font-weight:700}
+.appear h4:first-of-type{margin-top:16px}
+.seg-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.seg{border-radius:999px;background:var(--surface-alt);color:var(--dim);padding:8px 16px;font-size:12px;font-weight:700}
+.seg[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.swatch-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.swatch{width:40px;height:40px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(38 52 60/.18),0 2px 6px rgb(38 52 60/.15);position:relative}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.swatch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.bg-preview{margin-top:10px;width:100%;max-width:280px;border-radius:14px;overflow:hidden}
+.bg-preview img{width:100%;aspect-ratio:16/9;object-fit:cover}
+input[type="range"]{width:100%;accent-color:var(--accent);margin-top:6px}
+.font-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.font-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;background:var(--accent-soft);padding:10px 16px;text-align:left;color:var(--text);width:100%}
+.font-opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.font-opt .sample{color:var(--dim);font-size:12px}
+
+/* photo viewer */
+.viewer{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+.viewer-top{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
+.viewer-count{flex-shrink:0;white-space:nowrap;padding:12px 0;font-size:12px;color:rgb(255 255 255/.8)}
+.viewer-actions{display:flex;flex-shrink:0;align-items:center;gap:8px}
+.viewer-del{white-space:nowrap;border-radius:999px;background:var(--danger);color:#fff;padding:8px 16px;font-size:12px;font-weight:700}
+.viewer-close{width:40px;height:40px;flex-shrink:0;border-radius:999px;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
+.viewer-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.viewer-stage img{max-height:100%;max-width:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.viewer-nav{display:flex;align-items:center;justify-content:space-between;padding:0 24px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.viewer-nav button{width:44px;height:44px;border-radius:999px;background:rgb(255 255 255/.15);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+.viewer-nav button:disabled{opacity:.3}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="bg-photo" aria-hidden="true"><img alt=""><div class="veil"></div></div>
+<main id="app"></main>
+<div id="overlay"></div>
+<input type="file" id="photo-file" accept="image/*" class="hidden" aria-label="写真を選ぶ">
+<input type="file" id="bg-file" accept="image/*" class="hidden" aria-label="背景写真を選ぶ">
+<input type="file" id="restore-file" accept=".zip,application/zip" class="hidden" aria-label="復元するZIPファイルを選ぶ">
+<script>
+"use strict";
+/* ================= ingredient synonym search (ported from the space) ==== */
+var CATEGORIES = ["主菜", "副菜", "主食", "汁物", "お菓子", "その他"];
+var SYNONYM_GROUPS = [
+  ["鶏胸肉", "鶏むね肉", "とりむね肉", "とりむね", "鶏むね", "鳥胸肉", "鳥むね肉", "鳥むね", "とり胸肉"],
+  ["鶏もも肉", "とりもも肉", "とりもも", "鶏もも", "鳥もも肉", "鳥もも", "とり腿肉"],
+  ["鶏ささみ", "ささみ", "ササミ", "鶏ササミ", "とりささみ", "鳥ささみ"],
+  ["手羽元", "てばもと"],
+  ["手羽先", "てばさき"],
+  ["鶏肉", "とり肉", "鳥肉", "チキン"],
+  ["鶏ひき肉", "鶏挽き肉", "鶏ミンチ", "鳥ひき肉", "鳥挽き肉", "鳥ミンチ", "とりひき肉", "とりミンチ"],
+  ["豚肉", "ぶた肉", "ポーク"],
+  ["豚ひき肉", "豚挽き肉", "豚ミンチ", "ぶたひき肉", "ぶたミンチ"],
+  ["豚こま", "豚こま切れ", "豚小間", "豚小間切れ", "ぶたこま", "豚切り落とし", "豚切落し"],
+  ["豚ロース", "豚ロース肉", "ぶたロース"],
+  ["豚肩ロース", "豚かたロース", "豚肩", "豚かた"],
+  ["豚バラ", "豚ばら", "豚バラ肉", "ぶたバラ"],
+  ["豚もも肉", "豚もも", "ぶたもも"],
+  ["豚ヒレ", "豚ひれ", "豚ヒレ肉"],
+  ["牛肉", "ぎゅう肉", "ビーフ"],
+  ["牛ひき肉", "牛挽き肉", "牛ミンチ", "ぎゅうひき肉", "ぎゅうミンチ"],
+  ["牛こま", "牛こま切れ", "牛小間", "牛小間切れ", "牛切り落とし", "牛切落し"],
+  ["牛バラ", "牛ばら", "牛バラ肉"],
+  ["牛ロース", "牛ロース肉"],
+  ["牛もも肉", "牛もも", "ぎゅうもも"],
+  ["牛ヒレ", "牛ひれ", "牛ヒレ肉"],
+  ["合いびき肉", "合挽き肉", "合い挽き肉", "合びき肉"],
+  ["ひき肉", "挽き肉", "挽肉", "ミンチ"],
+  ["玉ねぎ", "玉葱", "たまねぎ"],
+  ["じゃがいも", "馬鈴薯", "ばれいしょ", "ポテト"],
+  ["にんじん", "人参"],
+  ["さつまいも", "薩摩芋"],
+  ["長ねぎ", "長ネギ", "ながねぎ"],
+  ["青ねぎ", "青ネギ", "小ねぎ", "小ネギ", "万能ねぎ"],
+  ["大根", "だいこん"],
+  ["ごぼう", "牛蒡"],
+  ["れんこん", "蓮根"],
+  ["しょうが", "生姜"],
+  ["にんにく", "大蒜"],
+  ["卵", "たまご", "玉子"],
+  ["牛乳", "ミルク"],
+  ["豆腐", "とうふ"],
+  ["油揚げ", "油揚", "あぶらあげ"],
+  ["厚揚げ", "あつあげ", "生揚げ"],
+  ["ウインナー", "ウィンナー", "ソーセージ"],
+  ["なす", "茄子"],
+  ["きゅうり", "胡瓜"],
+  ["かぼちゃ", "南瓜"],
+  ["とうもろこし", "コーン"],
+  ["枝豆", "えだまめ"],
+  ["いんげん", "さやいんげん"],
+  ["ほうれん草", "ほうれんそう"],
+  ["小松菜", "こまつな"],
+  ["白菜", "はくさい"],
+  ["鮭", "さけ", "シャケ", "サーモン"],
+  ["さば", "鯖"],
+  ["あじ", "鯵"],
+  ["いわし", "鰯"],
+  ["えび", "海老"],
+  ["いか", "烏賊"],
+  ["たこ", "蛸"],
+  ["たら", "鱈"],
+  ["ぶり", "鰤"],
+  ["白身魚", "しろみざかな"],
+  ["まぐろ", "鮪", "ツナ"],
+  ["片栗粉", "かたくり粉"],
+  ["薄力粉", "はくりき粉"],
+  ["小麦粉", "こむぎ粉"],
+  ["ごま油", "胡麻油"],
+  ["味噌", "みそ"],
+  ["醤油", "しょうゆ"],
+  ["みりん", "味醂"],
+  ["料理酒", "りょうりしゅ"],
+  ["砂糖", "さとう"],
+  ["塩", "しお"],
+  ["こしょう", "胡椒", "ペッパー"],
+  ["生クリーム", "なまクリーム"],
+  ["ご飯", "ごはん"],
+  ["パスタ", "スパゲッティ", "スパゲティ"],
+  ["しいたけ", "椎茸"],
+  ["えのき", "えのき茸", "エノキタケ"],
+  ["まいたけ", "舞茸"],
+  ["もやし", "モヤシ"]
+];
+function normalizeText(s) {
+  return String(s).toLowerCase()
+    .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+    .replace(/[ぁぃぅぇぉゃゅょっゎゖ]/g, function (c) {
+      var map = {"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","ゃ":"や","ゅ":"ゆ","ょ":"よ","っ":"つ","ゎ":"わ","ゖ":"け"};
+      return map[c] || c;
+    })
+    .replace(/[\s　・]/g, "");
+}
+var NORMALIZED_GROUPS = SYNONYM_GROUPS.map(function (g) { return g.map(normalizeText); });
+var MEAT_UMBRELLAS = [
+  { parent: "鶏肉", groups: ["鶏肉", "鶏胸肉", "鶏もも肉", "鶏ささみ", "手羽元", "手羽先", "鶏ひき肉"], extra: ["手羽", "鶏皮", "砂肝"] },
+  { parent: "豚肉", groups: ["豚肉", "豚ひき肉", "豚こま", "豚ロース", "豚肩ロース", "豚バラ", "豚もも肉", "豚ヒレ", "合いびき肉"], extra: ["豚スライス", "豚薄切り", "豚厚切り", "豚ブロック", "スペアリブ", "豚トロ"] },
+  { parent: "牛肉", groups: ["牛肉", "牛ひき肉", "牛こま", "牛バラ", "牛ロース", "牛もも肉", "牛ヒレ", "合いびき肉"], extra: ["牛すじ", "牛すね", "牛タン", "牛たん", "牛肩", "牛かた", "牛カルビ", "牛かるび", "牛ハラミ", "牛はらみ", "牛レバー", "牛ればー", "牛ホルモン", "牛ほるもん", "牛ステーキ", "牛スライス", "牛薄切り", "牛細切れ"] }
+];
+var EXTRA_UMBRELLAS = [{ parent: "白身魚", groups: ["白身魚", "鮭"], extra: [] }];
+var NORMALIZED_UMBRELLAS = MEAT_UMBRELLAS.concat(EXTRA_UMBRELLAS).map(function (u) {
+  var variants = new Set();
+  u.groups.forEach(function (label) {
+    var idx = SYNONYM_GROUPS.findIndex(function (g) { return g[0] === label; });
+    var group = NORMALIZED_GROUPS[idx];
+    if (group) group.forEach(function (t) { if (t) variants.add(t); });
+  });
+  u.extra.forEach(function (t) { var n = normalizeText(t); if (n) variants.add(n); });
+  var parentIdx = SYNONYM_GROUPS.findIndex(function (g) { return g[0] === u.parent; });
+  return { triggers: NORMALIZED_GROUPS[parentIdx] || [], variants: Array.from(variants) };
+});
+var MEAT_CUT_TO_PARENT = (function () {
+  var parentsByCut = new Map();
+  MEAT_UMBRELLAS.forEach(function (u) {
+    u.groups.forEach(function (label) {
+      if (label === u.parent) return;
+      var parents = parentsByCut.get(label) || [];
+      parents.push(u.parent);
+      parentsByCut.set(label, parents);
+    });
+  });
+  var map = new Map();
+  parentsByCut.forEach(function (parents, label) {
+    if (parents.length === 1) map.set(label, parents[0]);
+  });
+  return map;
+})();
+function groupLabelFor(name) {
+  var n = normalizeText(name);
+  if (!n) return null;
+  for (var i = 0; i < SYNONYM_GROUPS.length; i++) {
+    var group = NORMALIZED_GROUPS[i];
+    var label = SYNONYM_GROUPS[i][0];
+    var hit = group.some(function (t) { return t && (n.indexOf(t) >= 0 || (n.length >= 2 && t.indexOf(n) >= 0)); });
+    if (hit) return label;
+  }
+  return null;
+}
+function expandQuery(raw) {
+  var q = normalizeText(raw);
+  if (!q) return [];
+  var variants = new Set([q]);
+  NORMALIZED_GROUPS.forEach(function (group) {
+    if (group.some(function (term) { return term && (q.indexOf(term) >= 0 || term.indexOf(q) >= 0); })) {
+      group.forEach(function (term) { variants.add(term); });
+    }
+  });
+  NORMALIZED_UMBRELLAS.forEach(function (umbrella) {
+    if (umbrella.triggers.some(function (term) { return term && (q.indexOf(term) >= 0 || term.indexOf(q) >= 0); })) {
+      umbrella.variants.forEach(function (term) { variants.add(term); });
+    }
+  });
+  return Array.from(variants);
+}
+var POPULAR_INGREDIENTS = ["鶏肉", "豚肉", "牛肉", "玉ねぎ", "じゃがいも", "キャベツ", "卵", "豆腐", "鮭"];
+var SEASONING_LABELS = new Set(["片栗粉", "薄力粉", "小麦粉", "ごま油", "味噌", "醤油", "みりん", "料理酒", "砂糖", "塩", "こしょう"]);
+var NO_CHIP_LABELS = new Set(["長ねぎ"]);
+
+/* ============================ storage (IndexedDB) ======================== */
+var DB_NAME = "resipi-github";
+var dbPromise = null;
+function openDb() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(function (resolve, reject) {
+    var req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = function () {
+      var db = req.result;
+      if (!db.objectStoreNames.contains("recipes")) db.createObjectStore("recipes", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });
+    };
+    req.onsuccess = function () { resolve(req.result); };
+    req.onerror = function () { reject(req.error || new Error("保存先を開けませんでした")); };
+  });
+  return dbPromise;
+}
+function tx(storeNames, mode, fn) {
+  return openDb().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var transaction = db.transaction(storeNames, mode);
+      var stores = {};
+      storeNames.forEach(function (name) { stores[name] = transaction.objectStore(name); });
+      var result;
+      try { result = fn(stores); } catch (e) { reject(e); return; }
+      transaction.oncomplete = function () { resolve(result); };
+      transaction.onerror = function () { reject(transaction.error || new Error("保存できませんでした")); };
+      transaction.onabort = function () { reject(transaction.error || new Error("保存できませんでした")); };
+    });
+  });
+}
+function reqToPromise(req) {
+  return new Promise(function (resolve, reject) {
+    req.onsuccess = function () { resolve(req.result); };
+    req.onerror = function () { reject(req.error); };
+  });
+}
+function loadAll() {
+  return openDb().then(function (db) {
+    var transaction = db.transaction(["recipes", "photos", "meta"], "readonly");
+    return Promise.all([
+      reqToPromise(transaction.objectStore("recipes").getAll()),
+      reqToPromise(transaction.objectStore("photos").getAll()),
+      reqToPromise(transaction.objectStore("meta").get("appearance"))
+    ]);
+  }).then(function (parts) {
+    state.recipes = (parts[0] || []).sort(function (a, b) { return a.id - b.id; });
+    state.photos = (parts[1] || []).sort(function (a, b) { return a.recipeId - b.recipeId || a.id - b.id; });
+    refreshPhotoUrls();
+    if (parts[2] && parts[2].value) state.appearance = normalizeAppearance(parts[2].value);
+  });
+}
+function putRecipe(recipe) { return tx(["recipes"], "readwrite", function (s) { s.recipes.put(recipe); }); }
+function deleteRecipeRow(id) {
+  return tx(["recipes", "photos"], "readwrite", function (s) {
+    s.recipes.delete(id);
+    state.photos.filter(function (p) { return p.recipeId === id; }).forEach(function (p) { s.photos.delete(p.id); });
+  });
+}
+function putPhoto(photo) { return tx(["photos"], "readwrite", function (s) { s.photos.put(photo); }); }
+function deletePhotoRow(id) { return tx(["photos"], "readwrite", function (s) { s.photos.delete(id); }); }
+function putAppearance() {
+  var value = Object.assign({}, state.appearance);
+  return tx(["meta"], "readwrite", function (s) { s.meta.put({ key: "appearance", value: value }); });
+}
+function replaceAll(recipes, photos, appearance) {
+  return tx(["recipes", "photos", "meta"], "readwrite", function (s) {
+    s.recipes.clear(); s.photos.clear();
+    recipes.forEach(function (r) { s.recipes.put(r); });
+    photos.forEach(function (p) { s.photos.put(p); });
+    if (appearance) s.meta.put({ key: "appearance", value: appearance });
+  });
+}
+function addRows(recipes, photos) {
+  return tx(["recipes", "photos"], "readwrite", function (s) {
+    recipes.forEach(function (r) { s.recipes.put(r); });
+    photos.forEach(function (p) { s.photos.put(p); });
+  });
+}
+
+/* ================================ state ================================== */
+var FONT_OPTIONS = [
+  { id: "default", label: "デフォルト", stack: 'system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",sans-serif' },
+  { id: "rounded", label: "Rounded Mgen+", stack: '"Rounded Mgen+","Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Hiragino Sans",system-ui,sans-serif' },
+  { id: "mamelon", label: "マメロン", stack: '"Mamelon","Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Hiragino Sans",system-ui,sans-serif' },
+  { id: "biz", label: "BIZ UDPゴシック", stack: '"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif' },
+  { id: "maru", label: "ヒラギノ丸ゴ", stack: '"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","M PLUS Rounded 1c","Hiragino Sans",system-ui,sans-serif' },
+  { id: "zenmaru", label: "Zen Maru Gothic", stack: '"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id: "mincho", label: "ヒラギノ明朝", stack: '"Hiragino Mincho ProN","Hiragino Mincho Pro","Shippori Mincho","Yu Mincho",serif' }
+];
+var COLOR_PRESETS = [
+  { label: "淡い青", value: "#e8eef2" }, { label: "淡い緑", value: "#e2ece4" },
+  { label: "淡い砂", value: "#f3ead9" }, { label: "淡い桃", value: "#f6e3e0" },
+  { label: "淡い紫", value: "#e7e2f1" }, { label: "くすみ青", value: "#5b7e91" },
+  { label: "深い青灰", value: "#33424e" }, { label: "苔色", value: "#4a5d4f" },
+  { label: "茶色", value: "#6b4f3a" }, { label: "濃紺", value: "#22333f" },
+  { label: "黒に近い灰", value: "#20242a" }
+];
+function defaultAppearance() {
+  return { backgroundKind: "default", backgroundColor: null, font: "biz", photoOverlay: 30, colorMode: "system", photoBlob: null, photoMimeType: null };
+}
+function normalizeAppearance(a) {
+  var d = defaultAppearance();
+  if (!a || typeof a !== "object") return d;
+  d.backgroundKind = ["default", "color", "photo"].indexOf(a.backgroundKind) >= 0 ? a.backgroundKind : "default";
+  d.backgroundColor = typeof a.backgroundColor === "string" && /^#[0-9a-fA-F]{6}$/.test(a.backgroundColor) ? a.backgroundColor : null;
+  d.font = FONT_OPTIONS.some(function (f) { return f.id === a.font; }) ? a.font : (a.font === "kaku" ? "default" : "biz");
+  d.photoOverlay = typeof a.photoOverlay === "number" ? Math.min(80, Math.max(0, a.photoOverlay)) : 30;
+  d.colorMode = ["system", "light", "dark"].indexOf(a.colorMode) >= 0 ? a.colorMode : "system";
+  d.photoBlob = a.photoBlob instanceof Blob ? a.photoBlob : null;
+  d.photoMimeType = typeof a.photoMimeType === "string" ? a.photoMimeType : null;
+  return d;
+}
+var state = {
+  recipes: [], photos: [], appearance: defaultAppearance(),
+  view: { kind: "list" }, query: "", selectedIngredients: [], panelOpen: false,
+  menuOpen: false, loaded: false, loadError: "",
+  memoDraft: null, memoSaved: false, photoError: "", detailError: ""
+};
+var photoUrls = new Map(); /* photo id -> {url, thumbUrl} */
+var bgPhotoUrl = null;
+function refreshPhotoUrls() {
+  var alive = new Set(state.photos.map(function (p) { return p.id; }));
+  photoUrls.forEach(function (entry, id) {
+    if (!alive.has(id)) { URL.revokeObjectURL(entry.url); if (entry.thumbUrl) URL.revokeObjectURL(entry.thumbUrl); photoUrls.delete(id); }
+  });
+  state.photos.forEach(function (p) {
+    var entry = photoUrls.get(p.id);
+    if (!entry) {
+      entry = { url: URL.createObjectURL(p.blob), thumbUrl: p.thumb ? URL.createObjectURL(p.thumb) : null };
+      photoUrls.set(p.id, entry);
+    }
+  });
+}
+function photosOf(recipeId) { return state.photos.filter(function (p) { return p.recipeId === recipeId; }); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function nextId(rows) { return rows.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1; }
+
+/* ============================== appearance =============================== */
+var LIGHT_TOKENS = { "--bg":"#f4f6f7","--surface":"#ffffff","--surface-alt":"#e8edf0","--text":"#22333f","--dim":"#68798a","--border":"#d1dbe0","--accent":"#5b7e91","--on-accent":"#ffffff","--accent-soft":"#e5eaed","--accent-strong":"#496574","--danger":"#b3452f","--danger-soft":"#f3e0da","--on-bg":"#22333f","--on-bg-dim":"#68798a","--on-bg-accent":"#496574" };
+var DARK_TOKENS = { "--bg":"#141d24","--surface":"#1f2c36","--surface-alt":"#2a3a46","--text":"#e6edf1","--dim":"#9db0bd","--border":"#354854","--accent":"#5b7e91","--on-accent":"#ffffff","--accent-soft":"#2c404d","--accent-strong":"#a8c3d1","--danger":"#d97762","--danger-soft":"#46302b","--on-bg":"#e6edf1","--on-bg-dim":"#9db0bd","--on-bg-accent":"#a8c3d1" };
+function isDarkNow() {
+  if (state.appearance.colorMode === "dark") return true;
+  if (state.appearance.colorMode === "light") return false;
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function luminance(hex) {
+  var n = parseInt(hex.slice(1), 16);
+  var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+function applyAppearance() {
+  var root = document.documentElement;
+  var a = state.appearance;
+  var dark = isDarkNow();
+  var tokens = dark ? DARK_TOKENS : LIGHT_TOKENS;
+  Object.keys(tokens).forEach(function (k) { root.style.setProperty(k, tokens[k]); });
+  root.style.colorScheme = dark ? "dark" : "light";
+  var font = FONT_OPTIONS.find(function (f) { return f.id === a.font; }) || FONT_OPTIONS[3];
+  root.style.setProperty("--font", font.stack);
+  var bgPhoto = document.getElementById("bg-photo");
+  if (a.backgroundKind === "photo" && a.photoBlob) {
+    if (!bgPhotoUrl) bgPhotoUrl = URL.createObjectURL(a.photoBlob);
+    bgPhoto.querySelector("img").src = bgPhotoUrl;
+    bgPhoto.querySelector(".veil").style.opacity = String(a.photoOverlay / 100);
+    bgPhoto.style.display = "block";
+    root.style.setProperty("--bg", "transparent");
+    root.style.setProperty("--on-bg", "#ffffff");
+    root.style.setProperty("--on-bg-dim", "rgba(255,255,255,0.82)");
+    root.style.setProperty("--on-bg-accent", "#a8c3d1");
+    document.body.style.background = dark ? "#141e25" : "#5b7e91";
+  } else {
+    bgPhoto.style.display = "none";
+    document.body.style.background = "";
+    if (a.backgroundKind === "color" && a.backgroundColor) {
+      root.style.setProperty("--bg", a.backgroundColor);
+      var bgDark = luminance(a.backgroundColor) < 0.55;
+      root.style.setProperty("--on-bg", bgDark ? "#ffffff" : "#22333f");
+      root.style.setProperty("--on-bg-dim", bgDark ? "rgba(255,255,255,0.82)" : "#68798a");
+      root.style.setProperty("--on-bg-accent", bgDark ? "#a8c3d1" : "#496574");
+    }
+  }
+}
+function saveAppearance() {
+  applyAppearance();
+  return putAppearance().catch(function () { /* keep the look for this session */ });
+}
+if (window.matchMedia) {
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", function () { applyAppearance(); });
+}
+
+/* ================================ icons ================================== */
+var PLATE_SVG = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.6"/></svg>';
+var GEAR_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+var CHEVRON_SVG = '<svg class="chip-chevron{OPEN}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+var PLUS_SVG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+
+/* ================================ rendering ============================== */
+var appEl = document.getElementById("app");
+var overlayEl = document.getElementById("overlay");
+
+function ingredientChips() {
+  var chips = [], seen = new Set();
+  function push(rawLabel) {
+    var label = MEAT_CUT_TO_PARENT.get(rawLabel) || rawLabel;
+    if (SEASONING_LABELS.has(label) || NO_CHIP_LABELS.has(label)) return;
+    if (!seen.has(label)) { seen.add(label); chips.push(label); }
+  }
+  POPULAR_INGREDIENTS.forEach(push);
+  state.recipes.forEach(function (r) {
+    r.ingredients.forEach(function (ing) {
+      var label = groupLabelFor(ing.name);
+      if (label) push(label);
+    });
+  });
+  return chips.slice(0, 48);
+}
+function filteredRecipes() {
+  var variants = expandQuery(state.query);
+  var selectedVariants = state.selectedIngredients.map(expandQuery);
+  return state.recipes.filter(function (r) {
+    if (selectedVariants.length > 0) {
+      var ingHaystack = normalizeText(r.ingredients
+        .filter(function (i) { return !/鶏[がガ]ら|鳥[がガ]ら|とり[がガ]ら/.test(i.name); })
+        .map(function (i) { return i.name; }).join(" "));
+      for (var k = 0; k < selectedVariants.length; k++) {
+        var vs = selectedVariants[k];
+        if (!vs.some(function (v) { return v.length > 0 && ingHaystack.indexOf(v) >= 0; })) return false;
+      }
+    }
+    if (variants.length === 0) return true;
+    var haystack = normalizeText([r.title, r.category, r.memo, r.tips]
+      .concat(r.ingredients.map(function (i) { return i.name; }), r.steps).join(" "));
+    return variants.some(function (v) { return v.length > 0 && haystack.indexOf(v) >= 0; });
+  });
+}
+
+function renderList() {
+  var chips = ingredientChips();
+  var filtered = filteredRecipes();
+  var html = '<div style="padding-bottom:80px">';
+  html += '<div class="search-row">'
+    + '<input type="search" id="search" class="search-input float-card" placeholder="レシピ・材料名で検索" aria-label="レシピを検索" value="' + esc(state.query) + '">'
+    + '<div class="gear-wrap">'
+    + '<button type="button" id="gear-btn" class="gear-btn float-card" aria-label="設定" aria-haspopup="menu" aria-expanded="' + state.menuOpen + '">' + GEAR_SVG + '</button>'
+    + (state.menuOpen
+      ? '<div class="gear-menu" role="menu">'
+        + '<button type="button" role="menuitem" data-menu="appearance"><span class="t">見た目</span><span class="d">背景や文字の見た目を変える</span></button>'
+        + '<button type="button" role="menuitem" data-menu="backup"><span class="t">バックアップ</span><span class="d">レシピと写真と見た目を全部ZIPで保存</span></button>'
+        + '<button type="button" role="menuitem" data-menu="restore"><span class="t">復元</span><span class="d">バックアップZIPから戻す</span></button>'
+        + '</div>'
+      : '')
+    + '</div></div>';
+  if (state.menuOpen) html += '<div class="menu-scrim" id="menu-scrim"></div>';
+
+  html += '<div class="chip-panel float-card">'
+    + '<button type="button" id="chip-bar" class="chip-bar" aria-expanded="' + state.panelOpen + '" aria-controls="chip-list" aria-label="' + (state.panelOpen ? "材料の選択を閉じる" : "材料の選択を開く") + '">'
+    + '<span class="chip-label float-card">材料</span>'
+    + CHEVRON_SVG.replace("{OPEN}", state.panelOpen ? " open" : "")
+    + '</button>';
+  if (state.panelOpen) {
+    html += '<div id="chip-list" class="chip-list" role="group" aria-label="材料で絞り込む">'
+      + '<button type="button" class="chip" data-chip="" aria-pressed="' + (state.selectedIngredients.length === 0) + '">指定なし</button>'
+      + chips.map(function (name) {
+          return '<button type="button" class="chip" data-chip="' + esc(name) + '" aria-pressed="' + (state.selectedIngredients.indexOf(name) >= 0) + '">' + esc(name) + '</button>';
+        }).join("")
+      + '</div>';
+  }
+  html += '</div>';
+
+  if (!state.loaded) {
+    html += '<p class="empty">読み込み中…</p>';
+  } else if (state.loadError) {
+    html += '<p class="empty" style="color:var(--danger)">' + esc(state.loadError) + '</p>';
+  } else if (filtered.length === 0) {
+    html += '<p class="empty">レシピがありません</p>';
+  } else {
+    html += '<ul class="recipe-list">' + filtered.map(function (r) {
+      var thumb = photosOf(r.id)[0];
+      var entry = thumb ? photoUrls.get(thumb.id) : null;
+      var visual = entry
+        ? '<img class="recipe-thumb" src="' + (entry.thumbUrl || entry.url) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="recipe-plate">' + PLATE_SVG + '</span>';
+      return '<li><button type="button" class="recipe-card float-card" data-open="' + r.id + '">'
+        + visual
+        + '<span class="txt"><span class="ttl">' + esc(r.title) + '</span>'
+        + '<span class="meta">' + esc(r.category) + (r.servings ? " ・ " + esc(r.servings) : "") + '</span></span>'
+        + '</button></li>';
+    }).join("") + '</ul>';
+  }
+  html += '</div>';
+  if (!sheetState && !viewerState) {
+    html += '<button type="button" id="add-btn" class="add-btn" aria-label="新しいレシピを作成">' + PLUS_SVG + '</button>';
+  }
+  appEl.innerHTML = html;
+
+  var search = document.getElementById("search");
+  search.addEventListener("input", function () {
+    state.query = search.value;
+    var pos = search.selectionStart;
+    renderList();
+    var again = document.getElementById("search");
+    again.focus();
+    try { again.setSelectionRange(pos, pos); } catch (e) {}
+  });
+  document.getElementById("gear-btn").addEventListener("click", function () {
+    state.menuOpen = !state.menuOpen; renderList();
+  });
+  var scrim = document.getElementById("menu-scrim");
+  if (scrim) scrim.addEventListener("click", function () { state.menuOpen = false; renderList(); });
+  appEl.querySelectorAll("[data-menu]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.menuOpen = false;
+      var kind = btn.getAttribute("data-menu");
+      if (kind === "appearance") openAppearanceSheet();
+      else if (kind === "backup") openBackupSheet();
+      else document.getElementById("restore-file").click();
+      render();
+    });
+  });
+  document.getElementById("chip-bar").addEventListener("click", function () {
+    state.panelOpen = !state.panelOpen; renderList();
+  });
+  appEl.querySelectorAll("[data-chip]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.getAttribute("data-chip");
+      if (!name) state.selectedIngredients = [];
+      else if (state.selectedIngredients.indexOf(name) >= 0) {
+        state.selectedIngredients = state.selectedIngredients.filter(function (x) { return x !== name; });
+      } else state.selectedIngredients = state.selectedIngredients.concat([name]);
+      renderList();
+    });
+  });
+  appEl.querySelectorAll("[data-open]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.view = { kind: "detail", id: Number(btn.getAttribute("data-open")) };
+      state.memoDraft = null; state.memoSaved = false; state.photoError = ""; state.detailError = "";
+      window.scrollTo(0, 0); render();
+    });
+  });
+  var addBtn = document.getElementById("add-btn");
+  if (addBtn) addBtn.addEventListener("click", function () {
+    state.view = { kind: "form", recipe: null };
+    window.scrollTo(0, 0); render();
+  });
+}
+
+function renderDetail(recipe) {
+  var photos = photosOf(recipe.id);
+  var memo = state.memoDraft === null ? recipe.memo : state.memoDraft;
+  var html = '<div class="top-row">'
+    + '<button type="button" id="back" class="back-btn float-card" aria-label="一覧に戻る">‹</button>'
+    + '<span class="cat-pill">' + esc(recipe.category) + '</span>'
+    + (recipe.servings ? '<span class="servings">' + esc(recipe.servings) + '</span>' : '')
+    + '<span class="top-actions">'
+    + '<button type="button" id="edit" class="pill-btn float-card">編集</button>'
+    + '<button type="button" id="del" class="pill-btn danger float-card">削除</button>'
+    + '</span></div>'
+    + '<h2 class="recipe-title">' + esc(recipe.title) + '</h2>';
+  if (photos.length > 0) {
+    var first = photoUrls.get(photos[0].id);
+    if (first) html += '<button type="button" class="hero float-card" data-photo="0" aria-label="写真を拡大表示"><img src="' + first.url + '" alt="' + esc(recipe.title) + '"></button>';
+  }
+  html += '<section class="block"><h3>材料</h3>';
+  if (recipe.ingredients.length === 0) html += '<p class="not-registered">材料は未登録です</p>';
+  else html += '<ul class="ing-list float-card">' + recipe.ingredients.map(function (ing) {
+    return '<li><span class="n">' + esc(ing.name) + '</span><span class="a">' + esc(ing.amount) + '</span></li>';
+  }).join("") + '</ul>';
+  html += '</section>';
+
+  html += '<section class="block"><h3>手順</h3>';
+  if (recipe.steps.length === 0) html += '<p class="not-registered">手順は未登録です</p>';
+  else html += '<ol class="step-list">' + recipe.steps.map(function (step, i) {
+    return '<li><span class="step-num">' + (i + 1) + '</span><p>' + esc(step) + '</p></li>';
+  }).join("") + '</ol>';
+  html += '</section>';
+
+  if (recipe.tips) {
+    html += '<section class="block"><h3>ポイント</h3><p class="tips float-card">' + esc(recipe.tips) + '</p></section>';
+  }
+
+  html += '<section class="block"><h3>写真</h3>';
+  if (photos.length > 0) {
+    html += '<div class="photo-grid">' + photos.map(function (photo, i) {
+      var entry = photoUrls.get(photo.id);
+      return '<button type="button" class="float-card" data-photo="' + i + '" aria-label="写真' + (i + 1) + 'を拡大表示"><img src="' + (entry ? (entry.thumbUrl || entry.url) : "") + '" alt="写真' + (i + 1) + '" loading="lazy" decoding="async"></button>';
+    }).join("") + '</div>';
+  }
+  html += '<div class="row-gap"><button type="button" id="add-photo" class="pill-btn float-card" style="padding:8px 16px">' + (state.addingPhoto ? "追加中…" : "写真を追加") + '</button></div>';
+  if (state.photoError) html += '<p class="error-note">' + esc(state.photoError) + '</p>';
+  html += '</section>';
+
+  html += '<section class="block"><label class="block-label" for="d-memo">自分のメモ</label>'
+    + '<textarea id="d-memo" class="memo-area float-card" rows="4" placeholder="作った日や感想" aria-label="自分のメモ">' + esc(memo) + '</textarea>'
+    + '<div class="row-gap" style="margin-top:8px"><button type="button" id="save-memo" class="pill-btn primary float-card"' + (memo === recipe.memo ? " disabled" : "") + '>メモを保存</button>'
+    + (state.memoSaved ? '<span class="saved-note">保存しました</span>' : '')
+    + '</div>';
+  if (state.detailError) html += '<p class="error-note">' + esc(state.detailError) + '</p>';
+  html += '</section>';
+  appEl.innerHTML = html;
+
+  document.getElementById("back").addEventListener("click", function () {
+    state.view = { kind: "list" }; render();
+  });
+  document.getElementById("edit").addEventListener("click", function () {
+    state.view = { kind: "form", recipe: recipe }; window.scrollTo(0, 0); render();
+  });
+  document.getElementById("del").addEventListener("click", function () {
+    openConfirm("このレシピを削除しますか？", "削除", function () {
+      deleteRecipeRow(recipe.id).then(function () {
+        state.recipes = state.recipes.filter(function (r) { return r.id !== recipe.id; });
+        state.photos = state.photos.filter(function (p) { return p.recipeId !== recipe.id; });
+        refreshPhotoUrls();
+        state.view = { kind: "list" }; render();
+      }).catch(function (e) {
+        state.detailError = e && e.message ? e.message : "レシピを削除できませんでした"; render();
+      });
+    });
+  });
+  appEl.querySelectorAll("[data-photo]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      openViewer(photos, Number(btn.getAttribute("data-photo")), recipe);
+    });
+  });
+  var addPhotoBtn = document.getElementById("add-photo");
+  addPhotoBtn.disabled = !!state.addingPhoto;
+  addPhotoBtn.addEventListener("click", function () {
+    pendingPhotoRecipeId = recipe.id;
+    document.getElementById("photo-file").click();
+  });
+  var memoEl = document.getElementById("d-memo");
+  memoEl.addEventListener("input", function () {
+    state.memoDraft = memoEl.value; state.memoSaved = false;
+    document.getElementById("save-memo").disabled = memoEl.value === recipe.memo;
+  });
+  document.getElementById("save-memo").addEventListener("click", function () {
+    var value = memoEl.value;
+    var updated = Object.assign({}, recipe, { memo: value, updatedAt: Date.now() });
+    putRecipe(updated).then(function () {
+      state.recipes = state.recipes.map(function (r) { return r.id === recipe.id ? updated : r; });
+      state.memoDraft = null; state.memoSaved = true; render();
+    }).catch(function (e) {
+      state.detailError = e && e.message ? e.message : "メモを保存できませんでした"; render();
+    });
+  });
+}
+
+var formState = null;
+function renderForm(recipe) {
+  if (!formState || formState.forId !== (recipe ? recipe.id : null)) {
+    formState = {
+      forId: recipe ? recipe.id : null,
+      title: recipe ? recipe.title : "",
+      category: recipe ? recipe.category : "その他",
+      servings: recipe ? recipe.servings : "",
+      ingredients: recipe && recipe.ingredients.length > 0
+        ? recipe.ingredients.map(function (i) { return { name: i.name, amount: i.amount }; })
+        : [{ name: "", amount: "" }],
+      stepsText: recipe ? recipe.steps.join("\n") : "",
+      tips: recipe ? recipe.tips : "",
+      memo: recipe ? recipe.memo : "",
+      titleError: "", saveError: "", saving: false
+    };
+  }
+  var f = formState;
+  var html = '<div class="top-row">'
+    + '<button type="button" id="back" class="back-btn float-card" aria-label="戻る">‹</button>'
+    + '<h2 class="page-title">' + (recipe ? "レシピを編集" : "レシピを追加") + '</h2></div>'
+    + '<div class="form-stack">'
+    + '<div><label class="f-label" for="f-title">料理名</label>'
+    + '<input id="f-title" class="f-input float-card" aria-label="料理名" value="' + esc(f.title) + '">'
+    + (f.titleError ? '<p class="error-note">' + esc(f.titleError) + '</p>' : '')
+    + '</div>'
+    + '<div><span class="f-label">カテゴリ</span><div class="cat-row">'
+    + CATEGORIES.map(function (c) {
+        return '<button type="button" class="cat-btn float-card" data-cat="' + esc(c) + '" aria-pressed="' + (f.category === c) + '">' + esc(c) + '</button>';
+      }).join("")
+    + '</div></div>'
+    + '<div><label class="f-label" for="f-servings">何人前</label>'
+    + '<input id="f-servings" class="f-input float-card" aria-label="何人前" placeholder="2人前" value="' + esc(f.servings) + '"></div>'
+    + '<div><span class="f-label">材料</span><div class="ing-rows">'
+    + f.ingredients.map(function (ing, i) {
+        return '<div class="ing-row">'
+          + '<input class="f-input float-card name" data-ing-name="' + i + '" aria-label="材料' + (i + 1) + 'の名前" placeholder="材料名" value="' + esc(ing.name) + '">'
+          + '<input class="f-input float-card amount" data-ing-amount="' + i + '" aria-label="材料' + (i + 1) + 'の分量" placeholder="分量" value="' + esc(ing.amount) + '">'
+          + '<button type="button" class="ing-del float-card" data-ing-del="' + i + '" aria-label="材料' + (i + 1) + 'を削除">×</button>'
+          + '</div>';
+      }).join("")
+    + '</div><button type="button" id="add-ing" class="add-ing float-card"><span aria-hidden="true" style="font-size:14px;line-height:1">+</span>材料を追加</button></div>'
+    + '<div><label class="f-label" for="f-steps">手順(1行に1手順)</label>'
+    + '<textarea id="f-steps" class="f-input float-card" rows="7" aria-label="手順">' + esc(f.stepsText) + '</textarea></div>'
+    + '<div><label class="f-label" for="f-tips">ポイント</label>'
+    + '<textarea id="f-tips" class="f-input float-card" rows="3" aria-label="ポイント">' + esc(f.tips) + '</textarea></div>'
+    + '<div><label class="f-label" for="f-memo">自分のメモ</label>'
+    + '<textarea id="f-memo" class="f-input float-card" rows="3" aria-label="自分のメモ">' + esc(f.memo) + '</textarea></div>'
+    + (f.saveError ? '<p class="error-note">' + esc(f.saveError) + '</p>' : '')
+    + '<div class="form-actions"><button type="button" id="cancel" class="cancel float-card">やめる</button>'
+    + '<button type="button" id="save" class="save float-card"' + (f.saving ? " disabled" : "") + '>保存</button></div>'
+    + '</div>';
+  appEl.innerHTML = html;
+
+  function syncFromDom() {
+    f.title = document.getElementById("f-title").value;
+    f.servings = document.getElementById("f-servings").value;
+    f.stepsText = document.getElementById("f-steps").value;
+    f.tips = document.getElementById("f-tips").value;
+    f.memo = document.getElementById("f-memo").value;
+    appEl.querySelectorAll("[data-ing-name]").forEach(function (el) {
+      f.ingredients[Number(el.getAttribute("data-ing-name"))].name = el.value;
+    });
+    appEl.querySelectorAll("[data-ing-amount]").forEach(function (el) {
+      f.ingredients[Number(el.getAttribute("data-ing-amount"))].amount = el.value;
+    });
+  }
+  function cancel() {
+    formState = null;
+    state.view = recipe ? { kind: "detail", id: recipe.id } : { kind: "list" };
+    render();
+  }
+  document.getElementById("back").addEventListener("click", cancel);
+  document.getElementById("cancel").addEventListener("click", cancel);
+  appEl.querySelectorAll("[data-cat]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      syncFromDom(); f.category = btn.getAttribute("data-cat"); renderForm(recipe);
+    });
+  });
+  appEl.querySelectorAll("[data-ing-del]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      syncFromDom();
+      f.ingredients.splice(Number(btn.getAttribute("data-ing-del")), 1);
+      renderForm(recipe);
+    });
+  });
+  document.getElementById("add-ing").addEventListener("click", function () {
+    syncFromDom(); f.ingredients.push({ name: "", amount: "" }); renderForm(recipe);
+    var names = appEl.querySelectorAll("[data-ing-name]");
+    if (names.length) names[names.length - 1].focus();
+  });
+  document.getElementById("save").addEventListener("click", function () {
+    syncFromDom();
+    if (!f.title.trim()) { f.titleError = "料理名を入力してください"; renderForm(recipe); return; }
+    f.titleError = ""; f.saveError = ""; f.saving = true; renderForm(recipe);
+    var now = Date.now();
+    var row = {
+      id: recipe ? recipe.id : nextId(state.recipes),
+      title: f.title.trim(),
+      category: CATEGORIES.indexOf(f.category) >= 0 ? f.category : "その他",
+      servings: f.servings.trim(),
+      ingredients: f.ingredients
+        .map(function (i) { return { name: i.name.trim(), amount: i.amount.trim() }; })
+        .filter(function (i) { return i.name.length > 0; }),
+      steps: f.stepsText.split("\n").map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; }),
+      tips: f.tips.trim(),
+      memo: f.memo,
+      createdAt: recipe ? recipe.createdAt : now,
+      updatedAt: now
+    };
+    putRecipe(row).then(function () {
+      if (recipe) state.recipes = state.recipes.map(function (r) { return r.id === row.id ? row : r; });
+      else state.recipes = state.recipes.concat([row]);
+      formState = null;
+      state.memoDraft = null; state.memoSaved = false;
+      state.view = { kind: "detail", id: row.id };
+      window.scrollTo(0, 0); render();
+    }).catch(function (e) {
+      f.saving = false;
+      f.saveError = e && e.message ? e.message : "保存できませんでした";
+      renderForm(recipe);
+    });
+  });
+}
+
+function render() {
+  if (state.view.kind === "form") renderForm(state.view.recipe);
+  else if (state.view.kind === "detail") {
+    var recipe = state.recipes.find(function (r) { return r.id === state.view.id; });
+    if (recipe) renderDetail(recipe);
+    else {
+      appEl.innerHTML = '<div style="padding:48px 0;text-align:center"><p class="empty" style="padding:0">'
+        + (state.loaded ? "レシピが見つかりません" : "読み込み中…")
+        + '</p><button type="button" id="to-list" class="pill-btn float-card" style="margin-top:16px;padding:8px 20px">一覧に戻る</button></div>';
+      document.getElementById("to-list").addEventListener("click", function () {
+        state.view = { kind: "list" }; render();
+      });
+    }
+  } else renderList();
+  renderOverlay();
+}
+
+/* ============================ overlay: confirm =========================== */
+var confirmState = null;
+function openConfirm(message, confirmLabel, onConfirm) {
+  confirmState = { message: message, confirmLabel: confirmLabel, onConfirm: onConfirm };
+  renderOverlay();
+}
+function closeConfirm() { confirmState = null; renderOverlay(); }
+
+/* ============================ overlay: viewer ============================ */
+var viewerState = null;
+function openViewer(photos, startIndex, recipe) {
+  viewerState = { photos: photos, index: startIndex, recipe: recipe, scale: 1, ox: 0, oy: 0 };
+  renderOverlay();
+}
+function closeViewer() { viewerState = null; renderOverlay(); render(); }
+
+function renderOverlay() {
+  var html = "";
+  if (viewerState) {
+    var v = viewerState;
+    var photo = v.photos[v.index];
+    var entry = photo ? photoUrls.get(photo.id) : null;
+    html += '<div class="viewer" role="dialog" aria-modal="true" aria-label="写真の拡大表示">'
+      + '<div class="viewer-top"><span class="viewer-count">' + (v.index + 1) + ' / ' + v.photos.length + '</span>'
+      + '<span class="viewer-actions">'
+      + '<button type="button" id="viewer-del" class="viewer-del">この写真を削除</button>'
+      + '<button type="button" id="viewer-close" class="viewer-close" aria-label="閉じる">×</button>'
+      + '</span></div>'
+      + '<div class="viewer-stage" id="viewer-stage">'
+      + (entry ? '<img id="viewer-img" src="' + entry.url + '" alt="料理の写真" draggable="false" style="transform:translate(' + v.ox + 'px,' + v.oy + 'px) scale(' + v.scale + ')">' : '')
+      + '</div>';
+    if (v.photos.length > 1) {
+      html += '<div class="viewer-nav">'
+        + '<button type="button" id="viewer-prev" aria-label="前の写真"' + (v.index === 0 ? " disabled" : "") + '>‹</button>'
+        + '<button type="button" id="viewer-next" aria-label="次の写真"' + (v.index === v.photos.length - 1 ? " disabled" : "") + '>›</button>'
+        + '</div>';
+    }
+    html += '</div>';
+  }
+  if (sheetState) html += renderSheet();
+  if (confirmState) {
+    html += '<div class="scrim" id="confirm-scrim" role="alertdialog" aria-modal="true" aria-label="' + esc(confirmState.message) + '">'
+      + '<div class="confirm-box"><p>' + esc(confirmState.message) + '</p>'
+      + '<div class="confirm-actions"><button type="button" id="confirm-cancel" class="cancel">やめる</button>'
+      + '<button type="button" id="confirm-ok" class="danger">' + esc(confirmState.confirmLabel) + '</button></div>'
+      + '</div></div>';
+  }
+  overlayEl.innerHTML = html;
+  bindOverlay();
+}
+
+function bindOverlay() {
+  if (confirmState) {
+    document.getElementById("confirm-cancel").addEventListener("click", closeConfirm);
+    document.getElementById("confirm-scrim").addEventListener("click", function (e) {
+      if (e.target === e.currentTarget) closeConfirm();
+    });
+    document.getElementById("confirm-ok").addEventListener("click", function () {
+      var fn = confirmState.onConfirm;
+      confirmState = null; renderOverlay();
+      fn();
+    });
+  }
+  if (viewerState) bindViewer();
+  if (sheetState) bindSheet();
+}
+
+function bindViewer() {
+  var v = viewerState;
+  document.getElementById("viewer-close").addEventListener("click", closeViewer);
+  document.getElementById("viewer-del").addEventListener("click", function () {
+    var photo = v.photos[v.index];
+    if (!photo) return;
+    openConfirm("この写真を削除しますか？", "削除", function () {
+      deletePhotoRow(photo.id).then(function () {
+        state.photos = state.photos.filter(function (p) { return p.id !== photo.id; });
+        refreshPhotoUrls();
+        viewerState = null;
+        render();
+      }).catch(function (e) {
+        state.photoError = e && e.message ? e.message : "写真を削除できませんでした";
+        viewerState = null; render();
+      });
+    });
+  });
+  var prev = document.getElementById("viewer-prev");
+  var next = document.getElementById("viewer-next");
+  function move(delta) {
+    var n = v.index + delta;
+    if (n < 0 || n >= v.photos.length) return;
+    v.index = n; v.scale = 1; v.ox = 0; v.oy = 0;
+    renderOverlay();
+  }
+  if (prev) prev.addEventListener("click", function () { move(-1); });
+  if (next) next.addEventListener("click", function () { move(1); });
+
+  var stage = document.getElementById("viewer-stage");
+  var img = document.getElementById("viewer-img");
+  if (!stage || !img) return;
+  var pointers = new Map();
+  var pinch = null, drag = null, suppressClick = false;
+  function applyTransform() {
+    img.style.transform = "translate(" + v.ox + "px," + v.oy + "px) scale(" + v.scale + ")";
+  }
+  stage.addEventListener("pointerdown", function (e) {
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      drag = { x: e.clientX, y: e.clientY, ox: v.ox, oy: v.oy, moved: false };
+    } else if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), scale: v.scale };
+      drag = null;
+      if (v.scale === 1) { v.ox = 0; v.oy = 0; applyTransform(); }
+    }
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinch.dist > 0) {
+        v.scale = Math.min(5, Math.max(1, pinch.scale * (dist / pinch.dist)));
+        if (v.scale === 1) { v.ox = 0; v.oy = 0; }
+        applyTransform();
+      }
+      return;
+    }
+    if (drag && pointers.size === 1) {
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+      if (v.scale > 1) { v.ox = drag.ox + dx; v.oy = drag.oy + dy; }
+      else { v.ox = dx; v.oy = 0; }
+      applyTransform();
+    }
+  });
+  function pointerUp(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 0) {
+      if (drag && drag.moved) suppressClick = true;
+      if (drag && v.scale === 1) {
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        v.ox = 0; v.oy = 0;
+        if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { move(dx < 0 ? 1 : -1); return; }
+        applyTransform();
+      }
+      drag = null;
+    }
+  }
+  stage.addEventListener("pointerup", pointerUp);
+  stage.addEventListener("pointercancel", pointerUp);
+  stage.addEventListener("click", function () {
+    if (suppressClick) { suppressClick = false; return; }
+    if (v.scale > 1) { v.scale = 1; v.ox = 0; v.oy = 0; }
+    else v.scale = 2.5;
+    applyTransform();
+  });
+  stage.addEventListener("wheel", function (e) {
+    v.scale = Math.min(5, Math.max(1, v.scale - e.deltaY * 0.002));
+    if (v.scale === 1) { v.ox = 0; v.oy = 0; }
+    applyTransform();
+  }, { passive: true });
+}
+
+/* =============================== photos ================================== */
+var pendingPhotoRecipeId = null;
+function decodeImage(blob) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("画像を読み込めませんでした")); };
+    img.src = url;
+  });
+}
+function imageToJpegBlob(img, maxSide, quality) {
+  return new Promise(function (resolve, reject) {
+    var ratio = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+    var cx = canvas.getContext("2d");
+    if (!cx) { reject(new Error("画像を処理できませんでした")); return; }
+    cx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(function (blob) {
+      if (blob) resolve(blob); else reject(new Error("画像を処理できませんでした"));
+    }, "image/jpeg", quality);
+  });
+}
+/* Re-encode a picked photo to JPEG (max 2048px) so HEIC etc. all work,
+   plus a 384px thumbnail for the list and grid. */
+function processPhotoFile(file) {
+  return decodeImage(file).then(function (img) {
+    return Promise.all([imageToJpegBlob(img, 2048, 0.85), imageToJpegBlob(img, 384, 0.8)])
+      .then(function (blobs) { return { blob: blobs[0], thumb: blobs[1], mimeType: "image/jpeg" }; });
+  }).catch(function () {
+    var ok = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (ok.indexOf(file.type) < 0) throw new Error("対応していない画像形式です");
+    return { blob: file, thumb: null, mimeType: file.type };
+  });
+}
+function makeThumb(blob) {
+  return decodeImage(blob).then(function (img) { return imageToJpegBlob(img, 384, 0.8); })
+    .catch(function () { return null; });
+}
+document.getElementById("photo-file").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file || pendingPhotoRecipeId === null) return;
+  var recipeId = pendingPhotoRecipeId;
+  pendingPhotoRecipeId = null;
+  state.addingPhoto = true; state.photoError = ""; render();
+  processPhotoFile(file).then(function (processed) {
+    var photo = {
+      id: nextId(state.photos), recipeId: recipeId,
+      blob: processed.blob, thumb: processed.thumb,
+      mimeType: processed.mimeType, size: processed.blob.size, createdAt: Date.now()
+    };
+    return putPhoto(photo).then(function () {
+      state.photos = state.photos.concat([photo]);
+      refreshPhotoUrls();
+    });
+  }).then(function () {
+    state.addingPhoto = false; render();
+  }).catch(function (err) {
+    state.addingPhoto = false;
+    state.photoError = err && err.message ? err.message : "写真を追加できませんでした";
+    render();
+  });
+});
+
+/* ============================ ZIP (store method) ========================= */
+var CRC_TABLES = (function () {
+  var tables = [];
+  var first = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    first[n] = c >>> 0;
+  }
+  tables.push(first);
+  for (var t = 1; t < 8; t++) {
+    var prev = tables[t - 1];
+    var table = new Uint32Array(256);
+    for (var m = 0; m < 256; m++) table[m] = ((prev[m] >>> 8) ^ first[prev[m] & 0xff]) >>> 0;
+    tables.push(table);
+  }
+  return tables;
+})();
+function crc32(bytes) {
+  var t0 = CRC_TABLES[0];
+  var crc = 0xffffffff;
+  var i = 0, len = bytes.length;
+  if (len >= 8) {
+    var t1 = CRC_TABLES[1], t2 = CRC_TABLES[2], t3 = CRC_TABLES[3],
+        t4 = CRC_TABLES[4], t5 = CRC_TABLES[5], t6 = CRC_TABLES[6], t7 = CRC_TABLES[7];
+    var end = len - 8;
+    while (i <= end) {
+      var lo = (crc ^ (bytes[i] | (bytes[i + 1] << 8) | (bytes[i + 2] << 16) | (bytes[i + 3] << 24))) >>> 0;
+      crc = (t7[lo & 0xff] ^ t6[(lo >>> 8) & 0xff] ^ t5[(lo >>> 16) & 0xff] ^ t4[(lo >>> 24) & 0xff] ^
+             t3[bytes[i + 4]] ^ t2[bytes[i + 5]] ^ t1[bytes[i + 6]] ^ t0[bytes[i + 7]]) >>> 0;
+      i += 8;
+    }
+  }
+  while (i < len) { crc = (t0[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8)) >>> 0; i++; }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(files, date) {
+  if (files.length >= 0xffff) throw new Error("ファイル数が多すぎてZIPにできません");
+  var encoder = new TextEncoder();
+  var year = Math.min(2107, Math.max(1980, date.getFullYear()));
+  var time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+  var day = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  var parts = [], central = [], offset = 0;
+  files.forEach(function (file) {
+    if (file.size >= 0xffffffff || offset >= 0xffffffff) throw new Error("バックアップが大きすぎてZIPにできません");
+    var nameBytes = encoder.encode(file.name);
+    var local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, day, true);
+    local.setUint32(14, file.crc32, true);
+    local.setUint32(18, file.size, true);
+    local.setUint32(22, file.size, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    parts.push(local.buffer, nameBytes, file.data);
+    var entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint16(8, 0x0800, true);
+    entry.setUint16(10, 0, true);
+    entry.setUint16(12, time, true);
+    entry.setUint16(14, day, true);
+    entry.setUint32(16, file.crc32, true);
+    entry.setUint32(20, file.size, true);
+    entry.setUint32(24, file.size, true);
+    entry.setUint16(28, nameBytes.length, true);
+    entry.setUint32(42, offset, true);
+    central.push(new Uint8Array(entry.buffer), nameBytes);
+    offset += 30 + nameBytes.length + file.size;
+  });
+  var centralStart = offset, centralSize = 0;
+  central.forEach(function (chunk) { parts.push(chunk); centralSize += chunk.length; });
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, centralStart, true);
+  parts.push(end.buffer);
+  return new Blob(parts, { type: "application/zip" });
+}
+function sliceBytes(file, start, length) {
+  return file.slice(start, start + length).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+}
+function openZip(file) {
+  if (file.size < 22) return Promise.reject(new Error("ZIPファイルとして読み取れませんでした"));
+  var tailLength = Math.min(file.size, 22 + 65535);
+  return sliceBytes(file, file.size - tailLength, tailLength).then(function (tail) {
+    var tailView = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+    var eocd = -1;
+    for (var i = tail.length - 22; i >= 0; i--) {
+      if (tailView.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd === -1) throw new Error("ZIPファイルとして読み取れませんでした");
+    var count = tailView.getUint16(eocd + 10, true);
+    var centralSize = tailView.getUint32(eocd + 12, true);
+    var centralOffset = tailView.getUint32(eocd + 16, true);
+    if (count === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff) {
+      throw new Error("このZIP(ZIP64形式)には対応していません");
+    }
+    return sliceBytes(file, centralOffset, centralSize).then(function (central) {
+      var view = new DataView(central.buffer, central.byteOffset, central.byteLength);
+      var decoder = new TextDecoder();
+      var entries = new Map();
+      var pos = 0;
+      for (var j = 0; j < count; j++) {
+        if (pos + 46 > central.length || view.getUint32(pos, true) !== 0x02014b50) {
+          throw new Error("ZIPファイルが壊れています");
+        }
+        var method = view.getUint16(pos + 10, true);
+        var crc = view.getUint32(pos + 16, true);
+        var compressedSize = view.getUint32(pos + 20, true);
+        var size = view.getUint32(pos + 24, true);
+        var nameLength = view.getUint16(pos + 28, true);
+        var extraLength = view.getUint16(pos + 30, true);
+        var commentLength = view.getUint16(pos + 32, true);
+        var localOffset = view.getUint32(pos + 42, true);
+        if (compressedSize === 0xffffffff || size === 0xffffffff || localOffset === 0xffffffff) {
+          throw new Error("このZIP(ZIP64形式)には対応していません");
+        }
+        var name = decoder.decode(central.subarray(pos + 46, pos + 46 + nameLength));
+        entries.set(name, { name: name, method: method, crc32: crc, compressedSize: compressedSize, size: size, localOffset: localOffset });
+        pos += 46 + nameLength + extraLength + commentLength;
+      }
+      function extract(entry) {
+        return sliceBytes(file, entry.localOffset, 30).then(function (header) {
+          var headerView = new DataView(header.buffer, header.byteOffset, header.byteLength);
+          if (header.length < 30 || headerView.getUint32(0, true) !== 0x04034b50) {
+            throw new Error("ZIPファイルが壊れています");
+          }
+          var nameLen = headerView.getUint16(26, true);
+          var extraLen = headerView.getUint16(28, true);
+          var dataStart = entry.localOffset + 30 + nameLen + extraLen;
+          var raw = file.slice(dataStart, dataStart + entry.compressedSize);
+          if (entry.method === 0) {
+            if (raw.size !== entry.size) throw new Error("ZIPファイルが壊れています");
+            return raw;
+          }
+          if (entry.method === 8) {
+            var stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+            return new Response(stream).blob().then(function (blob) {
+              if (blob.size !== entry.size) throw new Error("ZIPファイルが壊れています");
+              return blob;
+            });
+          }
+          throw new Error("このZIPの圧縮形式には対応していません");
+        });
+      }
+      return { entries: entries, extract: extract };
+    });
+  });
+}
+
+/* ============================ backup / restore =========================== */
+function extOf(mimeType) {
+  return mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : mimeType === "image/gif" ? "gif" : "jpg";
+}
+function countsText(recipeCount, photoCount) { return "レシピ" + recipeCount + "件・写真" + photoCount + "枚"; }
+function formatBytes(bytes) {
+  if (bytes >= 1000000) return "約" + (bytes / 1000000).toFixed(0) + "MB";
+  if (bytes >= 1000) return "約" + (bytes / 1000).toFixed(0) + "KB";
+  return bytes + "B";
+}
+function formatDateTime(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  function pad(n) { return String(n).padStart(2, "0"); }
+  return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function backupFileName(date) {
+  function pad(n) { return String(n).padStart(2, "0"); }
+  return "resipi-backup-" + date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate()) + "-" + pad(date.getHours()) + pad(date.getMinutes()) + ".zip";
+}
+function buildMarkdown(recipes) {
+  var ordered = recipes.slice().sort(function (a, b) {
+    if (a.category !== b.category) return a.category < b.category ? -1 : 1;
+    if (a.title !== b.title) return a.title < b.title ? -1 : 1;
+    return a.id - b.id;
+  });
+  var lines = ["# レシピ", ""];
+  ordered.forEach(function (row) {
+    lines.push("## " + row.title, "");
+    lines.push("- カテゴリ: " + row.category);
+    if (row.servings) lines.push("- 何人前: " + row.servings);
+    lines.push("", "### 材料", "");
+    row.ingredients.forEach(function (ing) {
+      lines.push("- " + ing.name + (ing.amount ? " " + ing.amount : ""));
+    });
+    lines.push("", "### 手順", "");
+    row.steps.forEach(function (step, i) { lines.push((i + 1) + ". " + step); });
+    if (row.tips) lines.push("", "### ポイント", "", row.tips);
+    if (row.memo) lines.push("", "### メモ", "", row.memo);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+function backupData() {
+  var a = state.appearance;
+  var photos = state.photos.map(function (p) {
+    return {
+      id: p.id, recipeId: p.recipeId,
+      file: "photos/photo-" + p.id + "." + extOf(p.mimeType),
+      mimeType: p.mimeType, size: p.blob.size, createdAt: p.createdAt
+    };
+  });
+  var appearance = {
+    backgroundKind: a.backgroundKind,
+    backgroundColor: a.backgroundColor,
+    font: a.font,
+    photoOverlay: a.photoOverlay,
+    colorMode: a.colorMode,
+    photoFile: null, photoMimeType: null, photoSize: null
+  };
+  if (a.photoBlob && a.photoMimeType) {
+    appearance.photoFile = "背景写真." + extOf(a.photoMimeType);
+    appearance.photoMimeType = a.photoMimeType;
+    appearance.photoSize = a.photoBlob.size;
+  }
+  return {
+    recipes: state.recipes.map(function (r) {
+      return {
+        id: r.id, title: r.title, category: r.category, servings: r.servings,
+        ingredients: r.ingredients, steps: r.steps, tips: r.tips, memo: r.memo,
+        createdAt: r.createdAt, updatedAt: r.updatedAt
+      };
+    }),
+    photos: photos,
+    appearance: appearance
+  };
+}
+function zipPart(name, blob) {
+  return blob.arrayBuffer().then(function (buf) {
+    return { name: name, data: blob, crc32: crc32(new Uint8Array(buf)), size: blob.size };
+  });
+}
+function makeBackupFile() {
+  var now = new Date();
+  var data = backupData();
+  var manifest = {
+    format: "resipi-backup", version: 1, space: "resipi", name: "レシピ",
+    exportedAt: now.toISOString(), data: data
+  };
+  var jobs = [
+    zipPart("backup.json", new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" })),
+    zipPart("レシピ.md", new Blob([buildMarkdown(data.recipes)], { type: "text/markdown" }))
+  ];
+  state.photos.forEach(function (p, i) { jobs.push(zipPart(data.photos[i].file, p.blob)); });
+  if (data.appearance.photoFile && state.appearance.photoBlob) {
+    jobs.push(zipPart(data.appearance.photoFile, state.appearance.photoBlob));
+  }
+  return Promise.all(jobs).then(function (parts) {
+    var blob = buildZipBlob(parts, now);
+    return new File([blob], backupFileName(now), { type: "application/zip" });
+  });
+}
+function isTouchPrimary() {
+  return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
+/* Returns "shared" | "saved" | "cancelled" | "attempted" (anchor download
+   the page cannot verify) and throws on a hard failure. */
+function deliverZipFile(file) {
+  var shareData = { files: [file], title: file.name };
+  if (isTouchPrimary() && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+    return navigator.share(shareData).then(function () { return "shared"; }).catch(function (e) {
+      if (e && e.name === "AbortError") return "cancelled";
+      return anchorDownload(file);
+    });
+  }
+  if (typeof window.showSaveFilePicker === "function") {
+    return window.showSaveFilePicker({
+      suggestedName: file.name,
+      types: [{ description: "ZIPファイル", accept: { "application/zip": [".zip"] } }]
+    }).then(function (handle) {
+      return handle.createWritable().then(function (writable) {
+        return writable.write(file).then(function () { return writable.close(); });
+      });
+    }).then(function () { return "saved"; }).catch(function (e) {
+      if (e && e.name === "AbortError") return "cancelled";
+      return anchorDownload(file);
+    });
+  }
+  return Promise.resolve(anchorDownload(file));
+}
+function anchorDownload(file) {
+  var url = URL.createObjectURL(file);
+  var a = document.createElement("a");
+  a.href = url; a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  return "attempted";
+}
+
+function corrupt(detail) { return new Error("バックアップファイルが壊れています(" + detail + ")"); }
+function validateManifest(manifest) {
+  if (!manifest || manifest.format !== "resipi-backup" || manifest.version !== 1 ||
+      manifest.space !== "resipi" || !manifest.data ||
+      !Array.isArray(manifest.data.recipes) || !Array.isArray(manifest.data.photos)) {
+    throw new Error("レシピのバックアップZIPではありません");
+  }
+  var data = manifest.data;
+  var recipeIds = new Set();
+  data.recipes.forEach(function (r) {
+    if (!r || !Number.isInteger(r.id) || r.id <= 0 || typeof r.title !== "string" || !r.title.trim()) throw corrupt("レシピ");
+    if (recipeIds.has(r.id)) throw corrupt("レシピIDの重複");
+    recipeIds.add(r.id);
+    if (CATEGORIES.indexOf(r.category) < 0) r.category = "その他";
+    r.servings = typeof r.servings === "string" ? r.servings : "";
+    r.ingredients = Array.isArray(r.ingredients) ? r.ingredients.filter(function (i) {
+      return i && typeof i.name === "string" && i.name.trim();
+    }).map(function (i) { return { name: i.name, amount: typeof i.amount === "string" ? i.amount : "" }; }) : [];
+    r.steps = Array.isArray(r.steps) ? r.steps.filter(function (s) { return typeof s === "string" && s.length > 0; }) : [];
+    r.tips = typeof r.tips === "string" ? r.tips : "";
+    r.memo = typeof r.memo === "string" ? r.memo : "";
+    r.createdAt = Number.isInteger(r.createdAt) && r.createdAt >= 0 ? r.createdAt : 0;
+    r.updatedAt = Number.isInteger(r.updatedAt) && r.updatedAt >= 0 ? r.updatedAt : r.createdAt;
+  });
+  var photoIds = new Set(), files = new Set();
+  var mimeOk = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  data.photos.forEach(function (p) {
+    if (!p || !Number.isInteger(p.id) || p.id <= 0) throw corrupt("写真");
+    if (photoIds.has(p.id)) throw corrupt("写真IDの重複");
+    photoIds.add(p.id);
+    if (!recipeIds.has(p.recipeId)) throw corrupt("写真のレシピ");
+    if (typeof p.file !== "string" || p.file.indexOf("photos/") !== 0 || p.file.indexOf("..") >= 0 ||
+        !/^[A-Za-z0-9][A-Za-z0-9/._-]*$/.test(p.file)) throw corrupt("写真のファイル名");
+    if (files.has(p.file)) throw corrupt("写真ファイルの重複");
+    files.add(p.file);
+    if (mimeOk.indexOf(p.mimeType) < 0) throw corrupt("写真の形式");
+    p.size = Number.isInteger(p.size) && p.size >= 0 ? p.size : 0;
+    p.createdAt = Number.isInteger(p.createdAt) && p.createdAt >= 0 ? p.createdAt : 0;
+  });
+  var appearance = data.appearance;
+  if (appearance && appearance.photoFile) {
+    if (!/^背景写真\.(jpg|png|webp)$/.test(appearance.photoFile) || !appearance.photoMimeType ||
+        appearance.photoSize === null || appearance.photoSize === undefined || files.has(appearance.photoFile)) {
+      throw corrupt("背景写真");
+    }
+  }
+  return data;
+}
+function recipeFingerprint(r) {
+  return JSON.stringify([r.title, r.category, r.servings, r.ingredients, r.steps, r.tips, r.memo, r.createdAt]);
+}
+function planMerge(data) {
+  var unmatched = new Map();
+  state.recipes.forEach(function (row) {
+    var key = recipeFingerprint(row);
+    var queue = unmatched.get(key) || [];
+    queue.push(row.id);
+    unmatched.set(key, queue);
+  });
+  var maxRecipeId = state.recipes.reduce(function (m, r) { return Math.max(m, r.id); }, 0);
+  var recipesToAdd = [], recipeIdMap = new Map(), matchedRecipeIds = new Set();
+  data.recipes.forEach(function (r) {
+    var queue = unmatched.get(recipeFingerprint(r));
+    var matched = queue && queue.length > 0 ? queue.shift() : undefined;
+    if (matched !== undefined) {
+      recipeIdMap.set(r.id, matched);
+      matchedRecipeIds.add(matched);
+      return;
+    }
+    var assignedId = maxRecipeId + recipesToAdd.length + 1;
+    recipeIdMap.set(r.id, assignedId);
+    recipesToAdd.push(Object.assign({}, r, { id: assignedId }));
+  });
+  var currentByRecipe = new Map();
+  state.photos.forEach(function (p) {
+    var list = currentByRecipe.get(p.recipeId) || [];
+    list.push({ size: p.blob.size, mimeType: p.mimeType });
+    currentByRecipe.set(p.recipeId, list);
+  });
+  var photosToAdd = [];
+  data.photos.forEach(function (p) {
+    var recipeId = recipeIdMap.get(p.recipeId);
+    if (recipeId === undefined) return;
+    if (matchedRecipeIds.has(recipeId)) {
+      var held = currentByRecipe.get(recipeId) || [];
+      var index = held.findIndex(function (h) { return h.size === p.size && h.mimeType === p.mimeType; });
+      if (index >= 0) { held.splice(index, 1); return; }
+    }
+    photosToAdd.push({ photo: p, recipeId: recipeId });
+  });
+  return { recipesToAdd: recipesToAdd, photosToAdd: photosToAdd };
+}
+function extractChecked(zip, prefix, file, expectedSize) {
+  var entry = zip.entries.get(prefix + file);
+  if (!entry) throw new Error("バックアップ内の写真が足りません(" + file + ")");
+  return zip.extract(entry).then(function (blob) {
+    if (expectedSize !== null && expectedSize !== undefined && blob.size !== expectedSize) {
+      throw new Error("バックアップ内の写真が壊れています(" + file + ")。今のレシピはそのままです");
+    }
+    return blob;
+  });
+}
+function runRestore(sheet) {
+  var manifest = sheet.manifest, data = manifest.data, zip = sheet.zip, prefix = sheet.prefix;
+  sheetState = { kind: "progress", title: "復元", message: "写真を読み取っています…", done: 0, total: 0 };
+  renderOverlay();
+  var work;
+  if (sheet.mode === "overwrite") {
+    var total = data.photos.length + (data.appearance && data.appearance.photoFile ? 1 : 0);
+    sheetState.total = total; renderOverlay();
+    var photos = [];
+    var chain = Promise.resolve();
+    data.photos.forEach(function (p) {
+      chain = chain.then(function () {
+        return extractChecked(zip, prefix, p.file, p.size).then(function (blob) {
+          photos.push({ id: p.id, recipeId: p.recipeId, blob: blob, thumb: null, mimeType: p.mimeType, size: blob.size, createdAt: p.createdAt });
+          sheetState.done++; renderOverlay();
+        });
+      });
+    });
+    work = chain.then(function () {
+      var appearance = null;
+      if (data.appearance) {
+        appearance = normalizeAppearance({
+          backgroundKind: data.appearance.backgroundKind,
+          backgroundColor: data.appearance.backgroundColor,
+          font: data.appearance.font,
+          photoOverlay: data.appearance.photoOverlay,
+          colorMode: data.appearance.colorMode || "system",
+          photoBlob: null, photoMimeType: null
+        });
+        if (data.appearance.photoFile) {
+          return extractChecked(zip, prefix, data.appearance.photoFile, data.appearance.photoSize).then(function (blob) {
+            appearance.photoBlob = blob;
+            appearance.photoMimeType = data.appearance.photoMimeType;
+            sheetState.done++; renderOverlay();
+            return { photos: photos, appearance: appearance };
+          });
+        }
+      }
+      return { photos: photos, appearance: appearance };
+    }).then(function (result) {
+      var recipes = data.recipes.map(function (r) { return Object.assign({}, r); });
+      return replaceAll(recipes, result.photos, result.appearance).then(function () {
+        state.recipes = recipes;
+        state.photos = result.photos;
+        if (result.appearance) {
+          state.appearance = result.appearance;
+          if (bgPhotoUrl) { URL.revokeObjectURL(bgPhotoUrl); bgPhotoUrl = null; }
+          applyAppearance();
+        }
+        return { recipesAdded: recipes.length, photosAdded: result.photos.length, overwrite: true };
+      });
+    });
+  } else {
+    var plan = planMerge(data);
+    sheetState.total = plan.photosToAdd.length; renderOverlay();
+    var newPhotos = [];
+    var maxPhotoId = state.photos.reduce(function (m, p) { return Math.max(m, p.id); }, 0);
+    var chain2 = Promise.resolve();
+    plan.photosToAdd.forEach(function (item, i) {
+      chain2 = chain2.then(function () {
+        return extractChecked(zip, prefix, item.photo.file, item.photo.size).then(function (blob) {
+          newPhotos.push({
+            id: maxPhotoId + i + 1, recipeId: item.recipeId, blob: blob, thumb: null,
+            mimeType: item.photo.mimeType, size: blob.size, createdAt: item.photo.createdAt
+          });
+          sheetState.done++; renderOverlay();
+        });
+      });
+    });
+    work = chain2.then(function () {
+      return addRows(plan.recipesToAdd, newPhotos).then(function () {
+        state.recipes = state.recipes.concat(plan.recipesToAdd).sort(function (a, b) { return a.id - b.id; });
+        state.photos = state.photos.concat(newPhotos).sort(function (a, b) { return a.recipeId - b.recipeId || a.id - b.id; });
+        return { recipesAdded: plan.recipesToAdd.length, photosAdded: newPhotos.length, overwrite: false };
+      });
+    });
+  }
+  return work.then(function (result) {
+    refreshPhotoUrls();
+    state.view = { kind: "list" };
+    state.query = ""; state.selectedIngredients = [];
+    sheetState = {
+      kind: "done", title: "復元",
+      message: result.overwrite
+        ? "バックアップの内容に置き換えました。" + countsText(state.recipes.length, state.photos.length) + "です"
+        : "レシピ" + result.recipesAdded + "件・写真" + result.photosAdded + "枚を追加しました。今は" + countsText(state.recipes.length, state.photos.length) + "です"
+    };
+    render();
+    fillMissingThumbs();
+  }).catch(function (e) {
+    sheetState = { kind: "error", title: "復元", message: e && e.message ? e.message : "復元できませんでした" };
+    renderOverlay();
+  });
+}
+function fillMissingThumbs() {
+  var missing = state.photos.filter(function (p) { return !p.thumb; });
+  var chain = Promise.resolve();
+  missing.forEach(function (photo) {
+    chain = chain.then(function () {
+      return makeThumb(photo.blob).then(function (thumb) {
+        if (!thumb) return;
+        photo.thumb = thumb;
+        var entry = photoUrls.get(photo.id);
+        if (entry && !entry.thumbUrl) entry.thumbUrl = URL.createObjectURL(thumb);
+        return putPhoto(photo).catch(function () {});
+      });
+    });
+  });
+  chain.then(function () { if (state.view.kind === "list") render(); });
+}
+document.getElementById("restore-file").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  sheetState = { kind: "progress", title: "復元", message: "バックアップを確認しています…", done: 0, total: 0 };
+  render();
+  openZip(file).then(function (zip) {
+    var manifestName = null;
+    zip.entries.forEach(function (entry, name) {
+      if (name === "backup.json" || name.endsWith("/backup.json")) manifestName = name;
+    });
+    if (!manifestName) throw new Error("レシピのバックアップZIPではありません(backup.jsonがありません)");
+    var prefix = manifestName.slice(0, manifestName.length - "backup.json".length);
+    return zip.extract(zip.entries.get(manifestName)).then(function (blob) { return blob.text(); })
+      .then(function (text) {
+        var manifest = JSON.parse(text);
+        var data = validateManifest(manifest);
+        var images = data.photos.map(function (p) { return p.file; });
+        if (data.appearance && data.appearance.photoFile) images.push(data.appearance.photoFile);
+        images.forEach(function (f) {
+          if (!zip.entries.has(prefix + f)) throw new Error("バックアップ内の写真が足りません(" + f + ")");
+        });
+        var plan = planMerge(data);
+        sheetState = {
+          kind: "restore-confirm", manifest: manifest, zip: zip, prefix: prefix, mode: "merge",
+          mergeRecipesToAdd: plan.recipesToAdd.length, mergePhotosToAdd: plan.photosToAdd.length
+        };
+        render();
+      });
+  }).catch(function (err) {
+    sheetState = { kind: "error", title: "復元", message: err && err.message ? err.message : "復元できませんでした" };
+    render();
+  });
+});
+
+/* ================================ sheets ================================= */
+var sheetState = null;
+function closeSheet() { sheetState = null; render(); }
+function openBackupSheet() {
+  sheetState = { kind: "backup-confirm" };
+}
+function openAppearanceSheet() {
+  sheetState = { kind: "appearance" };
+}
+function renderSheet() {
+  var s = sheetState;
+  var inner = "";
+  if (s.kind === "appearance") inner = renderAppearanceSheet();
+  else if (s.kind === "backup-confirm") {
+    inner = '<h3>バックアップ</h3>'
+      + '<p>' + countsText(state.recipes.length, state.photos.length) + 'と見た目を、写真も含めて1つのZIPにまとめます。</p>'
+      + '<div class="sheet-actions"><button type="button" class="btn-quiet" data-sheet="close">やめる</button>'
+      + '<button type="button" class="btn-primary" data-sheet="make-backup">バックアップを作る</button></div>';
+  } else if (s.kind === "backup-ready") {
+    inner = '<h3>バックアップ</h3>'
+      + '<p>バックアップができました(' + formatBytes(s.file.size) + ')。</p>'
+      + (s.note ? '<p class="dim">' + esc(s.note) + '</p>' : '')
+      + '<div class="sheet-actions"><button type="button" class="btn-quiet" data-sheet="close">やめる</button>'
+      + '<button type="button" class="btn-primary" data-sheet="save-backup"' + (s.saving ? " disabled" : "") + '>' + (s.saving ? "保存しています…" : "保存する") + '</button></div>';
+  } else if (s.kind === "restore-confirm") {
+    var data = s.manifest.data;
+    inner = '<h3>復元</h3>'
+      + '<p>' + esc(formatDateTime(s.manifest.exportedAt)) + 'のバックアップ(' + countsText(data.recipes.length, data.photos.length) + ')です。今は' + countsText(state.recipes.length, state.photos.length) + 'です。</p>'
+      + '<label class="mode-option"><input type="radio" name="restore-mode" value="merge"' + (s.mode === "merge" ? " checked" : "") + '>'
+      + '<span><span class="t">足りない分だけ追加</span><span class="d">今あるレシピはそのまま、レシピ' + s.mergeRecipesToAdd + '件・写真' + s.mergePhotosToAdd + '枚を追加します' + (data.appearance ? "(見た目は今のままです)" : "") + '</span></span></label>'
+      + '<label class="mode-option"><input type="radio" name="restore-mode" value="overwrite"' + (s.mode === "overwrite" ? " checked" : "") + '>'
+      + '<span><span class="t">上書きして復元</span><span class="d">今のレシピを全部消して、バックアップの内容に置き換えます' + (data.appearance ? "(見た目もバックアップのものに戻ります)" : "") + '</span></span></label>'
+      + '<div class="sheet-actions"><button type="button" class="btn-quiet" data-sheet="close">やめる</button>'
+      + '<button type="button" class="btn-primary" data-sheet="run-restore">復元する</button></div>';
+  } else if (s.kind === "progress") {
+    var pct = s.total > 0 ? Math.round((s.done / s.total) * 100) : 0;
+    inner = '<h3>' + esc(s.title) + '</h3><p>' + esc(s.message)
+      + (s.total > 0 ? " " + s.done + "/" + s.total + "枚" : "") + '</p>'
+      + (s.total > 0 ? '<div class="progress"><div style="width:' + pct + '%"></div></div>' : '');
+  } else if (s.kind === "done") {
+    inner = '<h3>' + esc(s.title) + '</h3><p>' + esc(s.message) + '</p>'
+      + '<div class="sheet-actions"><button type="button" class="btn-primary" data-sheet="close">閉じる</button></div>';
+  } else if (s.kind === "error") {
+    inner = '<h3>' + esc(s.title) + '</h3><p role="alert" style="font-weight:700;color:var(--danger)">' + esc(s.message) + '</p>'
+      + '<div class="sheet-actions"><button type="button" class="btn-primary" data-sheet="close">閉じる</button></div>';
+  }
+  return '<div class="sheet-scrim" id="sheet-scrim"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
+}
+function renderAppearanceSheet() {
+  var a = state.appearance;
+  var html = '<div class="appear"><h3>見た目の設定</h3>';
+  html += '<h4>明るさ</h4><div class="seg-row">'
+    + [{ id: "light", label: "明るい" }, { id: "dark", label: "ダーク" }, { id: "system", label: "システム" }].map(function (o) {
+        return '<button type="button" class="seg" data-color-mode="' + o.id + '" aria-pressed="' + (a.colorMode === o.id) + '">' + o.label + '</button>';
+      }).join("")
+    + '</div>';
+  html += '<h4>背景色</h4><div class="swatch-row">'
+    + '<button type="button" class="swatch" data-bg="default" aria-label="背景色 標準" aria-pressed="' + (a.backgroundKind === "default") + '" style="background:linear-gradient(135deg,#f4f6f7 50%,#1a262e 50%)"></button>'
+    + COLOR_PRESETS.map(function (preset) {
+        return '<button type="button" class="swatch" data-bg="' + preset.value + '" aria-label="背景色 ' + esc(preset.label) + '" aria-pressed="' + (a.backgroundKind === "color" && a.backgroundColor === preset.value) + '" style="background:' + preset.value + '"></button>';
+      }).join("")
+    + '<span class="swatch" style="background:conic-gradient(#e57373,#ffb74d,#fff176,#81c784,#64b5f6,#ba68c8,#e57373)" aria-label="背景色を自由に選ぶ">'
+    + '<input type="color" id="bg-color-input" aria-label="背景色を自由に選ぶ" value="' + esc(a.backgroundColor || "#5b7e91") + '"></span>'
+    + '</div>';
+  html += '<h4>背景写真</h4>';
+  if (a.photoBlob) {
+    if (!bgPhotoUrl) bgPhotoUrl = URL.createObjectURL(a.photoBlob);
+    html += '<div class="bg-preview"><img src="' + bgPhotoUrl + '" alt="今の背景写真"></div>'
+      + '<label class="dim" for="bg-overlay" style="display:block;margin-top:12px">写真の暗さ(' + a.photoOverlay + ')</label>'
+      + '<input type="range" id="bg-overlay" min="0" max="80" step="1" value="' + a.photoOverlay + '" aria-label="背景写真の暗さ">'
+      + '<div class="row-gap">'
+      + (a.backgroundKind !== "photo"
+          ? '<button type="button" class="pill-btn" data-sheet="use-bg-photo">背景に使う</button>'
+          : '<span class="saved-note" style="color:var(--dim)">背景に使っています</span>')
+      + '<button type="button" class="pill-btn danger" data-sheet="delete-bg-photo">写真を削除</button>'
+      + '</div>';
+  } else {
+    html += '<div class="row-gap"><button type="button" class="pill-btn" data-sheet="pick-bg-photo">写真を選ぶ</button></div>';
+  }
+  html += '<h4>フォント</h4><div class="font-list">'
+    + FONT_OPTIONS.map(function (font) {
+        return '<button type="button" class="font-opt" data-font="' + font.id + '" aria-pressed="' + (a.font === font.id) + '" style="font-family:' + esc(font.stack) + '">'
+          + '<span>' + esc(font.label) + '</span><span class="sample">あいうえお 123</span></button>';
+      }).join("")
+    + '</div>';
+  html += '<div class="sheet-actions"><button type="button" class="btn-primary" data-sheet="close">閉じる</button></div></div>';
+  return html;
+}
+function bindSheet() {
+  var scrim = document.getElementById("sheet-scrim");
+  if (scrim) scrim.addEventListener("click", function (e) {
+    if (e.target === e.currentTarget && sheetState && sheetState.kind !== "progress") closeSheet();
+  });
+  overlayEl.querySelectorAll("[data-sheet]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var action = btn.getAttribute("data-sheet");
+      if (action === "close") closeSheet();
+      else if (action === "make-backup") {
+        sheetState = { kind: "progress", title: "バックアップ", message: "バックアップを作っています…", done: 0, total: 0 };
+        renderOverlay();
+        makeBackupFile().then(function (file) {
+          sheetState = { kind: "backup-ready", file: file, note: null, saving: false };
+          renderOverlay();
+        }).catch(function (e) {
+          sheetState = { kind: "error", title: "バックアップ", message: e && e.message ? e.message : "バックアップを作れませんでした" };
+          renderOverlay();
+        });
+      } else if (action === "save-backup") {
+        var sheet = sheetState;
+        sheet.saving = true; renderOverlay();
+        deliverZipFile(sheet.file).then(function (result) {
+          if (result === "cancelled") { sheet.saving = false; renderOverlay(); return; }
+          if (result === "attempted") {
+            sheet.saving = false;
+            sheet.note = "保存を始めました。ファイルが見つからないときは、もう一度「保存する」を押してください";
+            renderOverlay();
+            return;
+          }
+          sheetState = { kind: "done", title: "バックアップ", message: "バックアップを保存しました(" + sheet.file.name + ")" };
+          renderOverlay();
+        }).catch(function (e) {
+          sheet.saving = false;
+          sheet.note = e && e.message ? e.message : "保存できませんでした。もう一度試してください";
+          renderOverlay();
+        });
+      } else if (action === "run-restore") {
+        runRestore(sheetState);
+      } else if (action === "pick-bg-photo") {
+        document.getElementById("bg-file").click();
+      } else if (action === "use-bg-photo") {
+        state.appearance.backgroundKind = "photo";
+        saveAppearance(); renderOverlay();
+      } else if (action === "delete-bg-photo") {
+        openConfirm("この写真を削除しますか？", "削除", function () {
+          state.appearance.photoBlob = null;
+          state.appearance.photoMimeType = null;
+          if (state.appearance.backgroundKind === "photo") state.appearance.backgroundKind = "default";
+          if (bgPhotoUrl) { URL.revokeObjectURL(bgPhotoUrl); bgPhotoUrl = null; }
+          saveAppearance(); renderOverlay();
+        });
+      }
+    });
+  });
+  overlayEl.querySelectorAll('input[name="restore-mode"]').forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (sheetState && sheetState.kind === "restore-confirm") sheetState.mode = radio.value;
+    });
+  });
+  overlayEl.querySelectorAll("[data-color-mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.appearance.colorMode = btn.getAttribute("data-color-mode");
+      saveAppearance(); renderOverlay();
+    });
+  });
+  overlayEl.querySelectorAll("[data-bg]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var value = btn.getAttribute("data-bg");
+      if (value === "default") {
+        state.appearance.backgroundKind = "default";
+        state.appearance.backgroundColor = null;
+      } else {
+        state.appearance.backgroundKind = "color";
+        state.appearance.backgroundColor = value;
+      }
+      saveAppearance(); renderOverlay();
+    });
+  });
+  var colorInput = document.getElementById("bg-color-input");
+  if (colorInput) colorInput.addEventListener("input", function () {
+    state.appearance.backgroundKind = "color";
+    state.appearance.backgroundColor = colorInput.value;
+    applyAppearance();
+  });
+  if (colorInput) colorInput.addEventListener("change", function () {
+    saveAppearance(); renderOverlay();
+  });
+  var overlayRange = document.getElementById("bg-overlay");
+  if (overlayRange) overlayRange.addEventListener("input", function () {
+    state.appearance.photoOverlay = Number(overlayRange.value);
+    applyAppearance();
+  });
+  if (overlayRange) overlayRange.addEventListener("change", function () {
+    saveAppearance(); renderOverlay();
+  });
+  overlayEl.querySelectorAll("[data-font]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.appearance.font = btn.getAttribute("data-font");
+      saveAppearance(); renderOverlay();
+    });
+  });
+}
+document.getElementById("bg-file").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  decodeImage(file).then(function (img) {
+    return imageToJpegBlob(img, 2048, 0.85);
+  }).then(function (blob) {
+    if (blob.size > 6000000) throw new Error("写真が大きすぎます。別の写真を選んでください");
+    state.appearance.photoBlob = blob;
+    state.appearance.photoMimeType = "image/jpeg";
+    state.appearance.backgroundKind = "photo";
+    if (bgPhotoUrl) { URL.revokeObjectURL(bgPhotoUrl); bgPhotoUrl = null; }
+    return saveAppearance();
+  }).then(function () {
+    renderOverlay();
+  }).catch(function (err) {
+    sheetState = { kind: "error", title: "見た目", message: err && err.message ? err.message : "背景写真を保存できませんでした" };
+    renderOverlay();
+  });
+});
+
+/* ================================= init ================================== */
+applyAppearance();
+render();
+loadAll().then(function () {
+  state.loaded = true;
+  applyAppearance();
+  render();
+  fillMissingThumbs();
+}).catch(function (e) {
+  state.loaded = true;
+  state.loadError = "読み込めませんでした" + (e && e.message ? "(" + e.message + ")" : "");
+  render();
+});
+</script>
+</body>
+</html>

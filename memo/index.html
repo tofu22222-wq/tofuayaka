@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235b7e91'/%3E%3Crect x='22' y='18' width='56' height='64' rx='8' fill='white'/%3E%3Cpath d='M34 38h32M34 52h32M34 66h20' stroke='%235b7e91' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>メモ帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Shippori+Mincho:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef2f4; --surface:#ffffff; --surface-alt:#dfe7eb; --text:#22303a; --dim:#68798a;
+  --border:#c3d0d7; --accent:#5b7e91; --accent-strong:#496574; --accent-deep:#496574;
+  --accent-soft:#dbe4e9; --on-accent:#ffffff; --band:#5b7e91; --on-band:#ffffff;
+  --on-band-dim:rgba(255,255,255,.65); --pin:#b5546d; --danger:#c0453a; --on-danger:#ffffff;
+  --memo-blue:#5b7e91; --memo-red:#a84a3f; --memo-green:#527a52; --memo-purple:#7d6a91;
+  --card-bg:var(--surface); --on-bg:var(--text); --on-bg-dim:var(--dim);
+  --card-shadow:0 1px 3px rgba(34,48,58,.06),0 8px 24px rgba(34,48,58,.07);
+  --card-shadow-drag:0 14px 34px rgba(34,48,58,.3);
+  --font-sans:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#131c23; --surface:#1e2a33; --surface-alt:#2a3944; --text:#e8eff3; --dim:#9db0bd;
+    --border:#3a4c59; --accent-strong:#a9c4d2; --accent-deep:#3d5766; --accent-soft:#2c3e4a;
+    --pin:#d98aa0; --danger:#d1604f; --memo-blue:#93b8c9; --memo-red:#e08a7d;
+    --memo-green:#93bd93; --memo-purple:#b7a3cc;
+    --card-shadow:0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.4);
+    --card-shadow-drag:0 14px 34px rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+body *{font-family:var(--font-sans)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;min-height:2rem}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent-deep)}
+.float-card{box-shadow:var(--card-shadow)}
+.wrap{max-width:48rem;margin:0 auto}
+header.band-wrap{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0}
+.band{border-radius:20px;background:var(--band);color:var(--on-band);padding:12px 12px 8px}
+.band.editor-band{padding:0}
+.band-row{display:flex;align-items:center;gap:8px}
+.search-box{position:relative;flex:1;min-width:0}
+.search-box .s-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);display:flex;pointer-events:none}
+.search-box input{width:100%;height:39px;border:0;border-radius:999px;background:var(--surface);color:var(--text);padding:0 36px;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.08);outline:none;appearance:none;-webkit-appearance:none}
+.search-box input::placeholder{color:var(--dim)}
+.search-box input::-webkit-search-cancel-button{display:none}
+.search-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:999px;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.circle-btn{width:38px;height:38px;flex-shrink:0;border-radius:999px;background:var(--surface);color:var(--accent-strong);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.circle-btn:active{opacity:.8}
+.gear-wrap{position:relative;z-index:40;flex-shrink:0}
+.gear-btn{box-shadow:0 4px 10px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
+.gear-btn.open{background:var(--accent-deep);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.menu{position:absolute;top:calc(100% + 10px);right:0;width:256px;border-radius:20px;background:var(--surface);color:var(--text);padding:6px 0;overflow:hidden}
+.menu button{display:flex;width:100%;align-items:center;gap:12px;padding:10px 16px;text-align:left}
+.menu button:active{background:var(--accent-soft)}
+.menu .m-icon{color:var(--accent-deep);display:flex;flex-shrink:0}
+.menu .m-title{display:block;font-weight:700}
+.menu .m-sub{display:block;font-size:13px;color:var(--dim)}
+.menu-backdrop{position:fixed;inset:0;z-index:15;background:transparent;cursor:default}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab-row{margin-top:8px;display:flex;align-items:flex-end;gap:8px;min-height:44px}
+.memo-tab{flex-shrink:0;border-bottom:3px solid transparent;padding:4px 12px 8px;font-size:15px;white-space:nowrap;color:var(--on-band-dim);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.memo-tab.active{border-bottom-color:var(--on-band);font-weight:700;color:var(--on-band)}
+.tab-ghost{position:fixed;z-index:50;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--accent-deep);color:#fff;font-weight:700;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.3);pointer-events:none}
+main.list{padding-bottom:176px;position:relative}
+.memo-list{display:flex;flex-direction:column;gap:10px;padding:12px 12px 0}
+.memo-row{border-radius:16px;background:var(--card-bg);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.memo-row *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.memo-row:active{background:var(--accent-soft)}
+.memo-row.drag-source{opacity:.35}
+.memo-row-inner{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.memo-row-main{flex:1;min-width:0}
+.memo-date{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.3;color:var(--dim);margin:0}
+.memo-date .pin{color:var(--pin);display:flex;flex-shrink:0}
+.memo-line{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memo-thumb{position:relative;width:44px;height:44px;flex-shrink:0;border-radius:8px;overflow:hidden}
+.memo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.memo-thumb .extra{position:absolute;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0 4px}
+.drag-spacer{border-radius:16px;background:var(--accent-soft)}
+.drag-ghost{position:fixed;z-index:50;border-radius:16px;background:var(--surface);box-shadow:var(--card-shadow-drag);pointer-events:none;user-select:none;-webkit-user-select:none}
+.empty-card{margin:12px;border-radius:16px;background:var(--card-bg);padding:64px 16px;text-align:center;font-size:13px;color:var(--dim)}
+.fab{position:fixed;z-index:30;width:56px;height:56px;border-radius:999px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.25);bottom:max(4.75rem,calc(env(safe-area-inset-bottom,0px) + 3.5rem),calc(var(--bottom-padding,0px) + 3.5rem));right:max(1.25rem,calc((100% - 48rem)/2 - 3.5rem))}
+.fab:active{background:var(--accent-deep);color:#fff}
+.bg-photo{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bg-photo .shade{position:absolute;inset:0;background:#000}
+.page{position:relative;min-height:100dvh}
+.page.has-photo{background:transparent}
+/* editor */
+.editor-head{display:flex;align-items:center;gap:4px;padding:8px}
+.icon-btn{width:40px;height:40px;flex-shrink:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:inherit}
+.icon-btn:active{background:rgba(0,0,0,.1)}
+.cat-select{max-width:8rem;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#22303a;padding:4px 12px;font-size:13px;color-scheme:light;text-overflow:ellipsis}
+.format-toggle{display:flex;align-items:center;gap:4px;border-radius:999px;background:rgba(255,255,255,.95);color:#22303a;padding:4px 12px;font-size:13px;flex-shrink:0}
+.format-toggle .chev{display:flex;transition:transform .2s}
+.format-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.toolbar{padding:0 16px 12px;display:flex;flex-direction:column;gap:12px}
+.toolbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.toolbar-label{width:4.5rem;flex-shrink:0;font-size:13px;opacity:.9}
+.seg{display:flex;overflow:hidden;border-radius:999px;border:1px solid rgba(0,0,0,.25)}
+.seg button{min-width:44px;padding:6px 12px;font-size:13px;color:var(--on-band)}
+.seg button.active{background:var(--surface);font-weight:700;color:var(--text)}
+.color-dots{display:flex;align-items:center;gap:8px}
+.color-dot{width:36px;height:36px;border-radius:999px;border:2px solid rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.color-dot.active{border-color:var(--on-band);box-shadow:0 0 0 2px var(--band),0 0 0 4px var(--on-band)}
+.color-dot .tick{width:16px;height:16px;border-radius:999px;background:rgba(255,255,255,.9);color:#22303a;display:flex;align-items:center;justify-content:center}
+.editor-card{position:relative;margin:12px auto calc(env(safe-area-inset-bottom,0px) + 84px);width:calc(100% - 24px);max-width:calc(48rem - 24px);border-radius:24px;background:var(--card-bg);padding:16px 16px 20px;min-height:60dvh}
+.editor-date{font-size:11px;line-height:1.3;color:var(--dim);margin:0}
+.body-box{margin-top:8px;min-height:40dvh;width:100%;border-radius:12px;background:var(--bg);padding:8px 12px;word-break:break-word;white-space:pre-wrap}
+.body-view{font-size:14px;line-height:1.55;cursor:text}
+.body-edit{position:relative}
+.body-edit .editable{min-height:40dvh;width:100%;border-radius:12px;background:var(--bg);padding:8px 12px;font-size:15px;line-height:1.2;word-break:break-word;white-space:pre-wrap;outline:2px solid transparent;outline-offset:0;user-select:text;-webkit-user-select:text}
+.body-edit .editable:focus{outline-color:var(--memo-blue)}
+.body-placeholder{position:absolute;top:8px;left:12px;font-size:15px;line-height:1.2;color:var(--dim);pointer-events:none}
+.body-view .dim{color:var(--dim)}
+.photo-area{padding-top:12px}
+.photo-head{margin-bottom:8px;display:flex;min-height:36px;align-items:center;justify-content:space-between;gap:8px}
+.photo-head .count{font-size:13px;color:var(--dim)}
+.pill-btn{border-radius:999px;background:var(--accent-soft);padding:6px 16px;font-size:13px;color:var(--text)}
+.pill-btn.danger{background:var(--danger);color:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+.pill-btn:disabled{opacity:.4}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.photo-tile{position:relative}
+.photo-tile>button{display:block;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;padding:0}
+.photo-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-tile.selected>button{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.photo-tile.selected img{opacity:.8}
+.photo-check{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.35);color:transparent;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.photo-tile.selected .photo-check{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.add-photo-tile{aspect-ratio:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:2px dashed var(--border);background:color-mix(in srgb,var(--accent-soft) 40%,transparent);color:var(--dim);font-size:11px}
+.add-photo-btn{display:flex;align-items:center;gap:8px;border-radius:999px;background:var(--accent-soft);padding:8px 16px;font-size:13px;color:var(--dim)}
+.error-text{margin-top:8px;font-size:13px;color:var(--danger)}
+/* dialogs / sheets */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+@media(min-width:640px){.overlay{align-items:center}}
+.sheet{width:100%;max-width:24rem;border-radius:24px 24px 0 0;background:var(--surface);color:var(--text);padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 84px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+@media(min-width:640px){.sheet{border-radius:24px;padding-bottom:20px}}
+.sheet h2,.sheet .sheet-title{font-size:17px;font-weight:700;margin:0}
+.sheet .sub{font-size:13px;color:var(--dim);margin-top:8px}
+.btn-row{margin-top:20px;display:flex;gap:12px}
+.btn{flex:1;border-radius:999px;padding:10px 20px;font-size:13px;text-align:center;text-decoration:none}
+.btn.quiet{background:var(--accent-soft);color:var(--text)}
+.btn.primary{background:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.danger{background:var(--danger);color:#fff;font-weight:700}
+.btn:disabled{opacity:.5}
+.btn.auto{flex:none}
+.text-input{width:100%;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);padding:8px 12px;font-size:15px;outline:none}
+.text-input:focus{box-shadow:inset 0 0 0 2px var(--memo-blue)}
+.cat-sheet{max-width:28rem;display:flex;flex-direction:column;max-height:85dvh;padding:0}
+.cat-sheet .cat-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.cat-list{flex:1;overflow-y:auto;padding:0 20px}
+.cat-row{display:flex;align-items:center;gap:8px;padding:10px 0}
+.cat-row .cat-name{flex:1;min-width:0;text-align:left;font-size:15px;padding:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-row .cat-count{margin-left:8px;font-size:13px;color:var(--dim)}
+.cat-row .row-btn{width:40px;height:40px;flex-shrink:0;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.cat-row .row-btn:active{background:var(--accent-soft)}
+.cat-row .row-btn.del{color:var(--danger)}
+.cat-row .row-btn:disabled{opacity:.3}
+.cat-row .row-btn.save{background:var(--accent);color:var(--on-accent)}
+.cat-row .row-btn.cancel{background:var(--accent-soft)}
+.cat-foot{flex-shrink:0;padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 84px)}
+@media(min-width:640px){.cat-foot{padding-bottom:20px}}
+.cat-add{display:flex;align-items:center;gap:8px}
+.cat-add .text-input{flex:1;min-width:0}
+.cat-add .btn{flex:none;padding:8px 16px}
+.form-error{padding-top:8px;font-size:13px;color:var(--danger)}
+/* appearance */
+.appear-sheet{max-width:520px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 80px)}
+@media(min-width:640px){.appear-sheet{border-radius:20px;padding-bottom:20px}}
+.appear-head{display:flex;align-items:center}
+.appear-head .close{margin-left:auto;width:40px;height:40px;border-radius:999px;font-size:24px;line-height:1;color:var(--dim)}
+.appear-sheet h3{margin:20px 0 0;font-size:15px}
+.appear-sheet .note{padding-top:4px;font-size:13px;color:var(--dim)}
+.mode-grid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode-grid button{border-radius:14px;padding:12px 8px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--accent-soft)}
+.mode-grid button.active{background:var(--accent);color:var(--on-accent)}
+.swatch-grid{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;background:var(--accent-soft);padding:8px 4px;font-size:11px;cursor:pointer}
+.swatch .dot{width:36px;height:36px;border-radius:999px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.swatch.active .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent-strong)}
+.bgphoto-row{margin-top:8px;display:flex;align-items:center;gap:12px}
+.bgphoto-thumb{width:56px;height:56px;flex-shrink:0;border-radius:14px;object-fit:cover}
+.bgphoto-empty{width:56px;height:56px;flex-shrink:0;border-radius:14px;background:var(--accent-soft);color:var(--dim);display:flex;align-items:center;justify-content:center}
+.bgphoto-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bgphoto-btns .btn{flex:none}
+.link-danger{border-radius:999px;padding:10px 20px;font-weight:700;color:var(--danger)}
+.overlay-slider{margin-top:12px}
+.overlay-slider label{font-size:13px;color:var(--dim)}
+.overlay-slider input{margin-top:4px;width:100%;accent-color:var(--accent-strong)}
+.font-list{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.font-row{display:flex;flex-direction:column;align-items:flex-start;gap:0;border-radius:14px;padding:10px 16px;text-align:left;background:var(--accent-soft)}
+.font-row.active{background:var(--accent);color:var(--on-accent)}
+.font-row .f-label{font-size:13px;line-height:1.35;font-weight:700}
+.font-row .f-sample{font-size:15px;line-height:1.35}
+.appear-foot{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.appear-foot .btn{flex:none}
+/* backup sheet */
+.backup-sheet{max-width:28rem}
+.backup-sheet p{margin:12px 0 0}
+.progress{margin-top:16px;height:8px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.progress>div{height:100%;background:var(--accent);border-radius:999px;transition:width .2s}
+.restore-opt{display:flex;cursor:pointer;align-items:flex-start;gap:12px;border-radius:14px;background:var(--accent-soft);padding:12px 16px;margin-top:8px}
+.restore-opt input{margin-top:4px;width:20px;height:20px;flex-shrink:0;accent-color:var(--accent-strong)}
+.restore-opt .r-title{display:block;font-weight:700}
+.restore-opt .r-sub{display:block;font-size:13px;color:var(--dim)}
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.9);padding:16px;touch-action:none}
+.lightbox .frame{display:flex;align-items:center;justify-content:center;touch-action:none}
+.lightbox img{max-height:calc(100dvh - 2rem);max-width:calc(100vw - 2rem);object-fit:contain;user-select:none;-webkit-user-drag:none}
+.lb-btn{position:absolute;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center}
+.lb-prev{top:50%;left:12px;transform:translateY(-50%)}
+.lb-next{top:50%;right:12px;transform:translateY(-50%)}
+.lb-close{top:16px;right:16px}
+.lb-del{position:absolute;top:16px;right:72px;height:44px;border-radius:999px;background:var(--danger);color:#fff;padding:0 16px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lb-confirm{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:24px}
+.lb-confirm .box{width:100%;max-width:20rem;border-radius:24px;background:var(--surface);color:var(--text);padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* メモ帳 GitHub版:1ファイルで動くメモ帳。データはこのブラウザの
+   IndexedDBに保存され、バックアップZIP(今のメモ帳スペースと同じ形式)の
+   出し入れができる。 */
+const $app = document.getElementById("app");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const formatWhen = (ts) => { const d = new Date(ts); return d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+function memoTitle(body){ for (const line of body.split("\n")){ const t = line.trim(); if (t) return t; } return "新規メモ"; }
+function memoPreview(body){
+  const lines = body.split("\n");
+  const ti = lines.findIndex((l) => l.trim());
+  if (ti < 0) return "";
+  return lines.slice(ti+1).map((l) => l.trim()).filter(Boolean).join(" ");
+}
+const ICONS = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  pin:'<path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3H7l3-7-1-7z"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  close:'<path d="M18 6 6 18M6 6l12 12"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'
+};
+const icon = (name, size, filled) => '<svg width="' + (size||20) + '" height="' + (size||20) + '" viewBox="0 0 24 24" fill="' + (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
+
+/* ---------- IndexedDB ---------- */
+let dbPromise = null;
+function openDb(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open("memozhang-github", 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      db.createObjectStore("categories", { keyPath: "id" });
+      db.createObjectStore("memos", { keyPath: "id" });
+      db.createObjectStore("photos", { keyPath: "id" });
+      db.createObjectStore("kv", { keyPath: "key" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+function tx(storeNames, mode, fn){
+  return openDb().then((db) => new Promise((resolve, reject) => {
+    const t = db.transaction(storeNames, mode);
+    const stores = {};
+    for (const n of [].concat(storeNames)) stores[n] = t.objectStore(n);
+    let result;
+    Promise.resolve(fn(stores)).then((r) => { result = r; }, reject);
+    t.oncomplete = () => resolve(result);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error("保存できませんでした"));
+  }));
+}
+const reqP = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+const getAll = (store) => tx(store, "readonly", (s) => reqP(s[store].getAll()));
+const putOne = (store, value) => tx(store, "readwrite", (s) => reqP(s[store].put(value)));
+const delOne = (store, id) => tx(store, "readwrite", (s) => reqP(s[store].delete(id)));
+
+/* ---------- state ---------- */
+const DEFAULT_APPEARANCE = { backgroundKind:"default", backgroundColor:null, font:"biz", photoOverlay:30, colorMode:"system", bgBlob:null, bgMime:null };
+const state = {
+  categories: [], memos: [], photos: [], appearance: { ...DEFAULT_APPEARANCE },
+  scopeSel: null, search: "", openMemoId: null,
+  menuOpen: false, managingCategories: false, renamingCatId: null, appearanceOpen: false,
+  backupSheet: null, loadError: false, loaded: false
+};
+const objectUrls = new Map();
+function blobUrl(key, blob){
+  if (!blob) return "";
+  const prev = objectUrls.get(key);
+  if (prev && prev.blob === blob) return prev.url;
+  if (prev) URL.revokeObjectURL(prev.url);
+  const url = URL.createObjectURL(blob);
+  objectUrls.set(key, { blob, url });
+  return url;
+}
+const sortedCategories = () => [...state.categories].sort((a,b) => a.sortOrder - b.sortOrder || a.id - b.id);
+function currentScope(){
+  const cats = sortedCategories();
+  if (state.scopeSel != null && cats.some((c) => c.id === state.scopeSel)) return state.scopeSel;
+  return cats[0] ? cats[0].id : null;
+}
+function sortMemos(rows){
+  const manual = rows.length > 0 && rows.every((m) => m.sortOrder != null);
+  return [...rows].sort((a,b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    if (manual){ const d = (a.sortOrder||0) - (b.sortOrder||0); if (d) return d; }
+    if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt;
+    return b.id - a.id;
+  });
+}
+function visibleMemos(){
+  const q = state.search.trim().toLowerCase();
+  if (q) return sortMemos(state.memos.filter((m) => m.body.toLowerCase().includes(q)));
+  const scope = currentScope();
+  return sortMemos(state.memos.filter((m) => m.categoryId === scope));
+}
+const photosOf = (memoId) => state.photos.filter((p) => p.memoId === memoId).sort((a,b) => a.sortOrder - b.sortOrder || a.id - b.id);
+const nextId = (rows) => rows.reduce((m,r) => Math.max(m, r.id), 0) + 1;
+
+async function loadAll(){
+  const [categories, memos, photos, kv] = await Promise.all([getAll("categories"), getAll("memos"), getAll("photos"), getAll("kv")]);
+  state.categories = categories; state.memos = memos; state.photos = photos;
+  const ap = kv.find((r) => r.key === "appearance");
+  state.appearance = ap ? { ...DEFAULT_APPEARANCE, ...ap.value } : { ...DEFAULT_APPEARANCE };
+  if (!kv.some((r) => r.key === "seeded")){
+    if (state.categories.length === 0){
+      const now = Date.now();
+      state.categories = ["やること","ほしい物","日記"].map((name, i) => ({ id: i+1, name, sortOrder: i+1, createdAt: now }));
+      await tx("categories", "readwrite", (s) => Promise.all(state.categories.map((c) => reqP(s.categories.put(c)))));
+    }
+    await putOne("kv", { key: "seeded", value: true });
+  }
+  state.loaded = true;
+}
+async function saveAppearance(){
+  await putOne("kv", { key: "appearance", value: state.appearance });
+}
+
+/* ---------- appearance ---------- */
+const FONT_OPTIONS = [
+  { id:"default", label:"デフォルト", stack:'system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",sans-serif' },
+  { id:"rounded", label:"Rounded Mgen+", stack:'"Rounded Mgen+","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id:"mamelon", label:"マメロン", stack:'"Mamelon","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id:"biz", label:"BIZ UDPゴシック", stack:'"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif' },
+  { id:"maru", label:"ヒラギノ丸ゴ", stack:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","M PLUS Rounded 1c","Hiragino Sans",system-ui,sans-serif' },
+  { id:"zenmaru", label:"Zen Maru Gothic", stack:'"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id:"mincho", label:"ヒラギノ明朝", stack:'"Hiragino Mincho ProN","Hiragino Mincho Pro","Shippori Mincho","Yu Mincho",serif' }
+];
+const COLOR_PRESETS = [
+  { label:"淡い青", value:"#e8eef2" }, { label:"淡い緑", value:"#e2ece4" },
+  { label:"淡い砂", value:"#f3ead9" }, { label:"淡い桃", value:"#f6e3e0" },
+  { label:"淡い紫", value:"#e7e2f1" }, { label:"くすみ青", value:"#5b7e91" },
+  { label:"深い青灰", value:"#33424e" }, { label:"苔色", value:"#4a5d4f" },
+  { label:"茶色", value:"#6b4f3a" }, { label:"濃紺", value:"#22333f" },
+  { label:"黒に近い灰", value:"#20242a" }
+];
+const LIGHT_TOKENS = {"--bg":"#eef2f4","--surface":"#ffffff","--card-bg":"#ffffff","--surface-alt":"#dfe7eb","--text":"#22303a","--on-bg":"#22303a","--dim":"#68798a","--on-bg-dim":"#68798a","--border":"#c3d0d7","--accent":"#5b7e91","--accent-strong":"#496574","--accent-deep":"#496574","--accent-soft":"#dbe4e9","--on-accent":"#ffffff","--band":"#5b7e91","--on-band":"#ffffff","--on-band-dim":"rgba(255,255,255,.65)","--pin":"#b5546d","--danger":"#c0453a","--memo-blue":"#5b7e91","--memo-red":"#a84a3f","--memo-green":"#527a52","--memo-purple":"#7d6a91","--card-shadow":"0 1px 3px rgba(34,48,58,.06),0 8px 24px rgba(34,48,58,.07)","--card-shadow-drag":"0 14px 34px rgba(34,48,58,.3)"};
+const DARK_TOKENS = {"--bg":"#131c23","--surface":"#1e2a33","--card-bg":"#1e2a33","--surface-alt":"#2a3944","--text":"#e8eff3","--on-bg":"#e8eff3","--dim":"#9db0bd","--on-bg-dim":"#9db0bd","--border":"#3a4c59","--accent":"#5b7e91","--accent-strong":"#a9c4d2","--accent-deep":"#3d5766","--accent-soft":"#2c3e4a","--on-accent":"#ffffff","--band":"#5b7e91","--on-band":"#ffffff","--on-band-dim":"rgba(255,255,255,.65)","--pin":"#d98aa0","--danger":"#d1604f","--memo-blue":"#93b8c9","--memo-red":"#e08a7d","--memo-green":"#93bd93","--memo-purple":"#b7a3cc","--card-shadow":"0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.4)","--card-shadow-drag":"0 14px 34px rgba(0,0,0,.55)"};
+function luminance(hex){
+  const ch = (i) => { const v = parseInt(hex.slice(i, i+2), 16) / 255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+  return 0.2126*ch(1) + 0.7152*ch(3) + 0.0722*ch(5);
+}
+function applyAppearance(){
+  const ap = state.appearance;
+  const root = document.documentElement;
+  const font = FONT_OPTIONS.find((f) => f.id === ap.font) || FONT_OPTIONS[3];
+  root.style.setProperty("--font-sans", font.stack);
+  for (const name of Object.keys(LIGHT_TOKENS)) root.style.removeProperty(name);
+  root.style.removeProperty("color-scheme");
+  if (ap.colorMode === "light" || ap.colorMode === "dark"){
+    const tokens = ap.colorMode === "dark" ? DARK_TOKENS : LIGHT_TOKENS;
+    for (const [k,v] of Object.entries(tokens)) root.style.setProperty(k, v);
+    root.style.setProperty("color-scheme", ap.colorMode);
+  }
+  if (ap.backgroundKind === "color" && ap.backgroundColor){
+    root.style.setProperty("--bg", ap.backgroundColor);
+    const dark = luminance(ap.backgroundColor) < 0.22;
+    root.style.setProperty("--on-bg", dark ? "#ffffff" : "#22333f");
+    root.style.setProperty("--on-bg-dim", dark ? "rgba(255,255,255,.82)" : "#68798a");
+  } else if (ap.backgroundKind === "photo" && ap.bgBlob){
+    root.style.setProperty("--bg", "#141e25");
+    root.style.setProperty("--on-bg", "#ffffff");
+    root.style.setProperty("--on-bg-dim", "rgba(255,255,255,.85)");
+    root.style.setProperty("--card-bg", "color-mix(in srgb, var(--surface) 90%, transparent)");
+  }
+}
+const hasPhotoBg = () => state.appearance.backgroundKind === "photo" && !!state.appearance.bgBlob;
+function bgPhotoHtml(){
+  if (!hasPhotoBg()) return "";
+  return '<div class="bg-photo" aria-hidden="true"><img alt="" src="' + blobUrl("bg", state.appearance.bgBlob) + '"><div class="shade" style="opacity:' + (state.appearance.photoOverlay/100) + '"></div></div>';
+}
+
+/* ---------- formatting spans ---------- */
+const SIZE_OPTIONS = [
+  { key:"small", label:"小", px:13 }, { key:null, label:"標準", px:15 },
+  { key:"large", label:"大", px:18 }, { key:"xlarge", label:"特大", px:21 }
+];
+const COLOR_OPTIONS = [
+  { key:null, label:"標準", css:"var(--text)" }, { key:"blue", label:"くすみ青", css:"var(--memo-blue)" },
+  { key:"red", label:"赤", css:"var(--memo-red)" }, { key:"green", label:"緑", css:"var(--memo-green)" },
+  { key:"purple", label:"紫", css:"var(--memo-purple)" }
+];
+function parseSpans(memo){
+  try { const a = JSON.parse(memo.spans || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function normalizeSpans(spans, len){
+  const cleaned = spans
+    .map((s) => { const o = { start: Math.max(0, Math.min(s.start, len)), end: Math.max(0, Math.min(s.end, len)) };
+      if (s.size) o.size = s.size; if (s.color) o.color = s.color; return o; })
+    .filter((s) => s.end > s.start && (s.size || s.color))
+    .sort((a,b) => a.start - b.start || a.end - b.end);
+  const merged = [];
+  for (const s of cleaned){
+    const last = merged[merged.length-1];
+    if (last && s.start <= last.end && (last.size||null) === (s.size||null) && (last.color||null) === (s.color||null)) last.end = Math.max(last.end, s.end);
+    else merged.push({ ...s });
+  }
+  return merged;
+}
+function spanStyleAt(spans, pos){
+  for (const s of spans) if (pos >= s.start && pos < s.end) return { size: s.size || null, color: s.color || null };
+  return { size: null, color: null };
+}
+function applySpanStyle(spans, start, end, patch){
+  if (end <= start) return spans;
+  const cuts = new Set([start, end]);
+  for (const s of spans){
+    if (s.start > start && s.start < end) cuts.add(s.start);
+    if (s.end > start && s.end < end) cuts.add(s.end);
+  }
+  const points = [...cuts].sort((a,b) => a-b);
+  const result = [];
+  for (const s of spans){
+    if (s.start < start) result.push({ ...s, end: Math.min(s.end, start) });
+    if (s.end > end) result.push({ ...s, start: Math.max(s.start, end) });
+  }
+  for (let i = 0; i + 1 < points.length; i++){
+    const a = points[i], b = points[i+1];
+    if (b <= a) continue;
+    const cur = spanStyleAt(spans, a);
+    const size = patch.size !== undefined ? patch.size : cur.size;
+    const color = patch.color !== undefined ? patch.color : cur.color;
+    const seg = { start: a, end: b };
+    if (size) seg.size = size;
+    if (color) seg.color = color;
+    result.push(seg);
+  }
+  return normalizeSpans(result, Number.MAX_SAFE_INTEGER);
+}
+/* Keep spans attached to their text across an edit (common prefix/suffix). */
+function adjustSpansForEdit(spans, oldText, newText, pending){
+  let prefix = 0;
+  const maxP = Math.min(oldText.length, newText.length);
+  while (prefix < maxP && oldText[prefix] === newText[prefix]) prefix++;
+  let suffix = 0;
+  while (suffix < Math.min(oldText.length - prefix, newText.length - prefix) &&
+         oldText[oldText.length-1-suffix] === newText[newText.length-1-suffix]) suffix++;
+  const oldEnd = oldText.length - suffix;
+  const newEnd = newText.length - suffix;
+  const delta = newText.length - oldText.length;
+  const out = [];
+  for (const s of spans){
+    if (s.end <= prefix) out.push({ ...s });
+    else if (s.start >= oldEnd) out.push({ ...s, start: s.start + delta, end: s.end + delta });
+    else {
+      if (s.start < prefix) out.push({ ...s, end: prefix });
+      if (s.end > oldEnd) out.push({ ...s, start: newEnd, end: s.end + delta });
+    }
+  }
+  let result = normalizeSpans(out, newText.length);
+  if (newEnd > prefix){
+    const patch = {};
+    if (pending && pending.size !== undefined) patch.size = pending.size;
+    if (pending && pending.color !== undefined) patch.color = pending.color;
+    if (Object.keys(patch).length) result = applySpanStyle(result, prefix, newEnd, patch);
+    else {
+      /* Typed text inherits the style of the character before it. */
+      const before = prefix > 0 ? spanStyleAt(spans, prefix - 1) : { size:null, color:null };
+      if (before.size || before.color) result = applySpanStyle(result, prefix, newEnd, before);
+    }
+  }
+  return normalizeSpans(result, newText.length);
+}
+const URL_RE = /(https?:\/\/[^\s<>"'）」』]+)/g;
+function linkifyHtml(text){
+  return text.split(URL_RE).map((part) =>
+    /^https?:\/\//.test(part)
+      ? '<a href="' + esc(part) + '" target="_blank" rel="noreferrer" style="word-break:break-all;text-decoration:underline">' + esc(part) + "</a>"
+      : esc(part)).join("");
+}
+function styledHtml(text, spans, linkify){
+  const render = (t) => linkify ? linkifyHtml(t) : esc(t);
+  if (!spans.length) return render(text);
+  const cuts = new Set([0, text.length]);
+  for (const s of spans){
+    if (s.start > 0 && s.start < text.length) cuts.add(s.start);
+    if (s.end > 0 && s.end < text.length) cuts.add(s.end);
+  }
+  const points = [...cuts].sort((a,b) => a-b);
+  let html = "";
+  for (let i = 0; i + 1 < points.length; i++){
+    const a = points[i], b = points[i+1];
+    if (b <= a) continue;
+    const style = spanStyleAt(spans, a);
+    const run = text.slice(a, b);
+    if (!style.size && !style.color){ html += render(run); continue; }
+    const css = [];
+    if (style.size) css.push("font-size:" + (SIZE_OPTIONS.find((o) => o.key === style.size)?.px || 15) + "px");
+    if (style.color) css.push("color:" + (COLOR_OPTIONS.find((o) => o.key === style.color)?.css || "inherit"));
+    html += '<span style="' + css.join(";") + '">' + render(run) + "</span>";
+  }
+  return html;
+}
+
+/* ---------- image helpers ---------- */
+async function loadBitmap(file){
+  try { return await createImageBitmap(file); }
+  catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      return { width: img.naturalWidth, height: img.naturalHeight, img, close(){} };
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+}
+async function scaleImage(file, maxEdge, quality){
+  const bmp = await loadBitmap(file);
+  const w0 = bmp.width, h0 = bmp.height;
+  if (!w0 || !h0) throw new Error("写真を読み取れませんでした");
+  const scale = Math.min(1, maxEdge / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+  const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+  const cx = canvas.getContext("2d");
+  cx.drawImage(bmp.img || bmp, 0, 0, w, h);
+  if (bmp.close) bmp.close();
+  const mimeType = file.type === "image/png" && scale === 1 ? "image/png" : "image/jpeg";
+  const blob = await new Promise((res) => canvas.toBlob(res, mimeType, quality || 0.85));
+  if (!blob) throw new Error("写真を読み取れませんでした");
+  return { blob, mimeType };
+}
+async function makeThumb(blob){
+  try { const r = await scaleImage(blob, 256, 0.8); return r.blob; } catch { return null; }
+}
+
+/* ---------- list screen ---------- */
+function memoRowHtml(memo){
+  const photos = photosOf(memo.id);
+  const first = photos[0];
+  const preview = memoPreview(memo.body);
+  return '<div class="memo-row float-card" role="button" tabindex="0" data-memo-id="' + memo.id + '" aria-label="メモを開く: ' + esc(memoTitle(memo.body)) + '">' +
+    '<div class="memo-row-inner"><div class="memo-row-main">' +
+    '<p class="memo-date">' + (memo.pinned ? '<span class="pin">' + icon("pin", 13, true) + "</span>" : "") + formatWhen(memo.updatedAt) + "</p>" +
+    '<p class="memo-line">' + esc(memoTitle(memo.body)) + "</p>" +
+    (preview ? '<p class="memo-line">' + esc(preview) + "</p>" : "") +
+    "</div>" +
+    (first ? '<div class="memo-thumb"><img alt="メモの写真" loading="lazy" draggable="false" src="' + blobUrl("thumb-" + first.id, first.thumbBlob || first.blob) + '">' +
+      (photos.length > 1 ? '<span class="extra">+' + (photos.length - 1) + "</span>" : "") + "</div>" : "") +
+    "</div></div>";
+}
+function renderList(){
+  const cats = sortedCategories();
+  const scope = currentScope();
+  const searching = state.search.trim() !== "";
+  const memos = visibleMemos();
+  const tabs = cats.map((c) =>
+    '<button type="button" class="memo-tab' + (scope === c.id && !searching ? " active" : "") + '" data-tab-id="' + c.id + '" aria-pressed="' + (scope === c.id && !searching) + '">' + esc(c.name) + "</button>").join("");
+  let main;
+  if (!state.loaded) main = '<p class="empty-card float-card" style="padding:40px 16px">読み込み中…</p>';
+  else if (state.loadError) main = '<div class="empty-card float-card" style="padding:40px 16px"><p style="color:var(--danger);margin:0">読み込めませんでした</p><button type="button" id="reload-btn" class="btn primary auto" style="margin-top:12px">再読み込み</button></div>';
+  else if (memos.length === 0) main = '<p class="empty-card float-card">' + (searching ? "見つかりませんでした" : "メモがありません") + "</p>";
+  else main = '<div class="memo-list" id="memo-list">' + memos.map(memoRowHtml).join("") + "</div>";
+
+  $app.innerHTML =
+    '<div class="page' + (hasPhotoBg() ? " has-photo" : "") + '">' + bgPhotoHtml() +
+    '<header class="band-wrap wrap"><div class="band float-card">' +
+      '<div class="band-row">' +
+        '<div class="search-box"><span class="s-icon">' + icon("search", 17) + '</span>' +
+          '<input type="search" id="search-input" aria-label="メモを検索" placeholder="検索" value="' + esc(state.search) + '">' +
+          (state.search ? '<button type="button" class="search-clear" id="search-clear" aria-label="検索をクリア">' + icon("close", 16) + "</button>" : "") +
+        "</div>" +
+        '<div class="gear-wrap">' +
+          (state.menuOpen ?
+            '<div class="menu float-card" role="menu" aria-label="設定">' +
+              '<button type="button" role="menuitem" id="menu-appearance"><span class="m-icon">' + icon("palette", 19) + '</span><span><span class="m-title">見た目</span><span class="m-sub">カラー・背景色・背景写真・フォント</span></span></button>' +
+              '<button type="button" role="menuitem" id="menu-backup"><span class="m-icon">' + icon("archive", 19) + '</span><span><span class="m-title">バックアップ</span><span class="m-sub">メモと写真を全部ZIPで保存</span></span></button>' +
+              '<button type="button" role="menuitem" id="menu-restore"><span class="m-icon">' + icon("history", 19) + '</span><span><span class="m-title">復元</span><span class="m-sub">ZIPファイルから戻す</span></span></button>' +
+            "</div>" : "") +
+          '<button type="button" class="circle-btn gear-btn' + (state.menuOpen ? " open" : "") + '" id="gear-btn" aria-label="設定メニュー" aria-haspopup="menu" aria-expanded="' + state.menuOpen + '">' + icon("gear", 19) + "</button>" +
+        "</div>" +
+        '<button type="button" class="circle-btn" id="tab-manage-btn">タブ</button>' +
+      "</div>" +
+      '<div class="tab-row"><nav class="tabs" id="tab-bar" aria-label="カテゴリ">' + tabs + "</nav></div>" +
+    "</div></header>" +
+    '<main class="list wrap" id="list-main">' + main + "</main>" +
+    (cats.length && !state.backupSheet && !state.appearanceOpen ?
+      '<button type="button" class="fab" id="new-memo-btn" aria-label="新しいメモを作成">' + icon("plus", 26) + "</button>" : "") +
+    '<input type="file" id="restore-file" class="sr-only" accept=".zip,application/zip" aria-label="復元するZIPファイルを選ぶ">' +
+    (state.menuOpen ? '<button type="button" class="menu-backdrop" id="menu-backdrop" aria-label="メニューを閉じる"></button>' : "") +
+    "</div>" +
+    overlaysHtml();
+  bindList();
+  bindOverlays();
+  const activeTab = $app.querySelector('.memo-tab.active');
+  if (activeTab) activeTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function render(){
+  applyAppearance();
+  if (state.openMemoId != null && state.memos.some((m) => m.id === state.openMemoId)) renderEditor();
+  else { state.openMemoId = null; renderList(); }
+}
+
+function bindList(){
+  const search = document.getElementById("search-input");
+  if (search){
+    search.addEventListener("input", () => {
+      state.search = search.value;
+      const pos = search.selectionStart;
+      renderList();
+      const s2 = document.getElementById("search-input");
+      if (s2){ s2.focus(); try { s2.setSelectionRange(pos, pos); } catch {} }
+    });
+  }
+  const clear = document.getElementById("search-clear");
+  if (clear) clear.addEventListener("click", () => { state.search = ""; renderList(); });
+  const reload = document.getElementById("reload-btn");
+  if (reload) reload.addEventListener("click", () => location.reload());
+  const gear = document.getElementById("gear-btn");
+  if (gear) gear.addEventListener("click", () => { state.menuOpen = !state.menuOpen; renderList(); });
+  const backdrop = document.getElementById("menu-backdrop");
+  if (backdrop) backdrop.addEventListener("click", () => { state.menuOpen = false; renderList(); });
+  const ma = document.getElementById("menu-appearance");
+  if (ma) ma.addEventListener("click", () => { state.menuOpen = false; state.appearanceOpen = true; renderList(); });
+  const mb = document.getElementById("menu-backup");
+  if (mb) mb.addEventListener("click", () => { state.menuOpen = false; startBackupConfirm(); });
+  const mr = document.getElementById("menu-restore");
+  const restoreFile = document.getElementById("restore-file");
+  if (mr && restoreFile) mr.addEventListener("click", () => { state.menuOpen = false; renderList(); document.getElementById("restore-file").click(); });
+  if (restoreFile) restoreFile.addEventListener("change", () => {
+    const f = restoreFile.files && restoreFile.files[0];
+    restoreFile.value = "";
+    if (f) pickRestoreFile(f);
+  });
+  const tm = document.getElementById("tab-manage-btn");
+  if (tm) tm.addEventListener("click", () => { state.managingCategories = true; renderList(); });
+  const fab = document.getElementById("new-memo-btn");
+  if (fab) fab.addEventListener("click", createMemo);
+
+  /* tabs: tap to switch, long-press drag to reorder, long-press release
+     or double-tap to rename */
+  $app.querySelectorAll(".memo-tab").forEach((el) => {
+    const id = Number(el.dataset.tabId);
+    let pressTimer = null, startX = 0, startY = 0, dragging = false, ghost = null, moved = false, longPressed = false;
+    const cleanup = () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; if (ghost){ ghost.remove(); ghost = null; } };
+    el.addEventListener("dblclick", () => { state.renamingCatId = id; renderList(); });
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      startX = e.clientX; startY = e.clientY; moved = false; longPressed = false; dragging = false;
+      const beginDrag = () => {
+        longPressed = true;
+        const rect = el.getBoundingClientRect();
+        ghost = document.createElement("div");
+        ghost.className = "tab-ghost";
+        ghost.textContent = el.textContent;
+        ghost.style.cssText = "top:" + rect.top + "px;left:" + rect.left + "px;width:" + rect.width + "px;height:" + rect.height + "px";
+        document.body.appendChild(ghost);
+        ghost.dataset.startLeft = rect.left;
+      };
+      if (e.pointerType === "mouse") pressTimer = setTimeout(beginDrag, 350);
+      else pressTimer = setTimeout(beginDrag, 380);
+      const onMove = (ev) => {
+        const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if (!longPressed && Math.abs(dx) + Math.abs(dy) > 10){ cleanup(); return; }
+        if (longPressed && ghost){
+          if (Math.abs(dx) > 6) moved = true;
+          dragging = moved;
+          ghost.style.left = (Number(ghost.dataset.startLeft) + dx) + "px";
+        }
+      };
+      const onUp = (ev) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        const wasLong = longPressed, wasDrag = dragging;
+        cleanup();
+        if (wasDrag){
+          const tabs = [...$app.querySelectorAll(".memo-tab")];
+          const cats = sortedCategories();
+          let target = cats.length - 1;
+          for (let i = 0; i < tabs.length; i++){
+            const r = tabs[i].getBoundingClientRect();
+            if (ev.clientX < r.left + r.width / 2){ target = i; break; }
+          }
+          const from = cats.findIndex((c) => c.id === id);
+          if (from >= 0 && target !== from){
+            const reordered = [...cats];
+            const [item] = reordered.splice(from, 1);
+            reordered.splice(target, 0, item);
+            reordered.forEach((c, i) => { c.sortOrder = i + 1; });
+            tx("categories", "readwrite", (s) => Promise.all(reordered.map((c) => reqP(s.categories.put(c))))).then(renderList);
+            return;
+          }
+          renderList();
+        } else if (wasLong){
+          state.renamingCatId = id; renderList();
+        }
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    });
+    el.addEventListener("click", () => {
+      if (longPressed) return;
+      state.scopeSel = id; state.search = ""; renderList();
+    });
+  });
+
+  /* memo rows: tap to open, long-press (touch) / drag (mouse) to reorder */
+  const searching = state.search.trim() !== "";
+  $app.querySelectorAll(".memo-row").forEach((el) => {
+    const id = Number(el.dataset.memoId);
+    el.addEventListener("click", () => {
+      if (el.dataset.suppressClick) return;
+      state.openMemoId = id; editorState = null; render();
+      window.scrollTo(0, 0);
+    });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter"){ state.openMemoId = id; editorState = null; render(); } });
+    if (searching) return;
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const mouse = e.pointerType === "mouse";
+      const startX = e.clientX, startY = e.clientY;
+      let drag = null, timer = null;
+      const startDrag = () => {
+        const rect = el.getBoundingClientRect();
+        const ghost = document.createElement("div");
+        ghost.className = "drag-ghost";
+        ghost.innerHTML = el.innerHTML;
+        ghost.style.cssText = "top:" + rect.top + "px;left:" + rect.left + "px;width:" + rect.width + "px;height:" + rect.height + "px";
+        document.body.appendChild(ghost);
+        const spacer = document.createElement("div");
+        spacer.className = "drag-spacer";
+        spacer.style.height = rect.height + "px";
+        el.parentNode.insertBefore(spacer, el);
+        el.style.display = "none";
+        drag = { ghost, spacer, top: rect.top, height: rect.height };
+        document.body.style.overflow = "hidden";
+      };
+      if (mouse) e.preventDefault();
+      else timer = setTimeout(startDrag, 380);
+      const onMove = (ev) => {
+        if (!drag){
+          const dx = Math.abs(ev.clientX - startX), dy = Math.abs(ev.clientY - startY);
+          if (mouse && (dx > 5 || dy > 5)) startDrag();
+          else if (!mouse && (dx > 10 || dy > 10)){ clearTimeout(timer); timer = null; }
+          return;
+        }
+        const dy = ev.clientY - startY;
+        drag.ghost.style.top = (drag.top + dy) + "px";
+        const centerY = drag.top + drag.height / 2 + dy;
+        const memo = state.memos.find((m) => m.id === id);
+        const rows = [...$app.querySelectorAll(".memo-row")].filter((r) => {
+          if (r === el) return false;
+          const m = state.memos.find((x) => x.id === Number(r.dataset.memoId));
+          return m && memo && m.pinned === memo.pinned;
+        });
+        let placed = false;
+        for (const row of rows){
+          const r = row.getBoundingClientRect();
+          if (centerY < r.top + r.height / 2){ row.parentNode.insertBefore(drag.spacer, row); placed = true; break; }
+        }
+        if (!placed && rows.length){
+          const last = rows[rows.length - 1];
+          last.parentNode.insertBefore(drag.spacer, last.nextSibling);
+        }
+      };
+      const onUp = (commit) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUpTrue);
+        window.removeEventListener("pointercancel", onUpFalse);
+        if (timer) clearTimeout(timer);
+        if (!drag) return;
+        document.body.style.overflow = "";
+        const spacer = drag.spacer;
+        drag.ghost.remove();
+        el.style.display = "";
+        spacer.parentNode.insertBefore(el, spacer);
+        spacer.remove();
+        el.dataset.suppressClick = "1";
+        setTimeout(() => delete el.dataset.suppressClick, 80);
+        if (!commit){ renderList(); return; }
+        const orderedIds = [...$app.querySelectorAll(".memo-row")].map((r) => Number(r.dataset.memoId));
+        const scope = currentScope();
+        const pinnedIds = orderedIds.filter((mid) => state.memos.find((m) => m.id === mid)?.pinned);
+        const unpinnedIds = orderedIds.filter((mid) => !state.memos.find((m) => m.id === mid)?.pinned);
+        const changed = [];
+        pinnedIds.forEach((mid, i) => { const m = state.memos.find((x) => x.id === mid); if (m){ m.sortOrder = i + 1; changed.push(m); } });
+        unpinnedIds.forEach((mid, i) => { const m = state.memos.find((x) => x.id === mid); if (m){ m.sortOrder = i + 1; changed.push(m); } });
+        /* Memos outside this tab keep the order total too. */
+        state.memos.filter((m) => m.categoryId !== scope && m.sortOrder == null && changed.length)
+          .forEach((m, i) => { m.sortOrder = 10000 + i; changed.push(m); });
+        tx("memos", "readwrite", (s) => Promise.all(changed.map((m) => reqP(s.memos.put(m))))).then(renderList);
+      };
+      const onUpTrue = () => onUp(true);
+      const onUpFalse = () => onUp(false);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUpTrue);
+      window.addEventListener("pointercancel", onUpFalse);
+    });
+  });
+
+  /* swipe on the list switches tabs */
+  const main = document.getElementById("list-main");
+  if (main && !searching){
+    let sx = null, sy = null;
+    main.addEventListener("touchstart", (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    main.addEventListener("touchend", (e) => {
+      if (sx == null) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = sy = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const cats = sortedCategories();
+      const idx = cats.findIndex((c) => c.id === currentScope());
+      const next = idx + (dx < 0 ? 1 : -1);
+      if (next >= 0 && next < cats.length){ state.scopeSel = cats[next].id; renderList(); }
+    }, { passive: true });
+  }
+}
+async function createMemo(){
+  const scope = currentScope();
+  if (scope == null) return;
+  const now = Date.now();
+  const memo = { id: nextId(state.memos), categoryId: scope, body: "", pinned: false, sortOrder: null, spans: "[]", createdAt: now, updatedAt: now };
+  const anyManual = state.memos.some((m) => !m.pinned && m.sortOrder != null);
+  if (anyManual){
+    const orders = state.memos.filter((m) => !m.pinned && m.sortOrder != null).map((m) => m.sortOrder);
+    memo.sortOrder = Math.min(...orders) - 1;
+  }
+  state.memos.push(memo);
+  await putOne("memos", memo);
+  state.openMemoId = memo.id; editorState = null; render();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- editor ---------- */
+let editorState = null;
+function editorTextOf(el){
+  let text = "";
+  const walk = (node) => {
+    if (node.nodeType === 3){ text += node.nodeValue; return; }
+    if (node.nodeType !== 1) return;
+    if (node.tagName === "BR"){ text += "\n"; return; }
+    const block = node.tagName === "DIV" || node.tagName === "P";
+    if (block && text && !text.endsWith("\n")) text += "\n";
+    for (const child of node.childNodes) walk(child);
+    if (block && !text.endsWith("\n")) text += "\n";
+  };
+  for (const child of el.childNodes) walk(child);
+  return text.replace(/\n$/, "");
+}
+function setCaret(el, pos){
+  const sel = window.getSelection();
+  let remaining = pos, node = null, offset = 0;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())){
+    if (remaining <= n.nodeValue.length){ node = n; offset = remaining; break; }
+    remaining -= n.nodeValue.length;
+    node = n; offset = n.nodeValue.length;
+  }
+  if (!node){ el.focus(); return; }
+  const range = document.createRange();
+  range.setStart(node, offset); range.collapse(true);
+  sel.removeAllRanges(); sel.addRange(range);
+  el.focus();
+}
+function selectionOffsets(el){
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return { start: 0, end: 0 };
+  const range = sel.getRangeAt(0);
+  const pre = range.cloneRange();
+  pre.selectNodeContents(el);
+  pre.setEnd(range.startContainer, range.startOffset);
+  const start = editorTextOfFragment(pre);
+  const pre2 = range.cloneRange();
+  pre2.selectNodeContents(el);
+  pre2.setEnd(range.endContainer, range.endOffset);
+  const end = editorTextOfFragment(pre2);
+  return { start, end };
+}
+function editorTextOfFragment(range){
+  const div = document.createElement("div");
+  div.appendChild(range.cloneContents());
+  return editorTextOf(div).length;
+}
+function renderEditor(){
+  const memo = state.memos.find((m) => m.id === state.openMemoId);
+  if (!memo){ state.openMemoId = null; renderList(); return; }
+  if (!editorState || editorState.memoId !== memo.id){
+    editorState = {
+      memoId: memo.id, isEditing: memo.body === "", toolbarOpen: false,
+      body: memo.body, spans: parseSpans(memo), pending: {},
+      selection: { start: memo.body.length, end: memo.body.length },
+      selectMode: false, selected: new Set(), lightboxIdx: null,
+      confirmDelete: false, confirmBulkDelete: false, confirmPhotoDelete: false,
+      photoError: null, saveTimer: null, composing: false
+    };
+  }
+  const es = editorState;
+  const cats = sortedCategories();
+  const photos = photosOf(memo.id);
+  const hasSelection = es.selection.end > es.selection.start;
+  const caretStyle = (() => {
+    const at = spanStyleAt(es.spans, es.selection.start);
+    if (!at.size && !at.color && es.selection.start > 0) return spanStyleAt(es.spans, es.selection.start - 1);
+    return at;
+  })();
+  const shown = hasSelection ? spanStyleAt(es.spans, es.selection.start) : {
+    size: es.pending.size !== undefined ? es.pending.size : caretStyle.size,
+    color: es.pending.color !== undefined ? es.pending.color : caretStyle.color
+  };
+  const toolbar = es.isEditing && es.toolbarOpen ?
+    '<div class="toolbar">' +
+      '<div class="toolbar-row"><span class="toolbar-label">文字サイズ</span><div class="seg" role="group" aria-label="文字サイズ">' +
+        SIZE_OPTIONS.map((o) => '<button type="button" data-size="' + (o.key || "") + '" aria-label="文字サイズを' + o.label + 'にする" aria-pressed="' + (shown.size === o.key) + '" class="' + (shown.size === o.key ? "active" : "") + '" style="font-size:' + (o.key === "small" ? 12 : o.key === "xlarge" ? 16 : o.key === "large" ? 14 : 13) + 'px">' + o.label + "</button>").join("") +
+      "</div></div>" +
+      '<div class="toolbar-row"><span class="toolbar-label">文字の色</span><div class="color-dots" role="group" aria-label="文字の色">' +
+        COLOR_OPTIONS.map((o) => '<button type="button" class="color-dot' + (shown.color === o.key ? " active" : "") + '" data-color="' + (o.key || "") + '" aria-label="文字の色を' + o.label + 'にする" aria-pressed="' + (shown.color === o.key) + '" title="' + o.label + '" style="background:' + o.css + '">' +
+          (shown.color === o.key ? '<span class="tick">' + icon("check", 12) + "</span>" : "") + "</button>").join("") +
+      '</div><span style="font-size:13px;opacity:.9" aria-live="polite">' + esc(COLOR_OPTIONS.find((o) => o.key === shown.color)?.label || "標準") + "</span></div>" +
+    "</div>" : "";
+
+  const bodyHtml = es.isEditing ?
+    '<div class="body-edit"><div class="editable" id="editor-body" role="textbox" aria-multiline="true" aria-label="メモ本文" contenteditable="true">' +
+      styledHtml(es.body, es.spans, false) + "</div>" +
+      (es.body === "" ? '<span class="body-placeholder" aria-hidden="true">メモを入力</span>' : "") + "</div>"
+    : '<div class="body-box body-view" id="body-view" aria-label="メモ本文">' +
+      (es.body ? styledHtml(es.body, es.spans, true) : '<span class="dim">メモを入力</span>') + "</div>";
+
+  let photoHtml = "";
+  if (photos.length){
+    const head = es.selectMode ?
+      '<span class="count" aria-live="polite">' + es.selected.size + '件選択中</span><div style="display:flex;gap:8px">' +
+        '<button type="button" class="pill-btn" id="select-cancel" aria-label="選択をやめる">キャンセル</button>' +
+        '<button type="button" class="pill-btn danger" id="select-delete" aria-label="選択した写真を削除"' + (es.selected.size === 0 ? " disabled" : "") + ">" + icon("trash", 16) + "<span>削除</span></button></div>"
+      : '<span class="count">写真 ' + photos.length + '枚</span><button type="button" class="pill-btn" id="select-start" aria-label="写真を選択">選択</button>';
+    photoHtml = '<div class="photo-head">' + head + '</div><div class="photo-grid">' +
+      photos.map((p, i) => {
+        const selected = es.selected.has(p.id);
+        return '<div class="photo-tile' + (es.selectMode && selected ? " selected" : "") + '">' +
+          '<button type="button" data-photo-idx="' + i + '" aria-label="' + (es.selectMode ? (selected ? "写真の選択を外す" : "写真を選択する") : "写真を拡大表示") + '"' +
+            (es.selectMode ? ' aria-pressed="' + selected + '"' : "") + ">" +
+            '<img alt="メモの写真" loading="' + (i < 8 ? "eager" : "lazy") + '" src="' + blobUrl("thumb-" + p.id, p.thumbBlob || p.blob) + '"></button>' +
+          (es.selectMode ? '<span class="photo-check" aria-hidden="true">' + icon("check", 14) + "</span>" : "") + "</div>";
+      }).join("") +
+      (!es.selectMode ? '<button type="button" class="add-photo-tile" id="add-photo-tile" aria-label="写真を追加">' + icon("image", 20) + "<span>写真を追加</span></button>" : "") +
+      "</div>";
+  } else {
+    photoHtml = '<button type="button" class="add-photo-btn" id="add-photo-btn" aria-label="写真を追加">' + icon("image", 18) + "<span>写真を追加</span></button>";
+  }
+
+  $app.innerHTML =
+    '<div class="page' + (hasPhotoBg() ? " has-photo" : "") + '">' + bgPhotoHtml() +
+    '<header class="band-wrap wrap"><div class="band editor-band float-card">' +
+      '<div class="editor-head">' +
+        '<button type="button" class="icon-btn" id="back-btn" aria-label="戻る">' + icon("back", 22) + "</button>" +
+        '<select class="cat-select" id="cat-select" aria-label="カテゴリ">' +
+          cats.map((c) => '<option value="' + c.id + '"' + (c.id === memo.categoryId ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") +
+        "</select>" +
+        (es.isEditing ? '<button type="button" class="format-toggle" id="format-toggle" aria-expanded="' + es.toolbarOpen + '" aria-label="' + (es.toolbarOpen ? "書式を閉じる" : "書式を開く") + '"><span>書式</span><span class="chev">' + icon("chev", 16) + "</span></button>" : "") +
+        '<span style="flex:1"></span>' +
+        (es.isEditing
+          ? '<button type="button" class="icon-btn" id="edit-done" aria-label="編集を完了">' + icon("check", 20) + "</button>"
+          : '<button type="button" class="icon-btn" id="edit-start" aria-label="メモを編集">' + icon("pencil", 18) + "</button>") +
+        '<button type="button" class="icon-btn" id="pin-btn" aria-label="' + (memo.pinned ? "ピン留めを外す" : "ピン留めする") + '" aria-pressed="' + memo.pinned + '"' + (memo.pinned ? ' style="color:#f5b942"' : "") + ">" + icon("pin", 18, memo.pinned) + "</button>" +
+        '<button type="button" class="icon-btn" id="delete-btn" aria-label="このメモを削除">' + icon("trash", 20) + "</button>" +
+      "</div>" + toolbar +
+    "</div></header>" +
+    '<main class="editor-card float-card">' +
+      '<p class="editor-date">' + formatWhen(memo.updatedAt) + "</p>" + bodyHtml +
+      '<div class="photo-area">' + photoHtml +
+        (es.photoError ? '<p class="error-text">' + esc(es.photoError) + "</p>" : "") +
+        '<input type="file" id="photo-file" class="sr-only" accept="image/*" multiple aria-label="写真ファイルを選ぶ">' +
+      "</div>" +
+    "</main></div>" +
+    lightboxHtml(photos) +
+    (es.confirmBulkDelete ? confirmHtml("削除しますか?", "選択した" + es.selected.size + "枚の写真を削除します", "bulk") : "") +
+    (es.confirmDelete ? confirmHtml("このメモを削除しますか?", "", "memo") : "");
+  bindEditor(memo, photos);
+}
+function confirmHtml(title, sub, kind){
+  return '<div class="overlay" role="alertdialog" aria-label="削除確認"><div class="sheet">' +
+    '<p class="sheet-title">' + esc(title) + "</p>" +
+    (sub ? '<p class="sub">' + esc(sub) + "</p>" : "") +
+    '<div class="btn-row"><button type="button" class="btn quiet" data-confirm-cancel="' + kind + '">キャンセル</button>' +
+    '<button type="button" class="btn danger" data-confirm-ok="' + kind + '">削除する</button></div></div></div>';
+}
+function lightboxHtml(photos){
+  const es = editorState;
+  if (!es || es.lightboxIdx == null || !photos[es.lightboxIdx]) return "";
+  const p = photos[es.lightboxIdx];
+  return '<div class="lightbox" id="lightbox" role="dialog" aria-label="写真の拡大表示">' +
+    '<div class="frame" id="lb-frame"><img alt="メモの写真(拡大)" draggable="false" src="' + blobUrl("photo-" + p.id, p.blob) + '"></div>' +
+    (photos.length > 1 && es.lightboxIdx > 0 ? '<button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="前の写真"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : "") +
+    (photos.length > 1 && es.lightboxIdx < photos.length - 1 ? '<button type="button" class="lb-btn lb-next" id="lb-next" aria-label="次の写真"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' : "") +
+    '<button type="button" class="lb-btn lb-close" id="lb-close" aria-label="閉じる">' + icon("close", 20) + "</button>" +
+    (!es.confirmPhotoDelete ? '<button type="button" class="lb-del" id="lb-delete" aria-label="この写真を削除">' + icon("trash", 18) + "<span>削除</span></button>" : "") +
+    (es.confirmPhotoDelete ?
+      '<div class="lb-confirm" role="alertdialog" aria-label="写真の削除確認"><div class="box"><p class="sheet-title" style="font-size:17px;font-weight:700;margin:0">削除しますか?</p>' +
+      '<div class="btn-row"><button type="button" class="btn quiet" id="lb-del-cancel">キャンセル</button>' +
+      '<button type="button" class="btn danger" id="lb-del-ok">削除する</button></div></div></div>' : "") +
+    "</div>";
+}
+async function saveMemo(memo){
+  memo.body = editorState.body;
+  memo.spans = JSON.stringify(normalizeSpans(editorState.spans, memo.body.length));
+  memo.updatedAt = Date.now();
+  await putOne("memos", memo);
+}
+function scheduleSave(memo){
+  const es = editorState;
+  if (es.saveTimer) clearTimeout(es.saveTimer);
+  es.saveTimer = setTimeout(() => { es.saveTimer = null; saveMemo(memo); }, 500);
+}
+function flushSave(memo){
+  const es = editorState;
+  if (es && es.saveTimer){ clearTimeout(es.saveTimer); es.saveTimer = null; }
+  if (es && (es.body !== memo.body || JSON.stringify(es.spans) !== memo.spans)) return saveMemo(memo);
+  return Promise.resolve();
+}
+function bindEditor(memo, photos){
+  const es = editorState;
+  const back = async () => { await flushSave(memo); state.openMemoId = null; editorState = null; render(); };
+  document.getElementById("back-btn").addEventListener("click", back);
+  document.getElementById("cat-select").addEventListener("change", async (e) => {
+    memo.categoryId = Number(e.target.value);
+    memo.updatedAt = Date.now();
+    await putOne("memos", memo);
+  });
+  const ft = document.getElementById("format-toggle");
+  if (ft) ft.addEventListener("click", () => { es.toolbarOpen = !es.toolbarOpen; renderEditor(); focusEditorEnd(); });
+  const done = document.getElementById("edit-done");
+  if (done) done.addEventListener("click", async () => { await flushSave(memo); es.isEditing = false; renderEditor(); });
+  const start = document.getElementById("edit-start");
+  if (start) start.addEventListener("click", () => { es.isEditing = true; renderEditor(); focusEditorEnd(); });
+  document.getElementById("pin-btn").addEventListener("click", async () => {
+    memo.pinned = !memo.pinned;
+    const groupOrders = state.memos.filter((m) => m.id !== memo.id && m.pinned === memo.pinned && m.sortOrder != null).map((m) => m.sortOrder);
+    if (groupOrders.length) memo.sortOrder = Math.min(...groupOrders) - 1;
+    memo.updatedAt = Date.now();
+    await putOne("memos", memo);
+    renderEditor();
+  });
+  document.getElementById("delete-btn").addEventListener("click", () => { es.confirmDelete = true; renderEditor(); });
+
+  $app.querySelectorAll("[data-size]").forEach((btn) => {
+    btn.addEventListener("pointerdown", (e) => e.preventDefault());
+    btn.addEventListener("click", () => applyStyle({ size: btn.dataset.size || null }, memo));
+  });
+  $app.querySelectorAll("[data-color]").forEach((btn) => {
+    btn.addEventListener("pointerdown", (e) => e.preventDefault());
+    btn.addEventListener("click", () => applyStyle({ color: btn.dataset.color || null }, memo));
+  });
+
+  const view = document.getElementById("body-view");
+  if (view) view.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    es.isEditing = true; renderEditor(); focusEditorEnd();
+  });
+  const editable = document.getElementById("editor-body");
+  if (editable){
+    const onInput = () => {
+      if (es.composing) return;
+      const newText = editorTextOf(editable);
+      if (newText !== es.body){
+        es.spans = adjustSpansForEdit(es.spans, es.body, newText, es.pending);
+        es.body = newText;
+        const ph = $app.querySelector(".body-placeholder");
+        if (ph) ph.style.display = newText === "" ? "" : "none";
+        scheduleSave(memo);
+      }
+      es.selection = selectionOffsets(editable);
+    };
+    editable.addEventListener("input", onInput);
+    editable.addEventListener("compositionstart", () => { es.composing = true; });
+    editable.addEventListener("compositionend", () => { es.composing = false; onInput(); });
+    editable.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData("text/plain");
+      document.execCommand("insertText", false, text);
+    });
+    editable.addEventListener("keyup", () => { es.selection = selectionOffsets(editable); refreshToolbar(memo); });
+    editable.addEventListener("mouseup", () => { es.selection = selectionOffsets(editable); refreshToolbar(memo); });
+    editable.addEventListener("touchend", () => setTimeout(() => { es.selection = selectionOffsets(editable); refreshToolbar(memo); }, 50));
+  }
+
+  const fileInput = document.getElementById("photo-file");
+  const openPicker = () => fileInput.click();
+  const addTile = document.getElementById("add-photo-tile");
+  if (addTile) addTile.addEventListener("click", openPicker);
+  const addBtn = document.getElementById("add-photo-btn");
+  if (addBtn) addBtn.addEventListener("click", openPicker);
+  fileInput.addEventListener("change", async () => {
+    const files = [...(fileInput.files || [])];
+    fileInput.value = "";
+    for (const f of files){
+      try {
+        const { blob, mimeType } = await scaleImage(f, 1600, 0.85);
+        const thumbBlob = await makeThumb(blob);
+        const maxOrder = photosOf(memo.id).reduce((m,p) => Math.max(m, p.sortOrder), 0);
+        const photo = { id: nextId(state.photos), memoId: memo.id, blob, thumbBlob, mimeType, size: blob.size, sortOrder: maxOrder + 1, createdAt: Date.now() };
+        state.photos.push(photo);
+        await putOne("photos", photo);
+        es.photoError = null;
+      } catch (err){ es.photoError = "写真を追加できませんでした"; }
+      renderEditor();
+    }
+  });
+  const selStart = document.getElementById("select-start");
+  if (selStart) selStart.addEventListener("click", () => { es.selected = new Set(); es.selectMode = true; renderEditor(); });
+  const selCancel = document.getElementById("select-cancel");
+  if (selCancel) selCancel.addEventListener("click", () => { es.selectMode = false; es.selected = new Set(); renderEditor(); });
+  const selDelete = document.getElementById("select-delete");
+  if (selDelete) selDelete.addEventListener("click", () => { es.confirmBulkDelete = true; renderEditor(); });
+  $app.querySelectorAll("[data-photo-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.photoIdx);
+      if (es.selectMode){
+        const pid = photos[idx].id;
+        if (es.selected.has(pid)) es.selected.delete(pid); else es.selected.add(pid);
+        renderEditor();
+      } else { es.lightboxIdx = idx; es.confirmPhotoDelete = false; renderEditor(); }
+    });
+  });
+  $app.querySelectorAll("[data-confirm-cancel]").forEach((btn) => btn.addEventListener("click", () => {
+    es.confirmDelete = false; es.confirmBulkDelete = false; renderEditor();
+  }));
+  $app.querySelectorAll("[data-confirm-ok]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (btn.dataset.confirmOk === "memo"){
+      const memoPhotos = photosOf(memo.id);
+      state.photos = state.photos.filter((p) => p.memoId !== memo.id);
+      state.memos = state.memos.filter((m) => m.id !== memo.id);
+      await tx(["memos","photos"], "readwrite", (s) => Promise.all([
+        reqP(s.memos.delete(memo.id)),
+        ...memoPhotos.map((p) => reqP(s.photos.delete(p.id)))
+      ]));
+      state.openMemoId = null; editorState = null; render();
+    } else {
+      const ids = [...es.selected];
+      state.photos = state.photos.filter((p) => !ids.includes(p.id));
+      await tx("photos", "readwrite", (s) => Promise.all(ids.map((id) => reqP(s.photos.delete(id)))));
+      es.confirmBulkDelete = false; es.selectMode = false; es.selected = new Set();
+      renderEditor();
+    }
+  }));
+  bindLightbox(memo, photos);
+}
+function focusEditorEnd(){
+  const el = document.getElementById("editor-body");
+  if (el) setCaret(el, editorState.body.length);
+}
+function refreshToolbar(memo){
+  if (!editorState.toolbarOpen) return;
+  const el = document.getElementById("editor-body");
+  const sel = editorState.selection;
+  renderEditor();
+  const el2 = document.getElementById("editor-body");
+  if (el2 && el){
+    el2.focus();
+    const s = window.getSelection();
+    const setPos = (pos) => {
+      let remaining = pos, node = null, offset = 0;
+      const walker = document.createTreeWalker(el2, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())){
+        if (remaining <= n.nodeValue.length){ node = n; offset = remaining; break; }
+        remaining -= n.nodeValue.length; node = n; offset = n.nodeValue.length;
+      }
+      return node ? { node, offset } : null;
+    };
+    const a = setPos(sel.start), b = setPos(sel.end);
+    if (a && b){ const r = document.createRange(); r.setStart(a.node, a.offset); r.setEnd(b.node, b.offset); s.removeAllRanges(); s.addRange(r); }
+  }
+}
+function applyStyle(patch, memo){
+  const es = editorState;
+  const el = document.getElementById("editor-body");
+  if (el) es.selection = selectionOffsets(el);
+  if (es.selection.end > es.selection.start){
+    es.spans = applySpanStyle(es.spans, es.selection.start, es.selection.end, patch);
+    scheduleSave(memo);
+    refreshToolbar(memo);
+  } else {
+    Object.assign(es.pending, patch);
+    refreshToolbar(memo);
+  }
+}
+function bindLightbox(memo, photos){
+  const es = editorState;
+  const lb = document.getElementById("lightbox");
+  if (!lb) return;
+  const frame = document.getElementById("lb-frame");
+  let scale = 1, txv = 0, tyv = 0, pointers = new Map(), startDist = 0, startScale = 1, lastX = 0, lastY = 0, swiped = false, downX = 0, downY = 0;
+  const apply = () => { frame.style.transform = "translate(" + txv + "px," + tyv + "px) scale(" + scale + ")"; };
+  lb.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || e.target.closest(".lb-confirm")) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    downX = e.clientX; downY = e.clientY; lastX = e.clientX; lastY = e.clientY; swiped = false;
+    if (pointers.size === 2){
+      const [a,b] = [...pointers.values()];
+      startDist = Math.hypot(a.x-b.x, a.y-b.y); startScale = scale;
+    }
+  });
+  lb.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2){
+      const [a,b] = [...pointers.values()];
+      const dist = Math.hypot(a.x-b.x, a.y-b.y);
+      if (startDist > 0) scale = Math.max(1, Math.min(4, startScale * dist / startDist));
+      if (scale === 1){ txv = 0; tyv = 0; }
+      swiped = true; apply();
+    } else if (pointers.size === 1){
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (scale > 1){ txv += dx; tyv += dy; swiped = true; apply(); }
+      else if (Math.abs(e.clientX - downX) > 40) swiped = true;
+    }
+  });
+  const onUp = (e) => {
+    const wasSwipe = swiped && scale === 1;
+    const dx = e.clientX - downX;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0 && wasSwipe && Math.abs(dx) > 50){
+      if (dx < 0 && es.lightboxIdx < photos.length - 1){ es.lightboxIdx++; es.confirmPhotoDelete = false; renderEditor(); return; }
+      if (dx > 0 && es.lightboxIdx > 0){ es.lightboxIdx--; es.confirmPhotoDelete = false; renderEditor(); return; }
+    }
+    if (pointers.size === 0) setTimeout(() => { swiped = false; }, 0);
+  };
+  lb.addEventListener("pointerup", onUp);
+  lb.addEventListener("pointercancel", onUp);
+  lb.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    scale = Math.max(1, Math.min(4, scale * (e.deltaY < 0 ? 1.1 : 0.9)));
+    if (scale === 1){ txv = 0; tyv = 0; }
+    apply();
+  }, { passive: false });
+  lb.addEventListener("click", (e) => {
+    if (e.target.closest("button") || e.target.closest(".lb-confirm")) return;
+    if (swiped || scale > 1) return;
+    es.lightboxIdx = null; es.confirmPhotoDelete = false; renderEditor();
+  });
+  const prev = document.getElementById("lb-prev");
+  if (prev) prev.addEventListener("click", () => { es.lightboxIdx--; es.confirmPhotoDelete = false; renderEditor(); });
+  const next = document.getElementById("lb-next");
+  if (next) next.addEventListener("click", () => { es.lightboxIdx++; es.confirmPhotoDelete = false; renderEditor(); });
+  document.getElementById("lb-close").addEventListener("click", () => { es.lightboxIdx = null; es.confirmPhotoDelete = false; renderEditor(); });
+  const del = document.getElementById("lb-delete");
+  if (del) del.addEventListener("click", () => { es.confirmPhotoDelete = true; renderEditor(); });
+  const delCancel = document.getElementById("lb-del-cancel");
+  if (delCancel) delCancel.addEventListener("click", () => { es.confirmPhotoDelete = false; renderEditor(); });
+  const delOk = document.getElementById("lb-del-ok");
+  if (delOk) delOk.addEventListener("click", async () => {
+    const target = photos[es.lightboxIdx];
+    if (!target) return;
+    state.photos = state.photos.filter((p) => p.id !== target.id);
+    await delOne("photos", target.id);
+    es.confirmPhotoDelete = false;
+    const remaining = photosOf(memo.id);
+    if (remaining.length === 0) es.lightboxIdx = null;
+    else if (es.lightboxIdx >= remaining.length) es.lightboxIdx = remaining.length - 1;
+    renderEditor();
+  });
+}
+
+/* ---------- overlays (categories / appearance / backup) ---------- */
+let catUi = { editingId: null, editName: "", newName: "", deletingId: null, error: null };
+let appearUi = { confirmDeletePhoto: false, error: null, busy: false };
+function overlaysHtml(){
+  let html = "";
+  if (state.renamingCatId != null){
+    const cat = state.categories.find((c) => c.id === state.renamingCatId);
+    if (cat) html += '<div class="overlay" id="rename-overlay"><div class="sheet" role="dialog" aria-label="タブ名の変更">' +
+      '<p class="sheet-title">タブ名を変更</p>' +
+      '<form id="rename-form"><input class="text-input" id="rename-input" aria-label="タブ名" value="' + esc(cat.name) + '" style="margin-top:12px">' +
+      (catUi.error ? '<p class="form-error">' + esc(catUi.error) + "</p>" : "") +
+      '<div class="btn-row"><button type="button" class="btn quiet" id="rename-cancel">キャンセル</button>' +
+      '<button type="submit" class="btn primary">保存</button></div></form></div></div>';
+  }
+  if (state.managingCategories){
+    const cats = sortedCategories();
+    const countFor = (id) => state.memos.filter((m) => m.categoryId === id).length;
+    html += '<div class="overlay"><div class="sheet cat-sheet" role="dialog" aria-label="カテゴリの編集">' +
+      '<div class="cat-head"><h2>カテゴリ</h2><button type="button" class="icon-btn" id="cat-close" aria-label="閉じる">' + icon("close", 20) + "</button></div>" +
+      '<div class="cat-list">' + cats.map((c) => {
+        if (catUi.editingId === c.id){
+          return '<div class="cat-row"><form class="cat-add" style="flex:1" data-rename-cat="' + c.id + '">' +
+            '<input class="text-input" aria-label="カテゴリ名" value="' + esc(catUi.editName) + '">' +
+            '<button type="submit" class="row-btn save" aria-label="名前を保存">' + icon("check", 18) + "</button>" +
+            '<button type="button" class="row-btn cancel" data-rename-cancel aria-label="名前の変更をキャンセル">' + icon("close", 16) + "</button></form></div>";
+        }
+        return '<div class="cat-row">' +
+          '<button type="button" class="cat-name" data-edit-cat="' + c.id + '">' + esc(c.name) + '<span class="cat-count">' + countFor(c.id) + "件</span></button>" +
+          '<button type="button" class="row-btn" data-edit-cat="' + c.id + '" aria-label="' + esc(c.name) + 'の名前を変更">' + icon("pencil", 18) + "</button>" +
+          '<button type="button" class="row-btn del" data-delete-cat="' + c.id + '" aria-label="' + esc(c.name) + 'を削除"' + (cats.length <= 1 ? " disabled" : "") + ">" + icon("trash", 18) + "</button></div>";
+      }).join("") + "</div>" +
+      '<div class="cat-foot"><form class="cat-add" id="cat-add-form">' +
+        '<input class="text-input" id="cat-new-name" aria-label="新しいカテゴリ名" placeholder="新しいカテゴリ" value="' + esc(catUi.newName) + '">' +
+        '<button type="submit" class="btn primary">追加</button></form>' +
+        (catUi.error ? '<p class="form-error">' + esc(catUi.error) + "</p>" : "") +
+      "</div></div></div>";
+    if (catUi.deletingId != null){
+      const cat = state.categories.find((c) => c.id === catUi.deletingId);
+      if (cat) html += '<div class="overlay" style="z-index:60"><div class="sheet">' +
+        '<p class="sheet-title">「' + esc(cat.name) + '」を削除しますか?</p>' +
+        (countFor(cat.id) > 0 ? '<p class="sub">このカテゴリのメモ' + countFor(cat.id) + "件も一緒に削除されます</p>" : "") +
+        '<div class="btn-row"><button type="button" class="btn quiet" id="cat-del-cancel">キャンセル</button>' +
+        '<button type="button" class="btn danger" id="cat-del-ok">削除する</button></div></div></div>';
+    }
+  }
+  if (state.appearanceOpen) html += appearanceHtml();
+  if (state.backupSheet) html += backupSheetHtml();
+  return html;
+}
+function appearanceHtml(){
+  const ap = state.appearance;
+  const kind = ap.backgroundKind;
+  const selectedColor = kind === "color" ? ap.backgroundColor : null;
+  const modes = [{ id:"light", label:"明るい" }, { id:"dark", label:"ダーク" }, { id:"system", label:"システム" }];
+  return '<div class="overlay" id="appear-overlay" role="dialog" aria-label="見た目"><div class="sheet appear-sheet" id="appear-sheet">' +
+    '<div class="appear-head"><h2>見た目</h2><button type="button" class="close" id="appear-close" aria-label="閉じる">×</button></div>' +
+    '<p class="note">このスペースだけに効きます。選ぶとすぐ変わります。</p>' +
+    "<h3>カラー</h3>" + '<div class="mode-grid">' +
+      modes.map((m) => '<button type="button" data-mode="' + m.id + '" aria-pressed="' + (ap.colorMode === m.id) + '" class="' + (ap.colorMode === m.id ? "active" : "") + '">' + m.label + "</button>").join("") +
+    "</div>" +
+    "<h3>背景色</h3>" + '<div class="swatch-grid">' +
+      '<button type="button" class="swatch' + (kind === "default" ? " active" : "") + '" id="bg-default" aria-pressed="' + (kind === "default") + '">' +
+        '<span class="dot" style="background:linear-gradient(135deg,#eef2f4 50%,#131c23 50%)"></span><span>デフォルト</span></button>' +
+      COLOR_PRESETS.map((p) => '<button type="button" class="swatch' + (selectedColor === p.value ? " active" : "") + '" data-bg-color="' + p.value + '" aria-pressed="' + (selectedColor === p.value) + '" aria-label="背景色 ' + p.label + '">' +
+        '<span class="dot" style="background:' + p.value + '"></span><span>' + p.label + "</span></button>").join("") +
+      '<label class="swatch"><span class="dot" style="background:conic-gradient(#e57373,#ffb74d,#fff176,#81c784,#64b5f6,#ba68c8,#e57373)"></span><span>自由に選ぶ</span>' +
+        '<input type="color" id="bg-color-free" class="sr-only" aria-label="背景色を自由に選ぶ" value="' + esc(ap.backgroundColor || "#5b7e91") + '"></label>' +
+    "</div>" +
+    "<h3>背景写真</h3>" + '<div class="bgphoto-row">' +
+      (ap.bgBlob
+        ? '<img class="bgphoto-thumb" alt="今の背景写真" src="' + blobUrl("bg", ap.bgBlob) + '"' + (kind === "photo" ? ' style="box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent-strong)"' : "") + ">"
+        : '<span class="bgphoto-empty">' + icon("image", 22) + "</span>") +
+      '<div class="bgphoto-btns">' +
+        '<button type="button" class="btn primary" id="bg-photo-pick"' + (appearUi.busy ? " disabled" : "") + ">" + (appearUi.busy ? "写真を保存中…" : ap.bgBlob ? "写真を変える" : "写真を選ぶ") + "</button>" +
+        (ap.bgBlob && kind !== "photo" ? '<button type="button" class="btn quiet" id="bg-photo-use">この写真を使う</button>' : "") +
+        (ap.bgBlob && !appearUi.confirmDeletePhoto ? '<button type="button" class="link-danger" id="bg-photo-delete"' + (appearUi.busy ? " disabled" : "") + ">写真を削除</button>" : "") +
+      "</div></div>" +
+    (ap.bgBlob && appearUi.confirmDeletePhoto ?
+      '<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700">この写真を削除しますか?</span>' +
+      '<button type="button" class="btn quiet auto" id="bg-photo-del-cancel">やめる</button>' +
+      '<button type="button" class="btn danger auto" id="bg-photo-del-ok"' + (appearUi.busy ? " disabled" : "") + ">削除する</button></div>" : "") +
+    '<input type="file" id="bg-photo-file" class="sr-only" accept="image/*" aria-label="背景写真を選ぶ">' +
+    (kind === "photo" ?
+      '<div class="overlay-slider"><label for="photo-overlay">写真の暗さ(' + ap.photoOverlay + '%)</label>' +
+      '<input type="range" id="photo-overlay" min="0" max="80" step="5" value="' + ap.photoOverlay + '"></div>' : "") +
+    "<h3>フォント</h3>" + '<div class="font-list">' +
+      FONT_OPTIONS.map((f) => '<button type="button" class="font-row' + (ap.font === f.id ? " active" : "") + '" data-font="' + f.id + '" aria-pressed="' + (ap.font === f.id) + '" aria-label="フォント ' + esc(f.label) + '" style="font-family:' + esc(f.stack) + '">' +
+        '<span class="f-label" style="font-family:' + esc(f.stack) + '">' + esc(f.label) + "</span>" +
+        '<span class="f-sample" style="font-family:' + esc(f.stack) + '">あいうえお 2026/12/16</span></button>').join("") +
+    "</div>" +
+    (appearUi.error ? '<p class="form-error" role="alert" style="font-weight:700">' + esc(appearUi.error) + "</p>" : "") +
+    '<div class="appear-foot"><button type="button" class="btn quiet" id="appear-reset">元の見た目に戻す</button>' +
+    '<button type="button" class="btn primary" id="appear-done">閉じる</button></div>' +
+    "</div></div>";
+}
+function bindOverlays(){
+  const renameOverlay = document.getElementById("rename-overlay");
+  if (renameOverlay){
+    const input = document.getElementById("rename-input");
+    input.focus(); input.select();
+    renameOverlay.addEventListener("click", (e) => { if (e.target === renameOverlay){ state.renamingCatId = null; catUi.error = null; renderList(); } });
+    document.getElementById("rename-cancel").addEventListener("click", () => { state.renamingCatId = null; catUi.error = null; renderList(); });
+    document.getElementById("rename-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (!name){ catUi.error = "タブ名を入力してください"; renderList(); return; }
+      const cat = state.categories.find((c) => c.id === state.renamingCatId);
+      if (cat){ cat.name = name; await putOne("categories", cat); }
+      state.renamingCatId = null; catUi.error = null; renderList();
+    });
+  }
+  const catClose = document.getElementById("cat-close");
+  if (catClose) catClose.addEventListener("click", () => { state.managingCategories = false; catUi = { editingId:null, editName:"", newName:"", deletingId:null, error:null }; renderList(); });
+  $app.querySelectorAll("[data-edit-cat]").forEach((btn) => btn.addEventListener("click", () => {
+    const cat = state.categories.find((c) => c.id === Number(btn.dataset.editCat));
+    catUi.editingId = cat.id; catUi.editName = cat.name; catUi.error = null; renderList();
+    const input = $app.querySelector("[data-rename-cat] input");
+    if (input){ input.focus(); input.select(); }
+  }));
+  $app.querySelectorAll("[data-rename-cancel]").forEach((btn) => btn.addEventListener("click", () => { catUi.editingId = null; renderList(); }));
+  $app.querySelectorAll("[data-rename-cat]").forEach((form) => form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = form.querySelector("input").value.trim();
+    if (!name){ catUi.error = "カテゴリ名を入力してください"; renderList(); return; }
+    const cat = state.categories.find((c) => c.id === Number(form.dataset.renameCat));
+    if (cat){ cat.name = name; await putOne("categories", cat); }
+    catUi.editingId = null; catUi.error = null; renderList();
+  }));
+  $app.querySelectorAll("[data-delete-cat]").forEach((btn) => btn.addEventListener("click", () => { catUi.deletingId = Number(btn.dataset.deleteCat); renderList(); }));
+  const catDelCancel = document.getElementById("cat-del-cancel");
+  if (catDelCancel) catDelCancel.addEventListener("click", () => { catUi.deletingId = null; renderList(); });
+  const catDelOk = document.getElementById("cat-del-ok");
+  if (catDelOk) catDelOk.addEventListener("click", async () => {
+    const id = catUi.deletingId;
+    const memoIds = state.memos.filter((m) => m.categoryId === id).map((m) => m.id);
+    const photoIds = state.photos.filter((p) => memoIds.includes(p.memoId)).map((p) => p.id);
+    state.categories = state.categories.filter((c) => c.id !== id);
+    state.memos = state.memos.filter((m) => m.categoryId !== id);
+    state.photos = state.photos.filter((p) => !photoIds.includes(p.id));
+    if (state.scopeSel === id) state.scopeSel = null;
+    await tx(["categories","memos","photos"], "readwrite", (s) => Promise.all([
+      reqP(s.categories.delete(id)),
+      ...memoIds.map((mid) => reqP(s.memos.delete(mid))),
+      ...photoIds.map((pid) => reqP(s.photos.delete(pid)))
+    ]));
+    catUi.deletingId = null; renderList();
+  });
+  const catAdd = document.getElementById("cat-add-form");
+  if (catAdd) catAdd.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("cat-new-name").value.trim();
+    if (!name){ catUi.error = "カテゴリ名を入力してください"; renderList(); return; }
+    const maxOrder = state.categories.reduce((m,c) => Math.max(m, c.sortOrder), 0);
+    const cat = { id: nextId(state.categories), name, sortOrder: maxOrder + 1, createdAt: Date.now() };
+    state.categories.push(cat);
+    await putOne("categories", cat);
+    catUi.newName = ""; catUi.error = null; renderList();
+  });
+  const catNew = document.getElementById("cat-new-name");
+  if (catNew) catNew.addEventListener("input", () => { catUi.newName = catNew.value; });
+
+  /* appearance */
+  const appearOverlay = document.getElementById("appear-overlay");
+  if (appearOverlay){
+    const close = () => { state.appearanceOpen = false; appearUi.confirmDeletePhoto = false; renderList(); };
+    appearOverlay.addEventListener("click", (e) => { if (e.target === appearOverlay) close(); });
+    document.getElementById("appear-close").addEventListener("click", close);
+    document.getElementById("appear-done").addEventListener("click", close);
+    const update = async (patch) => {
+      Object.assign(state.appearance, patch);
+      applyAppearance();
+      await saveAppearance();
+      renderList();
+    };
+    $app.querySelectorAll("[data-mode]").forEach((btn) => btn.addEventListener("click", () => update({ colorMode: btn.dataset.mode })));
+    const bgDefault = document.getElementById("bg-default");
+    if (bgDefault) bgDefault.addEventListener("click", () => update({ backgroundKind: "default" }));
+    $app.querySelectorAll("[data-bg-color]").forEach((btn) => btn.addEventListener("click", () => update({ backgroundKind: "color", backgroundColor: btn.dataset.bgColor })));
+    const free = document.getElementById("bg-color-free");
+    if (free){
+      let timer = null;
+      free.addEventListener("input", () => {
+        state.appearance.backgroundKind = "color";
+        state.appearance.backgroundColor = free.value;
+        applyAppearance();
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(async () => { await saveAppearance(); renderList(); }, 400);
+      });
+    }
+    const bgFile = document.getElementById("bg-photo-file");
+    document.getElementById("bg-photo-pick").addEventListener("click", () => bgFile.click());
+    bgFile.addEventListener("change", async () => {
+      const f = bgFile.files && bgFile.files[0];
+      bgFile.value = "";
+      if (!f) return;
+      appearUi.busy = true; appearUi.error = null; renderList();
+      try {
+        const { blob, mimeType } = await scaleImage(f, 1600, 0.85);
+        state.appearance.bgBlob = blob;
+        state.appearance.bgMime = mimeType === "image/png" ? "image/png" : "image/jpeg";
+        state.appearance.backgroundKind = "photo";
+        await saveAppearance();
+      } catch { appearUi.error = "写真を読み取れませんでした"; }
+      appearUi.busy = false; applyAppearance(); renderList();
+    });
+    const bgUse = document.getElementById("bg-photo-use");
+    if (bgUse) bgUse.addEventListener("click", () => update({ backgroundKind: "photo" }));
+    const bgDel = document.getElementById("bg-photo-delete");
+    if (bgDel) bgDel.addEventListener("click", () => { appearUi.confirmDeletePhoto = true; renderList(); });
+    const bgDelCancel = document.getElementById("bg-photo-del-cancel");
+    if (bgDelCancel) bgDelCancel.addEventListener("click", () => { appearUi.confirmDeletePhoto = false; renderList(); });
+    const bgDelOk = document.getElementById("bg-photo-del-ok");
+    if (bgDelOk) bgDelOk.addEventListener("click", async () => {
+      state.appearance.bgBlob = null; state.appearance.bgMime = null;
+      if (state.appearance.backgroundKind === "photo") state.appearance.backgroundKind = "default";
+      appearUi.confirmDeletePhoto = false;
+      await saveAppearance(); applyAppearance(); renderList();
+    });
+    const slider = document.getElementById("photo-overlay");
+    if (slider){
+      let timer = null;
+      slider.addEventListener("input", () => {
+        state.appearance.photoOverlay = Number(slider.value);
+        applyAppearance();
+        const label = $app.querySelector(".overlay-slider label");
+        if (label) label.textContent = "写真の暗さ(" + slider.value + "%)";
+        const shade = $app.querySelector(".bg-photo .shade");
+        if (shade) shade.style.opacity = slider.value / 100;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(saveAppearance, 400);
+      });
+    }
+    $app.querySelectorAll("[data-font]").forEach((btn) => btn.addEventListener("click", () => update({ font: btn.dataset.font })));
+    document.getElementById("appear-reset").addEventListener("click", () => update({ backgroundKind: "default", font: "biz", colorMode: "system" }));
+  }
+  bindBackupSheet();
+}
+
+/* ---------- ZIP (store writer / store+deflate reader) ---------- */
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+function crc32(bytes){
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(files, date){
+  const encoder = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+  const dosDay = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  for (const f of files){
+    const nameBytes = encoder.encode(f.name);
+    const crc = crc32(f.bytes);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDay, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, f.bytes.length, true);
+    local.setUint32(22, f.bytes.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    parts.push(new Uint8Array(local.buffer), nameBytes, f.bytes);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDay, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, f.bytes.length, true);
+    cen.setUint32(24, f.bytes.length, true);
+    cen.setUint16(28, nameBytes.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + f.bytes.length;
+  }
+  const centralSize = central.reduce((s, p) => s + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+async function openZip(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--){
+    if (view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("ZIPファイルが壊れています");
+  const count = view.getUint16(eocd + 10, true);
+  let pos = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder();
+  const entries = new Map();
+  for (let i = 0; i < count; i++){
+    if (view.getUint32(pos, true) !== 0x02014b50) throw new Error("ZIPファイルが壊れています");
+    const method = view.getUint16(pos + 10, true);
+    const compSize = view.getUint32(pos + 20, true);
+    const nameLen = view.getUint16(pos + 28, true);
+    const extraLen = view.getUint16(pos + 30, true);
+    const commentLen = view.getUint16(pos + 32, true);
+    const localOffset = view.getUint32(pos + 42, true);
+    const name = decoder.decode(buf.slice(pos + 46, pos + 46 + nameLen));
+    entries.set(name, { method, compSize, localOffset });
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  const extract = async (entry) => {
+    const p = entry.localOffset;
+    if (view.getUint32(p, true) !== 0x04034b50) throw new Error("ZIPファイルが壊れています");
+    const nameLen = view.getUint16(p + 26, true);
+    const extraLen = view.getUint16(p + 28, true);
+    const start = p + 30 + nameLen + extraLen;
+    const comp = buf.slice(start, start + entry.compSize);
+    if (entry.method === 0) return new Blob([comp]);
+    if (entry.method === 8){
+      const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(stream).blob();
+    }
+    throw new Error("ZIPファイルが壊れています");
+  };
+  return { entries, extract };
+}
+
+/* ---------- backup / restore ---------- */
+const countsText = (c) => "カテゴリ" + c.categoryCount + "件・メモ" + c.memoCount + "件・写真" + c.photoCount + "枚";
+function formatBytes(bytes){
+  if (bytes >= 1000000) return "約" + Math.round(bytes / 1000000) + "MB";
+  if (bytes >= 1000) return "約" + Math.round(bytes / 1000) + "KB";
+  return bytes + "B";
+}
+const extOf = (mime) => mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+function backupFileName(date){
+  return "memozhang-backup-" + date.getFullYear() + pad(date.getMonth()+1) + pad(date.getDate()) + "-" + pad(date.getHours()) + pad(date.getMinutes()) + ".zip";
+}
+function buildMarkdown(data){
+  const catName = (id) => data.categories.find((c) => c.id === id)?.name || "";
+  const manual = data.memos.length > 0 && data.memos.every((m) => m.sortOrder != null);
+  const ordered = [...data.memos].sort((a,b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    if (manual){ const d = (a.sortOrder||0) - (b.sortOrder||0); if (d) return d; }
+    if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt;
+    return b.id - a.id;
+  });
+  const lines = ["# メモ帳", ""];
+  for (const m of ordered){
+    lines.push("## " + memoTitle(m.body), "");
+    lines.push("- カテゴリ: " + catName(m.categoryId));
+    lines.push("- 作成日時: " + formatWhen(m.createdAt));
+    lines.push("- 更新日時: " + formatWhen(m.updatedAt));
+    lines.push("", m.body, "", "---", "");
+  }
+  return lines.join("\n");
+}
+function snapshotData(){
+  const ap = state.appearance;
+  const photos = [...state.photos].sort((a,b) => a.memoId - b.memoId || a.sortOrder - b.sortOrder || a.id - b.id);
+  const appearance = {
+    backgroundKind: ap.backgroundKind, backgroundColor: ap.backgroundColor,
+    font: ap.font, photoOverlay: ap.photoOverlay, colorMode: ap.colorMode,
+    photoFile: ap.bgBlob ? "背景写真." + extOf(ap.bgMime || "image/jpeg") : null,
+    photoMimeType: ap.bgBlob ? (ap.bgMime || "image/jpeg") : null,
+    photoSize: ap.bgBlob ? ap.bgBlob.size : null
+  };
+  return {
+    appearance,
+    categories: sortedCategories().map((c) => ({ id: c.id, name: c.name, sortOrder: c.sortOrder, createdAt: c.createdAt })),
+    memos: [...state.memos].sort((a,b) => a.id - b.id).map((m) => ({
+      id: m.id, categoryId: m.categoryId, body: m.body, pinned: !!m.pinned,
+      sortOrder: m.sortOrder, spans: m.spans || "[]", createdAt: m.createdAt, updatedAt: m.updatedAt
+    })),
+    photos: photos.map((p) => ({
+      id: p.id, memoId: p.memoId, file: "photos/photo-" + p.id + "." + extOf(p.mimeType),
+      mimeType: p.mimeType, size: p.blob.size, sortOrder: p.sortOrder, createdAt: p.createdAt
+    }))
+  };
+}
+function startBackupConfirm(){
+  const data = snapshotData();
+  const totalImageBytes = state.photos.reduce((s,p) => s + p.blob.size, 0) + (state.appearance.bgBlob ? state.appearance.bgBlob.size : 0);
+  state.backupSheet = { kind: "backup-confirm", data, totalImageBytes };
+  renderList();
+}
+async function prepareBackup(){
+  const sheet = state.backupSheet;
+  if (!sheet || sheet.kind !== "backup-confirm") return;
+  const data = sheet.data;
+  state.backupSheet = { kind: "progress", title: "バックアップ", message: "ZIPファイルを作っています…" };
+  renderList();
+  try {
+    const now = new Date();
+    const manifest = { format: "memozhang-backup", version: 1, space: "memozhang", name: "メモ帳", exportedAt: now.toISOString(), data };
+    const encoder = new TextEncoder();
+    const files = [
+      { name: "backup.json", bytes: encoder.encode(JSON.stringify(manifest, null, 2)) },
+      { name: "メモ帳.md", bytes: encoder.encode(buildMarkdown(data)) }
+    ];
+    for (const p of data.photos){
+      const photo = state.photos.find((x) => x.id === p.id);
+      files.push({ name: p.file, bytes: new Uint8Array(await photo.blob.arrayBuffer()) });
+    }
+    if (data.appearance.photoFile && state.appearance.bgBlob){
+      files.push({ name: data.appearance.photoFile, bytes: new Uint8Array(await state.appearance.bgBlob.arrayBuffer()) });
+    }
+    const blob = buildZipBlob(files, now);
+    const fileName = backupFileName(now);
+    const url = URL.createObjectURL(blob);
+    state.backupSheet = {
+      kind: "backup-ready", url, fileName, fileSize: blob.size,
+      counts: { categoryCount: data.categories.length, memoCount: data.memos.length, photoCount: data.photos.length }
+    };
+  } catch (err){
+    state.backupSheet = { kind: "error", title: "バックアップ", message: "バックアップを作れませんでした" };
+  }
+  renderList();
+}
+function computeMerge(data){
+  const cats = sortedCategories();
+  const backupCatName = new Map(data.categories.map((c) => [c.id, c.name]));
+  const currentByName = new Map();
+  for (const c of cats) if (!currentByName.has(c.name)) currentByName.set(c.name, c.id);
+  const maxCatId = state.categories.reduce((m,c) => Math.max(m,c.id), 0);
+  const maxCatOrder = state.categories.reduce((m,c) => Math.max(m,c.sortOrder), 0);
+  const categoriesToAdd = [], categoryIdMap = new Map();
+  for (const c of data.categories){
+    const existing = currentByName.get(c.name);
+    if (existing !== undefined) categoryIdMap.set(c.id, existing);
+    else {
+      const added = categoriesToAdd.find((a) => a.name === c.name);
+      if (added) categoryIdMap.set(c.id, added.id);
+      else {
+        const assigned = { ...c, id: maxCatId + categoriesToAdd.length + 1, sortOrder: maxCatOrder + categoriesToAdd.length + 1 };
+        categoriesToAdd.push(assigned);
+        categoryIdMap.set(c.id, assigned.id);
+      }
+    }
+  }
+  const currentCatName = new Map(state.categories.map((c) => [c.id, c.name]));
+  const fingerprint = (name, m) => name + "\n" + m.createdAt + "\n" + m.body;
+  const unmatched = new Map();
+  for (const m of state.memos){
+    const key = fingerprint(currentCatName.get(m.categoryId) || "", m);
+    if (!unmatched.has(key)) unmatched.set(key, []);
+    unmatched.get(key).push(m.id);
+  }
+  const maxMemoId = state.memos.reduce((m,x) => Math.max(m,x.id), 0);
+  const groupMax = (pinned) => {
+    const orders = state.memos.filter((m) => m.pinned === pinned && m.sortOrder != null).map((m) => m.sortOrder);
+    return orders.length ? Math.max(...orders) : null;
+  };
+  const nextOrder = new Map([[true, groupMax(true)], [false, groupMax(false)]]);
+  const memosToAdd = [], memoIdMap = new Map(), matchedMemoIds = new Set();
+  for (const m of data.memos){
+    const queue = unmatched.get(fingerprint(backupCatName.get(m.categoryId) || "", m));
+    const matched = queue && queue.length ? queue.shift() : undefined;
+    if (matched !== undefined){ memoIdMap.set(m.id, matched); matchedMemoIds.add(matched); continue; }
+    const assignedId = maxMemoId + memosToAdd.length + 1;
+    memoIdMap.set(m.id, assignedId);
+    const base = nextOrder.get(!!m.pinned);
+    let sortOrder;
+    if (base != null){ sortOrder = base + 1; nextOrder.set(!!m.pinned, sortOrder); }
+    else sortOrder = m.sortOrder;
+    memosToAdd.push({ memo: { ...m, id: assignedId }, categoryId: categoryIdMap.get(m.categoryId) ?? m.categoryId, sortOrder });
+  }
+  const currentPhotosByMemo = new Map();
+  for (const p of state.photos){
+    if (!currentPhotosByMemo.has(p.memoId)) currentPhotosByMemo.set(p.memoId, []);
+    currentPhotosByMemo.get(p.memoId).push({ size: p.blob.size, mimeType: p.mimeType, sortOrder: p.sortOrder });
+  }
+  const photosToAdd = [], nextPhotoOrder = new Map();
+  for (const p of data.photos){
+    const memoId = memoIdMap.get(p.memoId);
+    if (memoId === undefined) continue;
+    if (matchedMemoIds.has(memoId)){
+      const held = currentPhotosByMemo.get(memoId) || [];
+      const idx = held.findIndex((h) => h.size === p.size && h.mimeType === p.mimeType);
+      if (idx >= 0){ held.splice(idx, 1); continue; }
+    }
+    if (!nextPhotoOrder.has(memoId)){
+      const held = currentPhotosByMemo.get(memoId) || [];
+      nextPhotoOrder.set(memoId, held.reduce((m,h) => Math.max(m,h.sortOrder), 0));
+    }
+    const sortOrder = nextPhotoOrder.get(memoId) + 1;
+    nextPhotoOrder.set(memoId, sortOrder);
+    photosToAdd.push({ photo: p, memoId, sortOrder });
+  }
+  return { categoriesToAdd, memosToAdd, photosToAdd };
+}
+async function pickRestoreFile(file){
+  state.backupSheet = { kind: "progress", title: "復元", message: "ZIPファイルを読み込んでいます…" };
+  renderList();
+  try {
+    const zip = await openZip(file);
+    let manifestName = null;
+    for (const name of zip.entries.keys()){
+      if (name === "backup.json" || name.endsWith("/backup.json")){ manifestName = name; break; }
+    }
+    if (!manifestName) throw new Error("メモ帳のバックアップZIPではありません(backup.jsonがありません)");
+    const prefix = manifestName.slice(0, manifestName.length - "backup.json".length);
+    const manifestText = await (await zip.extract(zip.entries.get(manifestName))).text();
+    const manifest = JSON.parse(manifestText);
+    if (!manifest || manifest.format !== "memozhang-backup" || manifest.version !== 1 || manifest.space !== "memozhang" ||
+        !manifest.data || !Array.isArray(manifest.data.categories) || !Array.isArray(manifest.data.memos) || !Array.isArray(manifest.data.photos)){
+      throw new Error("メモ帳のバックアップZIPではありません");
+    }
+    const images = manifest.data.photos.map((p) => ({ file: p.file, mimeType: p.mimeType, size: p.size }));
+    if (manifest.data.appearance && manifest.data.appearance.photoFile){
+      images.push({ file: manifest.data.appearance.photoFile, mimeType: manifest.data.appearance.photoMimeType, size: manifest.data.appearance.photoSize });
+    }
+    for (const img of images){
+      if (!zip.entries.has(prefix + img.file)) throw new Error("バックアップファイルが壊れています(写真がありません)");
+    }
+    const plan = computeMerge(manifest.data);
+    state.backupSheet = { kind: "restore-confirm", manifest, zip, prefix, plan, mode: "merge" };
+  } catch (err){
+    state.backupSheet = { kind: "error", title: "復元", message: err && err.message ? err.message : "復元できませんでした" };
+  }
+  renderList();
+}
+async function runRestore(){
+  const sheet = state.backupSheet;
+  if (!sheet || sheet.kind !== "restore-confirm") return;
+  const { manifest, zip, prefix, plan, mode } = sheet;
+  const data = manifest.data;
+  state.backupSheet = { kind: "progress", title: "復元", message: "復元しています…" };
+  renderList();
+  try {
+    const extractPhoto = async (file, mimeType) => {
+      const blob = await zip.extract(zip.entries.get(prefix + file));
+      return new Blob([blob], { type: mimeType || "image/jpeg" });
+    };
+    if (mode === "overwrite"){
+      const photos = [];
+      for (const p of data.photos){
+        const blob = await extractPhoto(p.file, p.mimeType);
+        photos.push({ id: p.id, memoId: p.memoId, blob, thumbBlob: await makeThumb(blob), mimeType: p.mimeType, size: blob.size, sortOrder: p.sortOrder, createdAt: p.createdAt });
+      }
+      let appearance = state.appearance;
+      if (data.appearance){
+        appearance = { ...DEFAULT_APPEARANCE, ...data.appearance, bgBlob: null, bgMime: null };
+        delete appearance.photoFile; delete appearance.photoMimeType; delete appearance.photoSize;
+        if (data.appearance.photoFile){
+          appearance.bgBlob = await extractPhoto(data.appearance.photoFile, data.appearance.photoMimeType);
+          appearance.bgMime = data.appearance.photoMimeType;
+        }
+      }
+      const categories = data.categories.map((c) => ({ ...c }));
+      const memos = data.memos.map((m) => ({ ...m, pinned: !!m.pinned }));
+      await tx(["categories","memos","photos","kv"], "readwrite", async (s) => {
+        await Promise.all([reqP(s.categories.clear()), reqP(s.memos.clear()), reqP(s.photos.clear())]);
+        await Promise.all([
+          ...categories.map((c) => reqP(s.categories.put(c))),
+          ...memos.map((m) => reqP(s.memos.put(m))),
+          ...photos.map((p) => reqP(s.photos.put(p))),
+          reqP(s.kv.put({ key: "appearance", value: appearance })),
+          reqP(s.kv.put({ key: "seeded", value: true }))
+        ]);
+      });
+      state.categories = categories; state.memos = memos; state.photos = photos; state.appearance = appearance;
+      state.scopeSel = null; state.search = "";
+      state.backupSheet = { kind: "done", title: "復元", message: countsText({ categoryCount: categories.length, memoCount: memos.length, photoCount: photos.length }) + "に復元しました" };
+    } else {
+      const newCategories = plan.categoriesToAdd.map((c) => ({ ...c }));
+      const newMemos = plan.memosToAdd.map((x) => ({ ...x.memo, categoryId: x.categoryId, sortOrder: x.sortOrder, pinned: !!x.memo.pinned }));
+      const newPhotos = [];
+      let nextPhotoId = nextId(state.photos);
+      for (const x of plan.photosToAdd){
+        const blob = await extractPhoto(x.photo.file, x.photo.mimeType);
+        newPhotos.push({ id: nextPhotoId++, memoId: x.memoId, blob, thumbBlob: await makeThumb(blob), mimeType: x.photo.mimeType, size: blob.size, sortOrder: x.sortOrder, createdAt: x.photo.createdAt });
+      }
+      await tx(["categories","memos","photos"], "readwrite", (s) => Promise.all([
+        ...newCategories.map((c) => reqP(s.categories.put(c))),
+        ...newMemos.map((m) => reqP(s.memos.put(m))),
+        ...newPhotos.map((p) => reqP(s.photos.put(p)))
+      ]));
+      state.categories.push(...newCategories);
+      state.memos.push(...newMemos);
+      state.photos.push(...newPhotos);
+      state.backupSheet = { kind: "done", title: "復元", message: "カテゴリ" + newCategories.length + "件・メモ" + newMemos.length + "件・写真" + newPhotos.length + "枚を追加しました" };
+    }
+  } catch (err){
+    state.backupSheet = { kind: "error", title: "復元", message: err && err.message ? err.message : "復元できませんでした" };
+  }
+  applyAppearance();
+  renderList();
+}
+function backupSheetHtml(){
+  const sheet = state.backupSheet;
+  const title = sheet.title || (sheet.kind.startsWith("backup") ? "バックアップ" : "復元");
+  let body = "";
+  if (sheet.kind === "backup-confirm"){
+    const counts = { categoryCount: sheet.data.categories.length, memoCount: sheet.data.memos.length, photoCount: sheet.data.photos.length };
+    body = "<p>" + countsText(counts) + "(写真" + formatBytes(sheet.totalImageBytes) + ")と見た目の設定を、写真も含めて全部まとめて1つのZIPファイルにします。</p>" +
+      '<div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn quiet auto" data-backup-close>やめる</button>' +
+      '<button type="button" class="btn primary auto" id="backup-make">バックアップを作る</button></div>';
+  } else if (sheet.kind === "progress"){
+    body = "<p>" + esc(sheet.message) + "</p>";
+  } else if (sheet.kind === "backup-ready"){
+    body = "<p>" + countsText(sheet.counts) + "のバックアップができました(" + formatBytes(sheet.fileSize) + ")。保存先を選んでください。</p>" +
+      '<div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn quiet auto" data-backup-close>閉じる</button>' +
+      '<a class="btn primary auto" href="' + sheet.url + '" download="' + esc(sheet.fileName) + '">保存する</a></div>';
+  } else if (sheet.kind === "restore-confirm"){
+    const d = sheet.manifest.data;
+    const exported = new Date(sheet.manifest.exportedAt);
+    const when = isNaN(exported.getTime()) ? sheet.manifest.exportedAt : formatWhen(exported.getTime());
+    body = "<p>" + esc(when) + "のバックアップ(" + countsText({ categoryCount: d.categories.length, memoCount: d.memos.length, photoCount: d.photos.length }) + ")です。今は" +
+      countsText({ categoryCount: state.categories.length, memoCount: state.memos.length, photoCount: state.photos.length }) + "です。</p>" +
+      '<div style="margin-top:16px">' +
+      '<label class="restore-opt"><input type="radio" name="restore-mode" value="merge"' + (sheet.mode === "merge" ? " checked" : "") + '><span><span class="r-title">足りない分だけ追加</span>' +
+        '<span class="r-sub">今あるメモはそのまま、カテゴリ' + sheet.plan.categoriesToAdd.length + "件・メモ" + sheet.plan.memosToAdd.length + "件・写真" + sheet.plan.photosToAdd.length + "枚を追加します</span></span></label>" +
+      '<label class="restore-opt"><input type="radio" name="restore-mode" value="overwrite"' + (sheet.mode === "overwrite" ? " checked" : "") + '><span><span class="r-title">上書きして復元</span>' +
+        '<span class="r-sub">今のメモを全部消して、バックアップの内容に置き換えます' + (d.appearance ? "。見た目もバックアップの内容に戻ります" : "") + "</span></span></label>" +
+      "</div>" +
+      '<div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn quiet auto" data-backup-close>やめる</button>' +
+      '<button type="button" class="btn primary auto" id="restore-run">復元する</button></div>';
+  } else if (sheet.kind === "done"){
+    body = "<p>" + esc(sheet.message) + '</p><div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn primary auto" data-backup-close>閉じる</button></div>';
+  } else if (sheet.kind === "error"){
+    body = '<p role="alert" style="font-weight:700;color:var(--danger)">' + esc(sheet.message) + '</p>' +
+      '<div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn quiet auto" data-backup-close>閉じる</button></div>';
+  }
+  return '<div class="overlay" style="z-index:55"><div class="sheet backup-sheet" role="dialog" aria-label="' + esc(title) + '">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between"><h2>' + esc(title) + "</h2>" +
+    (sheet.kind !== "progress" ? '<button type="button" class="icon-btn" data-backup-close aria-label="閉じる">' + icon("close", 20) + "</button>" : "") +
+    "</div>" + body + "</div></div>";
+}
+function bindBackupSheet(){
+  if (!state.backupSheet) return;
+  $app.querySelectorAll("[data-backup-close]").forEach((btn) => btn.addEventListener("click", () => {
+    if (state.backupSheet && state.backupSheet.url) URL.revokeObjectURL(state.backupSheet.url);
+    state.backupSheet = null; renderList();
+  }));
+  const make = document.getElementById("backup-make");
+  if (make) make.addEventListener("click", prepareBackup);
+  $app.querySelectorAll('input[name="restore-mode"]').forEach((radio) => radio.addEventListener("change", () => {
+    if (state.backupSheet) state.backupSheet.mode = radio.value;
+  }));
+  const run = document.getElementById("restore-run");
+  if (run) run.addEventListener("click", runRestore);
+}
+
+/* ---------- init ---------- */
+renderList();
+loadAll().then(() => { render(); }).catch(() => { state.loaded = true; state.loadError = true; renderList(); });
+</script>
+</body>
+</html>
