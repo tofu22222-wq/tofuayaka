@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>HTML整形ツール</title>
+  <style>
+    :root {
+      --primary: #5B7E91;
+      --primary-dark: #416273;
+      --primary-light: #DCE8ED;
+      --bg: #F3F7F8;
+      --surface: #FFFFFF;
+      --surface-muted: #EAF1F3;
+      --text: #263A43;
+      --text-muted: #647A84;
+      --border: #CFDEE4;
+      --ok: #2E7D5B;
+      --ok-bg: #E6F4EE;
+      --warn: #A66A14;
+      --warn-bg: #FDF4E3;
+      --danger: #B85C5C;
+      --danger-bg: #FCECEC;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif; line-height: 1.5; }
+    body { min-height: 100vh; padding-bottom: 32px; }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, .file-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+    button:hover, .file-btn:hover { background: var(--surface-muted); }
+    button:active, .file-btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+    .btn-subtle {
+      background: var(--surface-muted);
+      border-color: transparent;
+      color: var(--primary-dark);
+    }
+    .btn-subtle:hover { background: var(--primary-light); }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #E7C8C8;
+      background: var(--surface);
+    }
+    .btn-danger:hover { background: var(--danger-bg); }
+
+    select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pane-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editor-shell {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      max-height: 70vh;
+      height: 340px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FAFCFD;
+      overflow: hidden;
+      resize: vertical;
+    }
+    .editor-shell:focus-within {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(91, 126, 145, 0.14);
+    }
+    .code-backdrop,
+    textarea.code-area {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      letter-spacing: 0;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      box-sizing: border-box;
+    }
+    .code-backdrop {
+      color: transparent;
+      background: transparent;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+    .code-backdrop .hl-line {
+      display: block;
+      min-height: 1.55em;
+    }
+    .code-backdrop .hl-line.err {
+      background: rgba(214, 72, 72, 0.24);
+      box-shadow: inset 3px 0 0 #D64848;
+      border-radius: 2px;
+    }
+    .code-backdrop .hl-line.warn {
+      background: rgba(235, 168, 38, 0.28);
+      box-shadow: inset 3px 0 0 #D4911A;
+      border-radius: 2px;
+    }
+    textarea.code-area {
+      color: var(--text);
+      background: transparent;
+      outline: none;
+      resize: none;
+      z-index: 2;
+    }
+    .code-backdrop.wrap,
+    textarea.code-area.wrap {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .issue-list li {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.12s ease;
+    }
+    .issue-list li:hover {
+      background: rgba(0, 0, 0, 0.06);
+      text-decoration: underline;
+    }
+    .marker-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .marker-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: rgba(214, 72, 72, 0.28);
+      border-left: 3px solid #D64848;
+      display: inline-block;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-bar strong { color: var(--text); }
+
+    .status-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .status-box.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #BFE3D2; }
+    .status-box.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #F0D9AD; }
+    .status-box.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #ECC4C4; }
+    .status-box.hidden { display: none; }
+    .issue-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .issue-list li { margin-bottom: 3px; }
+
+    .preview-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      padding: 0;
+    }
+    .preview-wrap.mobile-mode {
+      background: var(--surface-muted);
+      padding: 14px;
+    }
+    iframe#preview-frame {
+      width: 100%;
+      height: 360px;
+      border: 0;
+      background: #fff;
+      display: block;
+    }
+    .preview-wrap.mobile-mode iframe#preview-frame {
+      width: 390px;
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(38, 58, 67, 0.1);
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #263A43;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">&lt;/&gt;</div>
+        <div>
+          <h1>HTML整形ツール</h1>
+          <p>貼り付けたHTMLをきれいに整形・圧縮・チェック</p>
+        </div>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" id="btn-sample" class="btn-subtle">サンプル読込</button>
+        <label class="file-btn" for="file-input">ファイル読込</label>
+        <input type="file" id="file-input" class="hidden" accept=".html,.htm,.txt,text/html,text/plain" />
+        <button type="button" id="btn-clear" class="btn-danger">クリア</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button type="button" id="btn-format" class="btn-primary">整形する</button>
+          <button type="button" id="btn-minify">圧縮する</button>
+          <button type="button" id="btn-check">タグチェック</button>
+        </div>
+        <div class="toolbar-group">
+          <label for="indent-select" style="font-size:12px; color:var(--text-muted); font-weight:600;">インデント</label>
+          <select id="indent-select" aria-label="インデント幅">
+            <option value="2">スペース 2個</option>
+            <option value="4">スペース 4個</option>
+            <option value="tab">タブ</option>
+          </select>
+          <label class="check-label">
+            <input type="checkbox" id="opt-strip-comments" />
+            圧縮時にコメント削除
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="opt-wrap" />
+            折り返し表示
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div id="status-box" class="status-box hidden" role="status" aria-live="polite">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div id="status-title" style="font-weight:700;"></div>
+        <span id="marker-legend" class="marker-legend hidden"><span class="marker-swatch"></span>行をクリックでジャンプ</span>
+      </div>
+      <ul id="issue-list" class="issue-list hidden"></ul>
+    </div>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="pane-head">
+          <div class="pane-title">入力HTML <span id="in-badge" class="badge">0 文字</span></div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-paste" class="btn-subtle" style="min-height:32px; padding:4px 10px; font-size:12px;">貼り付け</button>
+          </div>
+        </div>
+        <div class="editor-shell">
+          <pre id="input-backdrop" class="code-backdrop" aria-hidden="true"></pre>
+          <textarea id="input-html" class="code-area" spellcheck="false" placeholder="ここに整形したいHTMLを貼り付けてください..."></textarea>
+        </div>
+        <div class="stats-bar">
+          <span>行数: <strong id="in-lines">0</strong></span>
+          <span>サイズ: <strong id="in-bytes">0 B</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pane-head">
+          <div class="pane-title">結果HTML <span id="out-badge" class="badge">0 文字</span></div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-to-input" class="btn-subtle" style="min-height:32px; padding:4px 10px; font-size:12px;">入力へ反映</button>
+            <button type="button" id="btn-copy" class="btn-primary" style="min-height:32px; padding:4px 12px; font-size:12px;">コピー</button>
+            <button type="button" id="btn-download" style="min-height:32px; padding:4px 10px; font-size:12px;">.html保存</button>
+          </div>
+        </div>
+        <div class="editor-shell">
+          <pre id="output-backdrop" class="code-backdrop" aria-hidden="true"></pre>
+          <textarea id="output-html" class="code-area" readonly spellcheck="false" placeholder="「整形する」または「圧縮する」を押すとここに結果が出ます"></textarea>
+        </div>
+        <div class="stats-bar">
+          <span>行数: <strong id="out-lines">0</strong></span>
+          <span>サイズ: <strong id="out-bytes">0 B</strong></span>
+          <span id="diff-stat"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="pane-head">
+        <div class="pane-title">プレビュー</div>
+        <div class="toolbar-group">
+          <button type="button" id="btn-pv-desktop" class="btn-subtle" style="min-height:32px; padding:4px 10px; font-size:12px;">PC幅</button>
+          <button type="button" id="btn-pv-mobile" style="min-height:32px; padding:4px 10px; font-size:12px;">スマホ幅</button>
+          <button type="button" id="btn-pv-toggle" style="min-height:32px; padding:4px 10px; font-size:12px;">表示する</button>
+        </div>
+      </div>
+      <div id="preview-wrap" class="preview-wrap hidden">
+        <iframe id="preview-frame" title="HTMLプレビュー" sandbox=""></iframe>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'html_formatter_prefs_v1';
+
+      const VOID_TAGS = new Set([
+        'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+        'link', 'meta', 'param', 'source', 'track', 'wbr'
+      ]);
+      const RAW_TAGS = new Set(['script', 'style', 'pre', 'textarea']);
+      const INLINE_TAGS = new Set([
+        'a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'dfn', 'em',
+        'i', 'kbd', 'mark', 'q', 'rp', 'rt', 'ruby', 's', 'samp', 'small',
+        'span', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr'
+      ]);
+
+      const SAMPLE_HTML = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>サンプルページ</title><style>body{font-family:sans-serif;padding:20px;background:#f3f7f8;color:#263a43;} .card{background:#fff;border:1px solid #cfdee4;border-radius:12px;padding:16px;}</style></head><body><!-- ヘッダー部分 --><div class="card"><h1>こんにちは！</h1><p>これは<strong>サンプル</strong>のHTMLです。改行やインデントがなくても、ボタンひとつできれいに整います。</p><ul><li>スペース幅を選べる</li><li>圧縮（ミニファイ）もできる</li><li>タグの閉じ忘れもチェックできる</li></ul><a href="https://example.com">リンクの例</a></div></body></html>`;
+
+      const inEl = document.getElementById('input-html');
+      const outEl = document.getElementById('output-html');
+      const inBackdrop = document.getElementById('input-backdrop');
+      const outBackdrop = document.getElementById('output-backdrop');
+      const markerLegend = document.getElementById('marker-legend');
+      const indentSel = document.getElementById('indent-select');
+      const stripCommentsEl = document.getElementById('opt-strip-comments');
+      const wrapEl = document.getElementById('opt-wrap');
+      const statusBox = document.getElementById('status-box');
+      const statusTitle = document.getElementById('status-title');
+      const issueList = document.getElementById('issue-list');
+      const previewWrap = document.getElementById('preview-wrap');
+      const previewFrame = document.getElementById('preview-frame');
+      const btnPvToggle = document.getElementById('btn-pv-toggle');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      let previewOpen = false;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            indent: indentSel.value,
+            stripComments: stripCommentsEl.checked,
+            wrap: wrapEl.checked
+          }));
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p.indent) indentSel.value = p.indent;
+          if (typeof p.stripComments === 'boolean') stripCommentsEl.checked = p.stripComments;
+          if (typeof p.wrap === 'boolean') wrapEl.checked = p.wrap;
+        } catch (e) {}
+      }
+
+      function byteSize(str) {
+        return new Blob([str]).size;
+      }
+
+      function fmtBytes(n) {
+        if (n < 1024) return n + ' B';
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+        return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function countLines(str) {
+        if (!str) return 0;
+        return str.split(/\r\n|\r|\n/).length;
+      }
+
+      function updateStats() {
+        const iv = inEl.value;
+        const ov = outEl.value;
+        const ib = byteSize(iv);
+        const ob = byteSize(ov);
+
+        document.getElementById('in-badge').textContent = iv.length.toLocaleString() + ' 文字';
+        document.getElementById('in-lines').textContent = countLines(iv).toLocaleString();
+        document.getElementById('in-bytes').textContent = fmtBytes(ib);
+
+        document.getElementById('out-badge').textContent = ov.length.toLocaleString() + ' 文字';
+        document.getElementById('out-lines').textContent = countLines(ov).toLocaleString();
+        document.getElementById('out-bytes').textContent = fmtBytes(ob);
+
+        const diffEl = document.getElementById('diff-stat');
+        if (ib > 0 && ov.length > 0) {
+          const diff = ob - ib;
+          const pct = Math.round((diff / ib) * 100);
+          const sign = diff > 0 ? '+' : '';
+          diffEl.innerHTML = `増減: <strong>${sign}${fmtBytes(diff)} (${sign}${pct}%)</strong>`;
+        } else {
+          diffEl.textContent = '';
+        }
+      }
+
+      function getIndentUnit() {
+        if (indentSel.value === 'tab') return '\t';
+        if (indentSel.value === '4') return '    ';
+        return '  ';
+      }
+
+      function tokenizeHtml(src) {
+        const tokens = [];
+        let i = 0;
+        const len = src.length;
+        while (i < len) {
+          if (src.startsWith('<!--', i)) {
+            const end = src.indexOf('-->', i + 4);
+            const endIdx = end === -1 ? len : end + 3;
+            tokens.push({ type: 'comment', value: src.slice(i, endIdx) });
+            i = endIdx;
+          } else if (src.startsWith('<!', i) || src.startsWith('<?', i)) {
+            const end = src.indexOf('>', i + 2);
+            const endIdx = end === -1 ? len : end + 1;
+            tokens.push({ type: 'decl', value: src.slice(i, endIdx) });
+            i = endIdx;
+          } else if (src[i] === '<') {
+            const m = src.slice(i).match(/^<\/?([a-zA-Z][a-zA-Z0-9:-]*)(?:\s+(?:"[^"]*"|'[^']*'|[^'">])*)?\s*(\/?)>/);
+            if (m) {
+              const raw = m[0];
+              const isClose = raw.startsWith('</');
+              const tag = m[1].toLowerCase();
+              const selfClose = m[2] === '/' || VOID_TAGS.has(tag);
+              tokens.push({ type: isClose ? 'close' : (selfClose ? 'void' : 'open'), tag, value: raw });
+              i += raw.length;
+
+              if (!isClose && !selfClose && RAW_TAGS.has(tag)) {
+                const closeRe = new RegExp(`</${tag}\\s*>`, 'ig');
+                closeRe.lastIndex = i;
+                const cm = closeRe.exec(src);
+                if (cm) {
+                  if (cm.index > i) {
+                    tokens.push({ type: 'raw', tag, value: src.slice(i, cm.index) });
+                  }
+                  tokens.push({ type: 'close', tag, value: cm[0] });
+                  i = cm.index + cm[0].length;
+                } else {
+                  tokens.push({ type: 'raw', tag, value: src.slice(i) });
+                  i = len;
+                }
+              }
+            } else {
+              const nextLt = src.indexOf('<', i + 1);
+              const endIdx = nextLt === -1 ? len : nextLt;
+              tokens.push({ type: 'text', value: src.slice(i, endIdx) });
+              i = endIdx;
+            }
+          } else {
+            const nextLt = src.indexOf('<', i);
+            const endIdx = nextLt === -1 ? len : nextLt;
+            tokens.push({ type: 'text', value: src.slice(i, endIdx) });
+            i = endIdx;
+          }
+        }
+        return tokens;
+      }
+
+      function formatHtml(src, indentUnit) {
+        if (!src.trim()) return '';
+        const tokens = tokenizeHtml(src);
+        const lines = [];
+        let depth = 0;
+
+        function pushLine(text, d = depth) {
+          lines.push(indentUnit.repeat(Math.max(0, d)) + text);
+        }
+
+        let i = 0;
+        while (i < tokens.length) {
+          const t = tokens[i];
+          if (t.type === 'text') {
+            const cleaned = t.value.replace(/\s+/g, ' ').trim();
+            if (cleaned) pushLine(cleaned);
+            i++;
+            continue;
+          }
+          if (t.type === 'comment' || t.type === 'decl' || t.type === 'void') {
+            pushLine(t.value.trim());
+            i++;
+            continue;
+          }
+          if (t.type === 'open') {
+            const next1 = tokens[i + 1];
+            const next2 = tokens[i + 2];
+            if (
+              RAW_TAGS.has(t.tag) &&
+              next1 && next1.type === 'raw' &&
+              next2 && next2.type === 'close' && next2.tag === t.tag
+            ) {
+              const rawText = next1.value.replace(/^\r?\n/, '').replace(/\s+$/, '');
+              if (t.tag === 'pre' || t.tag === 'textarea') {
+                pushLine(t.value + next1.value + next2.value);
+              } else if (!rawText.trim()) {
+                pushLine(t.value + next2.value);
+              } else if (!rawText.includes('\n') && rawText.length < 100) {
+                pushLine(`${t.value}${rawText.trim()}${next2.value}`);
+              } else {
+                pushLine(t.value);
+                rawText.split(/\r\n|\r|\n/).forEach(line => {
+                  if (line.trim()) pushLine(line.trim(), depth + 1);
+                  else lines.push('');
+                });
+                pushLine(next2.value);
+              }
+              i += 3;
+              continue;
+            }
+
+            if (
+              next1 && next1.type === 'text' &&
+              next2 && next2.type === 'close' && next2.tag === t.tag &&
+              next1.value.replace(/\s+/g, ' ').trim().length <= 80 &&
+              !next1.value.includes('\n')
+            ) {
+              const inner = next1.value.replace(/\s+/g, ' ').trim();
+              pushLine(`${t.value}${inner}${next2.value}`);
+              i += 3;
+              continue;
+            }
+
+            if (next1 && next1.type === 'close' && next1.tag === t.tag) {
+              pushLine(`${t.value}${next1.value}`);
+              i += 2;
+              continue;
+            }
+
+            pushLine(t.value);
+            depth++;
+            i++;
+            continue;
+          }
+          if (t.type === 'close') {
+            depth = Math.max(0, depth - 1);
+            pushLine(t.value);
+            i++;
+            continue;
+          }
+          if (t.type === 'raw') {
+            pushLine(t.value);
+            i++;
+            continue;
+          }
+          i++;
+        }
+
+        return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+      }
+
+      function minifyHtml(src, stripComments) {
+        if (!src.trim()) return '';
+        const tokens = tokenizeHtml(src);
+        let out = '';
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t.type === 'comment') {
+            if (!stripComments) out += t.value;
+          } else if (t.type === 'raw') {
+            if (t.tag === 'pre' || t.tag === 'textarea') {
+              out += t.value;
+            } else if (t.tag === 'style') {
+              out += t.value
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .replace(/\s+/g, ' ')
+                .replace(/\s*([{}:;,>])\s*/g, '$1')
+                .trim();
+            } else {
+              out += t.value.trim();
+            }
+          } else if (t.type === 'text') {
+            const collapsed = t.value.replace(/\s+/g, ' ');
+            const prev = tokens[i - 1];
+            const next = tokens[i + 1];
+            const keepSpace =
+              (prev && INLINE_TAGS.has(prev.tag)) ||
+              (next && INLINE_TAGS.has(next.tag));
+            out += keepSpace ? collapsed : collapsed.trim();
+          } else {
+            out += t.value.replace(/\s+/g, ' ').replace(/\s+>/g, '>');
+          }
+        }
+        return out.trim();
+      }
+
+      function checkHtmlTags(src) {
+        if (!src.trim()) return { status: 'empty', issues: [], errorLines: new Set() };
+        const issues = [];
+        const errorLines = new Set();
+        const stack = [];
+        let line = 1;
+        let i = 0;
+        const len = src.length;
+
+        function addIssue(ln, text, extraLines = []) {
+          issues.push({ line: ln, text });
+          errorLines.add(ln);
+          extraLines.forEach(n => errorLines.add(n));
+        }
+
+        while (i < len) {
+          if (src.startsWith('<!--', i)) {
+            const end = src.indexOf('-->', i + 4);
+            if (end === -1) {
+              addIssue(line, `${line}行目: コメント <!-- が閉じられていません`);
+              break;
+            }
+            line += (src.slice(i, end + 3).match(/\n/g) || []).length;
+            i = end + 3;
+          } else if (src.startsWith('<!', i) || src.startsWith('<?', i)) {
+            const end = src.indexOf('>', i + 2);
+            const endIdx = end === -1 ? len : end + 1;
+            line += (src.slice(i, endIdx).match(/\n/g) || []).length;
+            i = endIdx;
+          } else if (src[i] === '<') {
+            const m = src.slice(i).match(/^<\/?([a-zA-Z][a-zA-Z0-9:-]*)(?:\s+(?:"[^"]*"|'[^']*'|[^'">])*)?\s*(\/?)>/);
+            if (m) {
+              const raw = m[0];
+              const isClose = raw.startsWith('</');
+              const tag = m[1].toLowerCase();
+              const selfClose = m[2] === '/' || VOID_TAGS.has(tag);
+
+              if (isClose) {
+                if (VOID_TAGS.has(tag)) {
+                  addIssue(line, `${line}行目: <${tag}> は閉じタグ不要の要素です`);
+                } else {
+                  const idx = stack.map(x => x.tag).lastIndexOf(tag);
+                  if (idx === -1) {
+                    addIssue(line, `${line}行目: 対応する開きタグがない </${tag}> があります`);
+                  } else {
+                    if (idx !== stack.length - 1) {
+                      const unclosedItems = stack.slice(idx + 1);
+                      const unclosed = unclosedItems.map(x => `<${x.tag}>(${x.line}行目)`).join(', ');
+                      addIssue(line, `${line}行目: </${tag}> の前に閉じられていないタグがあります → ${unclosed}`, unclosedItems.map(x => x.line));
+                    }
+                    stack.splice(idx);
+                  }
+                }
+              } else if (!selfClose) {
+                stack.push({ tag, line });
+                if (RAW_TAGS.has(tag)) {
+                  const closeRe = new RegExp(`</${tag}\\s*>`, 'ig');
+                  closeRe.lastIndex = i + raw.length;
+                  const cm = closeRe.exec(src);
+                  if (cm) {
+                    const skipped = src.slice(i + raw.length, cm.index);
+                    line += (raw.match(/\n/g) || []).length + (skipped.match(/\n/g) || []).length;
+                    i = cm.index;
+                    continue;
+                  }
+                }
+              }
+
+              line += (raw.match(/\n/g) || []).length;
+              i += raw.length;
+            } else {
+              if (src[i] === '\n') line++;
+              i++;
+            }
+          } else {
+            if (src[i] === '\n') line++;
+            i++;
+          }
+        }
+
+        stack.forEach(item => {
+          addIssue(item.line, `${item.line}行目: <${item.tag}> が閉じられていません`);
+        });
+
+        return {
+          status: issues.length === 0 ? 'ok' : 'warn',
+          issues,
+          errorLines
+        };
+      }
+
+      function renderHighlights(textareaEl, backdropEl, errorLines, level = 'err') {
+        const text = textareaEl.value;
+        if (!text || !errorLines || errorLines.size === 0) {
+          backdropEl.innerHTML = '';
+          return;
+        }
+        const lines = text.split(/\r\n|\r|\n/);
+        backdropEl.innerHTML = lines.map((lineText, idx) => {
+          const lineNo = idx + 1;
+          const safe = escapeHtml(lineText || ' ');
+          if (errorLines.has(lineNo)) {
+            return `<span class="hl-line ${level}">${safe}</span>`;
+          }
+          return `<span class="hl-line">${safe}</span>`;
+        }).join('');
+        syncScroll(textareaEl, backdropEl);
+      }
+
+      function syncScroll(textareaEl, backdropEl) {
+        backdropEl.scrollTop = textareaEl.scrollTop;
+        backdropEl.scrollLeft = textareaEl.scrollLeft;
+      }
+
+      function jumpToLine(textareaEl, backdropEl, lineNo) {
+        const lines = textareaEl.value.split(/\r\n|\r|\n/);
+        const clamped = Math.max(1, Math.min(lines.length, lineNo));
+        let start = 0;
+        for (let i = 0; i < clamped - 1; i++) {
+          start += lines[i].length + 1;
+        }
+        const end = start + (lines[clamped - 1] || '').length;
+        textareaEl.focus();
+        textareaEl.setSelectionRange(start, end);
+        const lineHeight = parseFloat(getComputedStyle(textareaEl).lineHeight) || 20.15;
+        const targetScroll = Math.max(0, (clamped - 3) * lineHeight);
+        textareaEl.scrollTop = targetScroll;
+        syncScroll(textareaEl, backdropEl);
+      }
+
+      function showStatus(type, title, issues = [], target = 'input') {
+        statusBox.className = 'status-box ' + type;
+        statusTitle.textContent = title;
+        if (issues.length > 0) {
+          markerLegend.classList.remove('hidden');
+          issueList.classList.remove('hidden');
+          issueList.innerHTML = issues.map(item => {
+            const msg = typeof item === 'string' ? item : item.text;
+            const ln = typeof item === 'string' ? '' : item.line;
+            return `<li data-jump-line="${ln}" data-jump-target="${target}">${escapeHtml(msg)}</li>`;
+          }).join('');
+          issueList.querySelectorAll('[data-jump-line]').forEach(li => {
+            li.addEventListener('click', () => {
+              const ln = Number(li.dataset.jumpLine);
+              if (!ln) return;
+              if (li.dataset.jumpTarget === 'output') jumpToLine(outEl, outBackdrop, ln);
+              else jumpToLine(inEl, inBackdrop, ln);
+            });
+          });
+        } else {
+          markerLegend.classList.add('hidden');
+          issueList.classList.add('hidden');
+          issueList.innerHTML = '';
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function refreshPreview() {
+        if (!previewOpen) return;
+        const code = outEl.value || inEl.value;
+        previewFrame.srcdoc = code;
+      }
+
+      document.getElementById('btn-format').addEventListener('click', () => {
+        if (!inEl.value.trim()) { showToast('HTMLを入力してください'); return; }
+        outEl.value = formatHtml(inEl.value, getIndentUnit());
+        updateStats();
+        refreshPreview();
+        const inChk = checkHtmlTags(inEl.value);
+        renderHighlights(inEl, inBackdrop, inChk.errorLines, 'warn');
+        const chk = checkHtmlTags(outEl.value);
+        renderHighlights(outEl, outBackdrop, chk.errorLines, 'warn');
+        if (chk.issues.length === 0) {
+          showStatus('ok', '整形しました（タグ構造に問題は見つかりませんでした）');
+        } else {
+          showStatus('warn', `整形しました（${chk.issues.length}件の確認ポイントがあります）`, chk.issues, 'output');
+        }
+      });
+
+      document.getElementById('btn-minify').addEventListener('click', () => {
+        if (!inEl.value.trim()) { showToast('HTMLを入力してください'); return; }
+        outEl.value = minifyHtml(inEl.value, stripCommentsEl.checked);
+        updateStats();
+        refreshPreview();
+        const inChk = checkHtmlTags(inEl.value);
+        renderHighlights(inEl, inBackdrop, inChk.errorLines, 'warn');
+        const outChk = checkHtmlTags(outEl.value);
+        renderHighlights(outEl, outBackdrop, outChk.errorLines, 'warn');
+        showStatus('ok', '圧縮（ミニファイ）しました');
+      });
+
+      document.getElementById('btn-check').addEventListener('click', () => {
+        const target = inEl.value;
+        if (!target.trim()) { showToast('HTMLを入力してください'); return; }
+        const chk = checkHtmlTags(target);
+        renderHighlights(inEl, inBackdrop, chk.errorLines, 'err');
+        if (chk.issues.length === 0) {
+          showStatus('ok', 'タグの開閉・対応に問題は見つかりませんでした');
+        } else {
+          showStatus('err', `${chk.issues.length}件のタグ不整合が見つかりました`, chk.issues, 'input');
+          if (chk.issues[0]?.line) jumpToLine(inEl, inBackdrop, chk.issues[0].line);
+        }
+      });
+
+      document.getElementById('btn-sample').addEventListener('click', () => {
+        inEl.value = SAMPLE_HTML;
+        outEl.value = formatHtml(SAMPLE_HTML, getIndentUnit());
+        updateStats();
+        refreshPreview();
+        renderHighlights(inEl, inBackdrop, new Set());
+        renderHighlights(outEl, outBackdrop, new Set());
+        showStatus('ok', 'サンプルHTMLを読み込んで整形しました');
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        inEl.value = '';
+        outEl.value = '';
+        statusBox.className = 'status-box hidden';
+        markerLegend.classList.add('hidden');
+        issueList.innerHTML = '';
+        renderHighlights(inEl, inBackdrop, new Set());
+        renderHighlights(outEl, outBackdrop, new Set());
+        updateStats();
+        refreshPreview();
+        showToast('クリアしました');
+      });
+
+      document.getElementById('btn-to-input').addEventListener('click', () => {
+        if (!outEl.value) { showToast('反映する結果がありません'); return; }
+        inEl.value = outEl.value;
+        updateStats();
+        showToast('結果を入力欄に反映しました');
+      });
+
+      document.getElementById('btn-paste').addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const txt = await navigator.clipboard.readText();
+            if (txt) {
+              inEl.value = txt;
+              updateStats();
+              showToast('貼り付けました');
+              return;
+            }
+          }
+        } catch (e) {}
+        inEl.focus();
+        showToast('入力欄を長押し（または Ctrl+V）で貼り付けてください');
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const val = outEl.value;
+        if (!val) { showToast('コピーする結果がありません'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val)
+            .then(() => showToast('コピーしました'))
+            .catch(() => fallbackCopy(val));
+        } else {
+          fallbackCopy(val);
+        }
+      });
+
+      function fallbackCopy(val) {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('コピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('btn-download').addEventListener('click', () => {
+        const val = outEl.value || inEl.value;
+        if (!val) { showToast('保存するHTMLがありません'); return; }
+        const blob = new Blob([val], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'formatted.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('formatted.html を保存しました');
+      });
+
+      document.getElementById('file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          inEl.value = String(reader.result || '').replace(/^\uFEFF/, '');
+          updateStats();
+          refreshPreview();
+          showToast(`${file.name} を読み込みました`);
+        };
+        reader.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      });
+
+      indentSel.addEventListener('change', savePrefs);
+      stripCommentsEl.addEventListener('change', savePrefs);
+      wrapEl.addEventListener('change', () => {
+        inEl.classList.toggle('wrap', wrapEl.checked);
+        outEl.classList.toggle('wrap', wrapEl.checked);
+        inBackdrop.classList.toggle('wrap', wrapEl.checked);
+        outBackdrop.classList.toggle('wrap', wrapEl.checked);
+        savePrefs();
+      });
+
+      inEl.addEventListener('input', () => {
+        updateStats();
+        renderHighlights(inEl, inBackdrop, new Set());
+      });
+      inEl.addEventListener('scroll', () => syncScroll(inEl, inBackdrop));
+      outEl.addEventListener('scroll', () => syncScroll(outEl, outBackdrop));
+
+      btnPvToggle.addEventListener('click', () => {
+        previewOpen = !previewOpen;
+        previewWrap.classList.toggle('hidden', !previewOpen);
+        btnPvToggle.textContent = previewOpen ? '閉じる' : '表示する';
+        refreshPreview();
+      });
+      document.getElementById('btn-pv-desktop').addEventListener('click', () => {
+        previewWrap.classList.remove('mobile-mode');
+        if (!previewOpen) btnPvToggle.click();
+      });
+      document.getElementById('btn-pv-mobile').addEventListener('click', () => {
+        previewWrap.classList.add('mobile-mode');
+        if (!previewOpen) btnPvToggle.click();
+      });
+
+      loadPrefs();
+      inEl.classList.toggle('wrap', wrapEl.checked);
+      outEl.classList.toggle('wrap', wrapEl.checked);
+      inBackdrop.classList.toggle('wrap', wrapEl.checked);
+      outBackdrop.classList.toggle('wrap', wrapEl.checked);
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
