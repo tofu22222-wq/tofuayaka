@@ -192,6 +192,10 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
 .font-row .f-sample{font-size:15px;line-height:1.35}
 .appear-foot{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 競馬記録と同じ入力欄の枠 */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),textarea,select,.editable{border:0!important;outline:none!important;border-radius:12px!important;background:var(--surface-alt,var(--accent-soft,#e7edf0))!important;box-shadow:none!important}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,textarea:focus,select:focus,.editable:focus{outline:none!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#5b7e91) 40%,transparent)!important}
+.searchbox input,.search-box input{border-radius:999px!important;background:var(--surface,#fff)!important}
 </style>
 </head>
 <body>
