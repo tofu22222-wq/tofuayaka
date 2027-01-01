@@ -136,6 +136,9 @@ main.wrap{position:relative;max-width:48rem;margin:0 auto;padding:0 8px 40px}
 .chip.cat-holiday{background:#d96c7b}
 .chip.cat-period{background:#b57fa6}
 .more-count{padding:0 2px;font-size:9px;font-weight:700;color:var(--dim)}
+.cal-week{position:relative;display:grid;grid-template-columns:repeat(7,1fr)}
+.band-spacer{display:block}
+.chip.band{position:absolute;z-index:1;pointer-events:none;margin:0}
 .register-row{display:flex;justify-content:flex-end;margin-top:12px}
 .register-btn{display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--accent);padding:8px 20px;font-size:13px;font-weight:700;color:var(--accent-ink)}
 /* search */
@@ -1442,28 +1445,67 @@ function scheduleTabHtml(){
   html += '<div class="cal-weekdays" aria-hidden="true">' + WD.map(function(w, idx){
     return '<span class="' + (idx === 0 ? "sun" : idx === 6 ? "sat" : "") + '"><span>' + w + "</span></span>";
   }).join("") + "</div>";
-  html += '<div class="cal-days">' + cells.map(function(key){
-    var d = parseDay(key);
-    var inMonth = d.getMonth() === viewM;
-    var isToday = key === today;
-    var isSelected = key === ui.selected;
-    var dow = d.getDay();
-    var list = dayMap.get(key) || [];
-    var holidayName = holidayMap.get(key) || null;
-    var numClass = "date-num" + (isToday ? " today" : "") + (holidayName ? " hol" : dow === 0 ? " sun" : dow === 6 ? " sat" : "");
-    var cell = '<button type="button" class="cal-cell' + (inMonth ? "" : " outside") + (isSelected ? " selected" : "") +
-      '" data-cell-date="' + key + '" aria-pressed="' + isSelected + '" aria-label="' +
-      slash(key) + "(" + weekdayOf(key) + ")" + (holidayName ? " " + esc(holidayName) : "") +
-      (list.length > 0 ? " 予定" + list.length + "件" : "") + '">' +
-      '<span class="cell-inner"><span class="' + numClass + '">' + d.getDate() + "</span>";
-    if (holidayName) cell += '<span class="chip holiday-name">' + esc(holidayName) + "</span>";
-    list.slice(0, 3).forEach(function(entry){
-      cell += '<span class="chip cat-' + entry.event.category + '">' + esc(entry.event.title) + "</span>";
+  html += '<div class="cal-days">';
+  for (var wi = 0; wi < gridWeeks; wi++){
+    var weekStart = addDays(gridStart, wi * 7);
+    var weekEnd = addDays(weekStart, 6);
+    var seenBand = {};
+    var segments = [];
+    for (var di = 0; di < 7; di++){
+      (dayMap.get(addDays(weekStart, di)) || []).forEach(function(entry){
+        var occEnd = occEndOf(entry);
+        if (occEnd <= entry.occDate) return;
+        var bk = entryKeyOf(entry);
+        if (seenBand[bk]) return;
+        seenBand[bk] = true;
+        var segStart = entry.occDate > weekStart ? entry.occDate : weekStart;
+        var segEnd = occEnd < weekEnd ? occEnd : weekEnd;
+        segments.push({ entry:entry, startCol:dayDiff(weekStart, segStart), span:dayDiff(segStart, segEnd) + 1 });
+      });
+    }
+    segments.sort(function(a,b){ return a.startCol - b.startCol || b.span - a.span; });
+    var laneEnds = [];
+    segments.forEach(function(seg){
+      var lane = 0;
+      while (lane < laneEnds.length && laneEnds[lane] >= seg.startCol) lane++;
+      seg.lane = lane;
+      laneEnds[lane] = seg.startCol + seg.span - 1;
     });
-    if (list.length > 3) cell += '<span class="more-count">+' + (list.length - 3) + "件</span>";
-    cell += "</span></button>";
-    return cell;
-  }).join("") + "</div></div>";
+    var laneCount = laneEnds.length;
+    html += '<div class="cal-week">';
+    for (var ci = 0; ci < 7; ci++){
+      var key = addDays(weekStart, ci);
+      var d = parseDay(key);
+      var inMonth = d.getMonth() === viewM;
+      var isToday = key === today;
+      var isSelected = key === ui.selected;
+      var dow = d.getDay();
+      var list = dayMap.get(key) || [];
+      var singleList = list.filter(function(entry){ return occEndOf(entry) <= entry.occDate; });
+      var holidayName = holidayMap.get(key) || null;
+      var numClass = "date-num" + (isToday ? " today" : "") + (holidayName ? " hol" : dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+      var cell = '<button type="button" class="cal-cell' + (inMonth ? "" : " outside") + (isSelected ? " selected" : "") +
+        '" data-cell-date="' + key + '" aria-pressed="' + isSelected + '" aria-label="' +
+        slash(key) + "(" + weekdayOf(key) + ")" + (holidayName ? " " + esc(holidayName) : "") +
+        (list.length > 0 ? " 予定" + list.length + "件" : "") + '">' +
+        '<span class="cell-inner"><span class="' + numClass + '">' + d.getDate() + "</span>";
+      if (laneCount > 0) cell += '<span class="band-spacer" style="height:' + (laneCount * 18 - 2) + 'px"></span>';
+      if (holidayName) cell += '<span class="chip holiday-name">' + esc(holidayName) + "</span>";
+      singleList.slice(0, 3).forEach(function(entry){
+        cell += '<span class="chip cat-' + entry.event.category + '">' + esc(entry.event.title) + "</span>";
+      });
+      if (singleList.length > 3) cell += '<span class="more-count">+' + (singleList.length - 3) + "件</span>";
+      cell += "</span></button>";
+      html += cell;
+    }
+    segments.forEach(function(seg){
+      html += '<span class="chip band cat-' + seg.entry.event.category + '" style="left:calc(' +
+        (seg.startCol * 100 / 7) + '% + 2px);width:calc(' + (seg.span * 100 / 7) + '% - 4px);top:' +
+        (22 + seg.lane * 18) + 'px">' + esc(seg.entry.event.title) + "</span>";
+    });
+    html += "</div>";
+  }
+  html += "</div></div>";
   html += '<div class="register-row"><button type="button" class="register-btn float-btn" id="cal-register">登録</button></div>';
   html += "</section>";
 
