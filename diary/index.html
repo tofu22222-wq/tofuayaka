@@ -218,19 +218,23 @@ main.body{position:relative; padding-bottom:11rem}
 .detail.hasphoto{background:transparent}
 .detail .inner{position:relative; max-width:48rem; margin:0 auto; width:100%; min-height:100%; padding:0 12px 64px}
 .detailbar{
-  position:sticky; top:0; z-index:10; margin:0 -12px; display:flex; align-items:center; gap:6px;
-  padding:calc(max(env(safe-area-inset-top,0px),0px) + 20px) 12px 12px; background:var(--bg);
+  position:sticky; top:0; z-index:10; margin:0 -4px;
+  padding:calc(max(env(safe-area-inset-top,0px),0px) + 12px) 0 12px; background:var(--bg);
 }
-@media(min-width:640px){.detailbar{gap:12px}}
-.detail.hasphoto .detailbar{background:transparent; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+@media(min-width:640px){.detailbar{margin:0}}
+.detail.hasphoto .detailbar{background:transparent}
+.detailband{padding:12px 12px 8px}
+.detailband .daterow{display:flex}
+.detailband .btnrow{display:flex; align-items:center; gap:8px; margin-top:8px; min-height:44px}
+.detailband .btnrow .spacer{flex:1}
 .backbtn{width:44px; height:44px; min-height:0; flex-shrink:0; border-radius:999px; background:var(--surface); color:var(--text); display:flex; align-items:center; justify-content:center}
 .datepill{flex:1; min-width:0}
-.datepill .pill{display:flex; align-items:center; min-height:44px; width:100%; border-radius:999px; background:var(--surface)}
-.datepill .step{width:28px; height:44px; min-height:0; flex-shrink:0; border-radius:999px; color:var(--accent-strong); display:flex; align-items:center; justify-content:center}
+.datepill .pill{display:flex; align-items:center; min-height:40px; width:100%; border-radius:999px; background:var(--surface)}
+.datepill .step{width:36px; height:40px; min-height:0; flex-shrink:0; border-radius:999px; color:var(--accent-strong); display:flex; align-items:center; justify-content:center}
 @media(min-width:640px){.datepill .step{width:36px}}
 .datepill .step:disabled{opacity:.3}
-.datepill .datelabel{flex:1; min-width:0; height:44px; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; text-align:center; font-size:13px; font-weight:700; line-height:1}
-@media(min-width:640px){.datepill .datelabel{font-size:14px; padding:0 4px}}
+.datepill .datelabel{flex:1; min-width:0; height:40px; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px; text-align:center; font-size:16px; font-weight:700; line-height:1}
+
 .editpill,.deletepill{display:inline-flex; height:36px; min-height:0; flex-shrink:0; align-items:center; border-radius:999px; padding:0 10px; font-size:12px; line-height:1}
 @media(min-width:640px){.editpill,.deletepill{padding:0 12px}}
 .editpill{background:var(--accent); color:var(--on-accent)}
@@ -1105,7 +1109,13 @@ function renderDetail() {
     detailConfirmDelete = true;
     renderDetail();
   });
-  bar.append(back, pillWrap, editBtn, deleteBtn);
+  const band = el("div", "band detailband float-card");
+  const dateRow = el("div", "daterow");
+  dateRow.append(pillWrap);
+  const btnRow = el("div", "btnrow");
+  btnRow.append(back, el("span", "spacer"), editBtn, deleteBtn);
+  band.append(dateRow, btnRow);
+  bar.append(band);
   inner.append(bar);
   if (detailConfirmDelete) {
     const confirm = el("div", "confirmcard float-card");
