@@ -484,10 +484,14 @@ function japanHolidaysForYear(year){
     .sort(function(a,b){ return a[0] < b[0] ? -1 : 1; })
     .map(function(e){ return { date:e[0], name:e[1] }; });
 }
+function isBankHoliday(h){ return !!h && h.name === "銀行休業日"; }
+function withoutBankHolidays(list){
+  return list.filter(function(h){ return !isBankHoliday(h); });
+}
 function initialHolidays(){
   var out = [];
   for (var y = 2020; y <= 2035; y++) out = out.concat(japanHolidaysForYear(y));
-  return out;
+  return withoutBankHolidays(out);
 }
 
 /* ---------- IndexedDB ---------- */
@@ -571,7 +575,13 @@ async function loadAll(){
     getAll("events"), getAll("holidays"), getAll("dayOrders"), getAll("reminders"), getAll("kv")
   ]);
   state.events = results[0];
-  state.holidays = results[1];
+  state.holidays = withoutBankHolidays(results[1]);
+  var bankHolidays = results[1].filter(isBankHoliday);
+  if (bankHolidays.length > 0){
+    await tx("holidays", "readwrite", function(s){
+      return Promise.all(bankHolidays.map(function(h){ return reqP(s.holidays.delete(h.date)); }));
+    });
+  }
   state.dayOrders = results[2];
   state.reminders = results[3];
   var kv = results[4];
@@ -748,7 +758,7 @@ function buildDayMap(events, ranges, dayOrderMap){
 }
 function holidayMapOf(){
   var map = new Map();
-  state.holidays.forEach(function(h){ map.set(h.date, h.name); });
+  withoutBankHolidays(state.holidays).forEach(function(h){ map.set(h.date, h.name); });
   return map;
 }
 function dayOrderMapOf(){
@@ -1797,7 +1807,7 @@ function backupData(){
       if (x.title !== y.title) return x.title < y.title ? -1 : 1;
       return x.id - y.id;
     }).map(backupEventOf),
-    holidays: state.holidays.slice()
+    holidays: withoutBankHolidays(state.holidays).slice()
       .sort(function(x, y){ return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; })
       .map(function(h){ return { date:h.date, name:h.name }; }),
     dayOrders: state.dayOrders.slice()
@@ -1960,6 +1970,7 @@ function validateManifest(manifest){
     if (typeof h.name !== "string" || h.name.length < 1 || h.name.length > 200) throw corrupt("祝日名");
     return { date:h.date, name:h.name };
   });
+  data.holidays = withoutBankHolidays(data.holidays);
   var orderDates = new Set();
   data.dayOrders = data.dayOrders.map(function(o){
     if (!o || !DATE_RE.test(o.date || "")) throw corrupt("並び順");
