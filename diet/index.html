@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f7" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#122028" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b7e91'/%3E%3Cg fill='%2326322e'%3E%3Cpath d='M14 26l-3-11 10 6zM30 26l3-11-10 6z'/%3E%3Ccircle cx='22' cy='34' r='13'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='17' cy='33' r='2.4'/%3E%3Ccircle cx='27' cy='33' r='2.4'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M38 40l-2-9 8 5zM52 40l2-9-8 5z' fill='%237a5230'/%3E%3Ccircle cx='45' cy='46' r='11' fill='%23ffffff'/%3E%3Cpath d='M34 46a11 11 0 0 1 22 0z' fill='%237a5230'/%3E%3Ccircle cx='41' cy='47' r='2' fill='%2326322e'/%3E%3Ccircle cx='49' cy='47' r='2' fill='%2326322e'/%3E%3C/g%3E%3C/svg%3E" />
-<title>ダイエット</title>
+<title>健康管理</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=Shippori+Mincho:wght@400;700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
@@ -483,9 +483,9 @@ main.body{position:relative;padding:0 8px calc(max(env(safe-area-inset-bottom,0p
 <div id="overlayRoot"></div>
 <script>
 "use strict";
-/* ダイエット (GitHub Pages 1ファイル版)
+/* 健康管理 (GitHub Pages 1ファイル版)
    今使っているがんもけんスペースの見た目と機能に合わせ、名前だけ
-   「ダイエット」に変えた版。データはこのブラウザのIndexedDBに保存され、
+   「健康管理」に変えた版。データはこのブラウザのIndexedDBに保存され、
    バックアップZIPはがんもけんスペースと同じ形式 (ganmoken-backup v1)
    で出し入れできる。 */
 const $ = (id) => document.getElementById(id);
@@ -4173,7 +4173,7 @@ async function prepareBackup() {
     }
     const now = new Date();
     const manifest = {
-      format: "ganmoken-backup", version: 1, space: "ganmoken", name: "ダイエット",
+      format: "ganmoken-backup", version: 1, space: "ganmoken", name: "健康管理",
       exportedAt: now.toISOString(),
       data: {
         settings: { ...settings },
