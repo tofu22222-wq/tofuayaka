@@ -380,6 +380,34 @@ main.body{position:relative;padding:0 8px calc(max(env(safe-area-inset-bottom,0p
 .celebration .spark2{position:absolute;left:-12px;top:32px;font-size:16px}
 .celebration .phrase{margin:16px 0 0;font-size:20px;font-weight:700;line-height:1.4}
 .celebration .detail{margin:8px 0 0;font-size:14px;font-variant-numeric:tabular-nums;color:var(--dim)}
+
+/* health */
+.healthprofile{display:flex;gap:8px;margin-bottom:12px}
+.healthprofile button{flex:1;min-height:40px;border-radius:999px;background:var(--surface);color:var(--dim);font-weight:700}
+.healthprofile button.on{background:var(--accent);color:var(--on-accent)}
+.healthitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.healthitem:first-child{border-top:none}
+.healthitem .hname{flex:1;min-width:0;font-size:14px;font-weight:700}
+.healthitem input[type="checkbox"]{width:22px;height:22px;accent-color:var(--accent)}
+.ratingrow{display:flex;gap:4px}
+.ratingrow button{width:34px;height:34px;min-height:0;border-radius:999px;background:var(--surface-alt);font-weight:700}
+.ratingrow button.on{background:var(--accent);color:var(--on-accent)}
+.healthitem .input{width:110px;text-align:right}
+.healthmemo{width:100%;min-height:72px;resize:vertical}
+.healthphotos{display:flex;flex-wrap:wrap;gap:8px}
+.healthphotos figure{margin:0;width:96px}
+.healthphotos img{width:96px;height:96px;object-fit:cover;border-radius:12px;display:block}
+.healthphotos button{width:100%;min-height:32px;font-size:12px;color:var(--dim)}
+.bodygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bodycard{border-radius:16px;background:var(--surface-alt);padding:12px;text-align:center}
+.bodycard .bignum{font-size:22px;font-weight:700}
+.bodycard .blabel{font-size:12px;color:var(--dim)}
+.bodyedit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.healthcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.healthcal button{min-height:44px;border-radius:10px;background:var(--surface-alt);font-size:13px}
+.healthcal button.on{background:var(--accent);color:var(--on-accent)}
+.healthcal .cnt{display:block;font-size:10px;color:var(--dim)}
+.healthcal button.on .cnt{color:var(--on-accent)}
 /* appearance / backup sheets */
 .appsheet h3{margin:20px 0 8px;font-size:14px;font-weight:700}
 .appsheet h3:first-child{margin-top:0}
@@ -536,7 +564,7 @@ function formatDateTime(iso) {
 let db = null;
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("daietto", 1);
+    const req = indexedDB.open("daietto", 2);
     req.onupgradeneeded = () => {
       const d = req.result;
       if (!d.objectStoreNames.contains("days")) d.createObjectStore("days", { keyPath: "date" });
@@ -545,6 +573,9 @@ function openDB() {
       if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", { keyPath: "id" });
       if (!d.objectStoreNames.contains("mysets")) d.createObjectStore("mysets", { keyPath: "id" });
       if (!d.objectStoreNames.contains("settings")) d.createObjectStore("settings", { keyPath: "key" });
+      if (!d.objectStoreNames.contains("healthEntries")) d.createObjectStore("healthEntries", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("healthPhotos")) d.createObjectStore("healthPhotos", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("bodyDays")) d.createObjectStore("bodyDays", { keyPath: "date" });
     };
     req.onsuccess = () => { db = req.result; resolve(); };
     req.onerror = () => reject(req.error);
@@ -599,7 +630,11 @@ let mealItems = [];         // {id,date,meal,name,quantity,kcal,proteinG,fatG,ca
 let exerciseItems = [];     // {id,date,name,minutes,kcal,sort}
 let photos = [];            // {id,date,meal,blob,mimeType,createdAt}
 let mySets = [];            // {id,name,sort,items:[{name,quantity,kcal,proteinG,fatG,carbohydrateG}]}
-let view = "day";           // day | graph | advice | settings
+let healthEntries = [];     // {id,profile,date,itemKey,value}
+let healthPhotos = [];      // {id,profile,date,blob,mimeType,createdAt}
+let bodyDays = new Map();   // date -> {date,steps,hrMin,hrMax,hrAvg,hrResting,hrWalkingAvg,hrSummaryAverage,sleepMinutes}
+let healthProfile = "a";
+let view = "day";           // day | advice | graph | health
 let date = todayJst();
 let calendarOpen = false;
 let calCursor = null;       // {year, month}
@@ -669,9 +704,12 @@ function weightOnOrBefore(d) {
   return best ? best.weightKg : null;
 }
 async function loadAll() {
-  const [dayRows, meals, exercises, photoRows, setRows, settingsRow] = await Promise.all([
+  const [dayRows, meals, exercises, photoRows, setRows, settingsRow, hEntries, hPhotos, bDays] = await Promise.all([
     idbAll("days"), idbAll("meals"), idbAll("exercise"), idbAll("photos"), idbAll("mysets"), idbGet("settings", "settings"),
+    idbAll("healthEntries"), idbAll("healthPhotos"), idbAll("bodyDays"),
   ]);
+  healthEntries = hEntries; healthPhotos = hPhotos;
+  bodyDays = new Map(bDays.map((r) => [r.date, r]));
   days = new Map(dayRows.map((r) => [r.date, { ...emptyDay(r.date), ...r }]));
   mealItems = meals;
   exerciseItems = exercises;
@@ -3704,6 +3742,164 @@ async function openZip(file) {
   return { entries: zipEntries, extract };
 }
 
+
+/* ---------- 健康管理 ---------- */
+const HEALTH_ITEMS = {
+  a: [
+    ["genki","元気","rating"],["shokuyoku","食欲","rating"],["unchi","うんち","rating"],
+    ["psyllium_morning","サイリウム朝","check"],["miyarisan_morning","ミヤリサン朝","check"],
+    ["kanpo_morning","漢方薬朝","check"],["kanpo_noon","漢方薬昼","check"],["kanpo_night","漢方薬夜","check"],
+    ["miyarisan_night","ミヤリサン夜","check"],["water","水分摂取(ml)","number"],["memo","メモ","memo"],
+  ],
+  ganmo: [
+    ["genki","元気","rating"],["shokuyoku","食欲","rating"],["oshikko","おしっこ","check"],["unchi","うんち","check"],
+    ["sheet","トイレシート交換","check"],["nefguard_morning","ネフガード朝","check"],
+    ["miyarisan_morning","ミヤリサン朝","check"],["psyllium_morning","サイリウム朝","check"],
+    ["benazepril_night","ベナゼプリル夜","check"],["biofermin_night","ビオフェルミン夜","check"],
+    ["miyarisan_night","ミヤリサン夜","check"],["psyllium_night","サイリウム夜","check"],
+    ["yashoku","夜食","check"],["oyatsu","おやつ","check"],["tsumekiri","爪切り","check"],["mimisouji","耳掃除","check"],
+    ["outo","嘔吐(回)","number"],["weight","体重(kg)","number"],["toilet_clean","トイレ掃除","check"],["memo","メモ","memo"],
+  ],
+};
+function healthValue(profile, d, key) {
+  const row = healthEntries.find((e) => e.profile === profile && e.date === d && e.itemKey === key);
+  return row ? row.value : null;
+}
+async function setHealthValue(profile, d, key, value) {
+  const id = profile + "|" + d + "|" + key;
+  healthEntries = healthEntries.filter((e) => e.id !== id);
+  if (value == null || value === "") { await idbDelete("healthEntries", id); return; }
+  const row = { id, profile, date: d, itemKey: key, value: String(value) };
+  healthEntries.push(row);
+  await idbPut("healthEntries", row);
+}
+function renderHealthCalendar(main) {
+  const card = el("section", "card");
+  const dt = parseDate(date);
+  const year = calCursor ? calCursor.year : dt.getFullYear();
+  const month = calCursor ? calCursor.month : dt.getMonth() + 1;
+  const head = el("div", "sechead");
+  head.append(btn("nav", "‹", "前月", () => { calCursor = month === 1 ? {year: year-1, month: 12} : {year, month: month-1}; render(); }));
+  head.append(el("h2", null, year + "/" + pad2(month)));
+  head.append(btn("nav", "›", "翌月", () => { calCursor = month === 12 ? {year: year+1, month: 1} : {year, month: month+1}; render(); }));
+  card.append(head);
+  const grid = el("div", "healthcal");
+  const last = new Date(year, month, 0).getDate();
+  for (let dnum = 1; dnum <= last; dnum++) {
+    const key = year + "-" + pad2(month) + "-" + pad2(dnum);
+    const cnt = healthEntries.filter((e) => e.date === key).length;
+    const b = btn(key === date ? "on" : "", null, slash(key), () => { date = key; calendarOpen = false; render(); });
+    b.append(document.createTextNode(String(dnum)));
+    if (cnt) b.append(el("span", "cnt", cnt + "件"));
+    grid.append(b);
+  }
+  card.append(grid);
+  main.append(card);
+}
+function renderHealth(main) {
+  if (calendarOpen) { renderHealthCalendar(main); return; }
+  const prof = el("div", "healthprofile");
+  for (const [key, label] of [["a","Aちゃん"],["ganmo","がんもちゃん"]]) {
+    prof.append(btn(healthProfile === key ? "on" : "", label, null, () => { healthProfile = key; render(); }));
+  }
+  main.append(prof);
+  const card = el("section", "card");
+  card.append(el("h2", null, dateLabel(date)));
+  for (const [key, label, kind] of HEALTH_ITEMS[healthProfile]) {
+    const row = el("div", "healthitem");
+    row.append(el("span", "hname", label));
+    const val = healthValue(healthProfile, date, key);
+    if (kind === "check") {
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = val != null;
+      cb.setAttribute("aria-label", label);
+      cb.addEventListener("change", async () => { await setHealthValue(healthProfile, date, key, cb.checked ? "1" : null); });
+      row.append(cb);
+    } else if (kind === "rating") {
+      const rr = el("span", "ratingrow");
+      for (let n = 1; n <= 5; n++) {
+        rr.append(btn(String(n) === val ? "on" : "", String(n), label + n, async () => {
+          await setHealthValue(healthProfile, date, key, String(n) === val ? null : String(n)); render();
+        }));
+      }
+      row.append(rr);
+    } else if (kind === "number") {
+      const input = textInput(label, val || "", { inputMode: "decimal" });
+      input.addEventListener("change", async () => { await setHealthValue(healthProfile, date, key, input.value.trim() || null); });
+      row.append(input);
+    } else {
+      const ta = el("textarea", "input healthmemo"); ta.value = val || ""; ta.setAttribute("aria-label", label);
+      ta.addEventListener("change", async () => { await setHealthValue(healthProfile, date, key, ta.value.trim() || null); });
+      row.append(ta);
+    }
+    card.append(row);
+  }
+  // 写真
+  const photoHead = el("div", "healthitem");
+  photoHead.append(el("span", "hname", "写真"));
+  const addBtn = btn("adddraft", "写真を追加", null, () => {
+    const input = el("input"); input.type = "file"; input.accept = "image/*"; input.hidden = true;
+    document.body.append(input);
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0]; input.remove();
+      if (!file) return;
+      const row = { id: uid(), profile: healthProfile, date, blob: file, mimeType: file.type || "image/jpeg", createdAt: Date.now() };
+      healthPhotos.push(row); await idbPut("healthPhotos", row); render();
+    });
+    input.click();
+  });
+  photoHead.append(addBtn);
+  card.append(photoHead);
+  const grid = el("div", "healthphotos");
+  for (const ph of healthPhotos.filter((x) => x.profile === healthProfile && x.date === date)) {
+    const fig = el("figure");
+    const img = el("img"); img.src = photoUrl(ph); img.alt = "";
+    fig.append(img, btn("", "削除", "写真を削除", async () => {
+      if (!confirm("この写真を削除しますか?")) return;
+      healthPhotos = healthPhotos.filter((x) => x.id !== ph.id);
+      await idbDelete("healthPhotos", ph.id); render();
+    }));
+    grid.append(fig);
+  }
+  card.append(grid);
+  main.append(card);
+  if (healthProfile === "a") {
+    const body = bodyDays.get(date) || { date };
+    const bcard = el("section", "card");
+    bcard.append(el("h2", null, "からだノート " + dateLabel(date)));
+    const bg = el("div", "bodygrid");
+    const sleepText = body.sleepMinutes != null ? Math.floor(body.sleepMinutes/60) + "時間" + (body.sleepMinutes%60) + "分" : "-";
+    for (const [label, value] of [["歩数", body.steps != null ? body.steps + "歩" : "-"],
+      ["心拍数", body.hrAvg != null ? body.hrAvg + "BPM" : "-"],["睡眠", sleepText]]) {
+      const c = el("div", "bodycard");
+      c.append(el("div", "blabel", label), el("div", "bignum", value));
+      bg.append(c);
+    }
+    bcard.append(bg);
+    const edit = el("div", "bodyedit");
+    const fields = [["steps","歩数"],["hrMin","心拍数範囲 下"],["hrMax","心拍数範囲 上"],["hrAvg","平均"],
+      ["hrResting","安静時"],["hrWalkingAvg","平均歩行時心拍数"],["hrSummaryAverage","平均心拍数"],["sleepMinutes","睡眠(分)"]];
+    for (const [key, label] of fields) {
+      const input = textInput(label, body[key] != null ? String(body[key]) : "", { inputMode: "numeric" });
+      input.addEventListener("change", async () => {
+        const cur = { ...(bodyDays.get(date) || { date }) };
+        const v = input.value.trim();
+        if (v === "") delete cur[key]; else cur[key] = Number(v);
+        bodyDays.set(date, cur); await idbPut("bodyDays", cur); render();
+      });
+      edit.append(field(label, input));
+    }
+    bcard.append(edit);
+    main.append(bcard);
+  }
+}
+function buildHealthCsv() {
+  const lines = ["profile,date,item_key,value"];
+  for (const e of [...healthEntries].sort((a,b)=>a.date.localeCompare(b.date)||a.profile.localeCompare(b.profile))) {
+    lines.push([e.profile, e.date, e.itemKey, '"' + String(e.value).replace(/"/g,'""') + '"'].join(","));
+  }
+  return lines.join("\n") + "\n";
+}
+
 /* ---------- バックアップ / 復元 ---------- */
 function extOf(mimeType) {
   return mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
@@ -3919,8 +4115,7 @@ function backupSheetError(message) {
   openBackupSheet({ kind: "error", message });
 }
 function backupFileName(dateObj) {
-  return "ganmoken-backup-" + dateObj.getFullYear() + pad2(dateObj.getMonth() + 1) + pad2(dateObj.getDate()) +
-    "-" + pad2(dateObj.getHours()) + pad2(dateObj.getMinutes()) + ".zip";
+  return "がんもけん-中身バックアップ-" + dateObj.getFullYear() + "-" + pad2(dateObj.getMonth() + 1) + "-" + pad2(dateObj.getDate()) + ".zip";
 }
 function startBackupConfirm() {
   const totalPhotoBytes = photos.reduce((s, p) => s + (p.blob ? p.blob.size : 0), 0);
@@ -3946,6 +4141,14 @@ async function prepareBackup() {
         backupSheetState.done = done;
         renderBackupSheet();
       }
+    }
+    const manifestHealthPhotos = [];
+    for (const photo of [...healthPhotos].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt-b.createdAt))) {
+      const bytes = new Uint8Array(await photo.blob.arrayBuffer());
+      const file = "health-photos/" + photo.profile + "-" + photo.date + "-" + photo.id + "." + extOf(photo.mimeType);
+      const crc = crc32(bytes);
+      manifestHealthPhotos.push({ file, profile: photo.profile, date: photo.date, mimeType: photo.mimeType, size: bytes.length, crc32: crc });
+      files.push({ name: file, data: bytes, size: bytes.length, crc32: crc });
     }
     let manifestAppearance = null;
     if (appearance.photoBlob || appearance.backgroundKind !== "default" || appearance.font !== "biz" || appearance.colorMode !== "system") {
@@ -3989,15 +4192,22 @@ async function prepareBackup() {
         })),
         mySets: mySets.map((set) => ({ name: set.name, items: set.items })),
         photos: manifestPhotos,
+        health: {
+          entries: healthEntries.map((e) => ({ profile: e.profile, date: e.date, itemKey: e.itemKey, value: e.value })),
+          photos: manifestHealthPhotos,
+          bodyDays: [...bodyDays.values()],
+        },
         appearance: manifestAppearance,
       },
     };
     const encoder = new TextEncoder();
     const manifestBytes = encoder.encode(JSON.stringify(manifest));
     const csvBytes = encoder.encode(buildCsv(exportedDays));
+    const healthCsvBytes = encoder.encode(buildHealthCsv());
     const zipBlob = buildZipBlob([
       { name: "backup.json", data: manifestBytes, size: manifestBytes.length, crc32: crc32(manifestBytes) },
       { name: "がんもけん.csv", data: csvBytes, size: csvBytes.length, crc32: crc32(csvBytes) },
+      { name: "健康管理.csv", data: healthCsvBytes, size: healthCsvBytes.length, crc32: crc32(healthCsvBytes) },
       ...files,
     ], now);
     const fileName = backupFileName(now);
@@ -4063,6 +4273,17 @@ function validateManifest(manifest) {
   const data = manifest.data;
   if (!data.settings || !Array.isArray(data.days)) throw new Error("バックアップファイルが壊れています");
   if (!Array.isArray(data.mySets)) data.mySets = [];
+  if (!data.health || typeof data.health !== "object") data.health = null;
+  if (data.health) {
+    if (!Array.isArray(data.health.entries)) data.health.entries = [];
+    if (!Array.isArray(data.health.photos)) data.health.photos = [];
+    if (!Array.isArray(data.health.bodyDays)) data.health.bodyDays = [];
+    for (const photo of data.health.photos) {
+      if (!photo.file || !photo.file.startsWith("health-photos/") || photo.file.includes("..") || !isRealDate(photo.date)) {
+        throw new Error("バックアップファイルが壊れています(健康管理の写真)");
+      }
+    }
+  }
   if (!Array.isArray(data.photos)) data.photos = [];
   const dates = new Set();
   for (const day of data.days) {
@@ -4203,6 +4424,26 @@ async function runRestore() {
         renderBackupSheet();
       }
     }
+    const healthPhotosToAdd = [];
+    if (data.health) {
+      const hCounts = new Map();
+      for (const ph of healthPhotos) {
+        const k = JSON.stringify([ph.profile, ph.date, ph.blob ? ph.blob.size : -1]);
+        hCounts.set(k, (hCounts.get(k) || 0) + 1);
+      }
+      for (const photo of data.health.photos) {
+        const k = JSON.stringify([photo.profile, photo.date, photo.size]);
+        const left = hCounts.get(k) || 0;
+        if (mode === "merge" && left > 0) { hCounts.set(k, left - 1); continue; }
+        if (!restoreSource) throw new Error("写真を含む復元にはZIPファイルが必要です");
+        const entry = restoreSource.entries.get(photo.file);
+        if (!entry) throw new Error("バックアップファイルが壊れています(健康管理の写真がありません)");
+        const blob = await restoreSource.extract(entry);
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        if (bytes.length !== photo.size || crc32(bytes) !== photo.crc32) throw new Error("バックアップファイルが壊れています(健康管理の写真の照合)");
+        healthPhotosToAdd.push({ ...photo, blob: new Blob([bytes], { type: photo.mimeType }) });
+      }
+    }
     let appearancePhotoBlob = null;
     if (mode === "overwrite" && data.appearance && data.appearance.photoFile) {
       if (!restoreSource) throw new Error("背景写真を含む復元にはZIPファイルが必要です");
@@ -4228,6 +4469,10 @@ async function runRestore() {
       photoUrls.clear();
       photos = [];
       mySets = [];
+      if (data.health) {
+        for (const name of ["healthEntries", "healthPhotos", "bodyDays"]) await idbClear(name);
+        healthEntries = []; healthPhotos = []; bodyDays = new Map();
+      }
       settings = { ...DEFAULT_SETTINGS, ...data.settings };
       await saveSettings();
       settingsDraft = null;
@@ -4333,6 +4578,22 @@ async function runRestore() {
       photos.push(row);
       await idbPut("photos", row);
     }
+    if (data.health) {
+      for (const e of data.health.entries) {
+        if (!e.profile || !isRealDate(e.date) || !e.itemKey) continue;
+        if (mode === "merge" && healthValue(e.profile, e.date, e.itemKey) != null) continue;
+        await setHealthValue(e.profile, e.date, e.itemKey, e.value);
+      }
+      for (const b of data.health.bodyDays) {
+        if (!b || !isRealDate(b.date)) continue;
+        if (mode === "merge" && bodyDays.has(b.date)) continue;
+        bodyDays.set(b.date, b); await idbPut("bodyDays", b);
+      }
+      for (const photo of healthPhotosToAdd) {
+        const row = { id: uid(), profile: photo.profile, date: photo.date, blob: photo.blob, mimeType: photo.mimeType, createdAt: Date.now() };
+        healthPhotos.push(row); await idbPut("healthPhotos", row);
+      }
+    }
     if (mode === "overwrite" && data.appearance) {
       const a = data.appearance;
       await updateAppearance({
@@ -4356,7 +4617,7 @@ async function runRestore() {
 }
 
 /* ---------- 画面全体 ---------- */
-const VIEW_LABELS = { day: "記録", graph: "グラフ", advice: "アドバイス", settings: "設定" };
+const VIEW_LABELS = { day: "記録", advice: "アドバイス", graph: "グラフと設定", health: "健康管理" };
 const GEAR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 function renderHeader() {
   const nav = $("tabNav");
@@ -4367,7 +4628,7 @@ function renderHeader() {
       calendarOpen = false;
       calPickerOpen = false;
       gearOpen = false;
-      if (key !== "settings") settingsDraft = null;
+      if (key !== "graph") settingsDraft = null;
       render();
     });
     b.setAttribute("aria-pressed", view === key ? "true" : "false");
@@ -4419,7 +4680,7 @@ function renderHeader() {
 
   const dateWrap = $("dateBarWrap");
   dateWrap.innerHTML = "";
-  if (view === "day" || view === "advice") {
+  if (view === "day" || view === "advice" || view === "health") {
     const bar = el("div", "datebar float-pill");
     bar.append(btn("nav", "‹", "前日", () => {
       date = shiftDate(date, -1);
@@ -4473,9 +4734,9 @@ function render() {
   const main = $("mainBody");
   main.innerHTML = "";
   if (calendarOpen && (view === "day" || view === "advice")) renderCalendar(main);
-  else if (view === "graph") renderGraph(main);
+  else if (view === "graph") { renderGraph(main); renderSettings(main); }
   else if (view === "advice") renderAdvice(main);
-  else if (view === "settings") renderSettings(main);
+  else if (view === "health") renderHealth(main);
   else renderDay(main);
 }
 async function init() {
