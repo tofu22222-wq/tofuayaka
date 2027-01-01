@@ -1,0 +1,3174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235b7e91'/%3E%3Cg fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='18' y='24' width='64' height='58' rx='8'/%3E%3Cpath d='M18 42h64M34 14v18M66 14v18'/%3E%3C/g%3E%3C/svg%3E">
+<title>スケジュール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Shippori+Mincho:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6f7; --field-bg:#f4f6f7; --surface:#ffffff; --surface-alt:#e8edf0;
+  --text:#22333f; --dim:#68798a; --border:#d1dbe0;
+  --accent:#5b7e91; --accent-strong:#496574; --accent-soft:#e5eaed;
+  --accent-text:#496574; --on-accent:#ffffff; --accent-ink:#ffffff;
+  --band:#5b7e91; --on-band:#ffffff;
+  --card-bg:var(--surface); --on-bg:var(--text); --on-bg-dim:var(--dim);
+  --danger:#c0453e; --on-danger:#ffffff;
+  --saturday:#3d6fb4; --holiday:#b5546d;
+  --calendar-line:color-mix(in srgb,#496574 28%,transparent);
+  --radius:18px;
+  --float-shadow:0 3px 12px rgba(38,52,60,.1),0 1px 3px rgba(38,52,60,.06);
+  --float-pill-shadow:0 6px 16px rgba(71,104,124,.16),0 1px 4px rgba(71,104,124,.1);
+  --float-btn-shadow:0 5px 14px rgba(53,78,94,.35);
+  --font-sans:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141d24; --field-bg:#141d24; --surface:#1f2b34; --surface-alt:#2a3944;
+    --text:#e6edf1; --dim:#9db0bd; --border:#354854;
+    --accent:#5b7e91; --accent-strong:#a8c3d1; --accent-soft:#2c3f4b;
+    --accent-text:#a8c3d1; --on-accent:#ffffff; --accent-ink:#ffffff;
+    --band:#5b7e91; --on-band:#ffffff;
+    --danger:#e88a84; --on-danger:#2a140d;
+    --saturday:#8ab4e0; --holiday:#d98aa0;
+    --calendar-line:color-mix(in srgb,#a8c3d1 28%,transparent);
+    --float-shadow:0 3px 12px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.25);
+    --float-pill-shadow:0 6px 16px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.25);
+    --float-btn-shadow:0 5px 14px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body *{font-family:var(--font-sans)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;min-height:2rem}
+button:disabled{cursor:default}
+input,select,textarea{font:inherit;color:inherit}
+p{margin:0}
+h3,h4{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.float-card{border-radius:var(--radius);background:var(--card-bg);box-shadow:var(--float-shadow)}
+.float-pill{box-shadow:var(--float-pill-shadow)}
+.float-btn{box-shadow:var(--float-btn-shadow)}
+.bg-photo{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bg-photo .shade{position:absolute;inset:0;background:#000}
+.page{position:relative;min-height:100dvh}
+main.wrap{position:relative;max-width:48rem;margin:0 auto;padding:0 8px 40px}
+@media(min-width:640px){main.wrap{padding:0 16px 40px}}
+.tabbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 0 12px}
+.tabbar.has-photo{background:transparent}
+.tab-row{display:flex;align-items:center;gap:8px}
+.tabs{display:grid;flex:1;min-width:0;grid-template-columns:1fr 1fr;gap:8px}
+.tab{display:flex;width:100%;height:44px;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;padding:0 2px;font-size:13px;font-weight:700;letter-spacing:-.02em;background:var(--surface);color:var(--text)}
+.tab.active{background:var(--accent);color:var(--accent-ink)}
+.gear-wrap{position:relative;flex-shrink:0}
+.gear-btn{display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:999px;background:var(--surface);color:var(--accent-text);box-shadow:0 4px 10px rgba(38,52,60,.18),inset 0 0 0 1px rgba(0,0,0,.05)}
+.gear-btn.open{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.menu{position:absolute;top:calc(100% + 10px);right:0;z-index:40;width:min(256px,calc(100vw - 16px));border-radius:20px;background:var(--surface);color:var(--text);padding:6px 0;overflow:hidden;box-shadow:var(--float-shadow)}
+.menu button{display:flex;width:100%;align-items:center;gap:12px;padding:10px 16px;text-align:left}
+.menu button:active{background:var(--surface-alt)}
+.menu .m-icon{color:var(--accent-text);display:flex;flex-shrink:0}
+.menu .m-title{display:block;font-weight:700}
+.menu .m-sub{display:block;font-size:13px;color:var(--dim);white-space:nowrap}
+.menu-backdrop{position:fixed;inset:0;z-index:15;background:transparent;cursor:default;min-height:0}
+.loading{padding:40px 0;text-align:center;font-size:13px;color:var(--on-bg-dim)}
+.error-card{margin-top:16px;padding:16px}
+.error-card p{font-size:13px}
+.primary-btn{flex-shrink:0;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:8px 20px;font-size:13px;font-weight:700}
+.primary-btn:disabled{opacity:.5}
+.error-card .primary-btn{margin-top:12px}
+/* calendar */
+.cal-card{padding:10px}
+@media(min-width:640px){.cal-card{padding:12px}}
+.cal-head{display:flex;height:36px;align-items:center;margin-bottom:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cal-nav{display:flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;font-size:18px;color:var(--text)}
+.cal-ym{flex:1;min-width:0}
+.cal-ym button{display:flex;height:36px;width:100%;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.cal-ym .tri{font-size:10px;font-weight:400;color:var(--dim)}
+.today-pill{display:flex;height:32px;flex-shrink:0;align-items:center;border-radius:999px;background:var(--surface-alt);padding:0 14px;font-size:13px;font-weight:700;color:var(--accent-text)}
+.picker{display:flex;gap:12px;margin-bottom:10px;border-radius:16px;background:var(--surface-alt);padding:12px}
+.picker-years{display:flex;width:72px;flex-shrink:0;flex-direction:column;align-items:center}
+@media(min-width:640px){.picker-years{width:104px}}
+.picker-cap{font-size:9px;color:var(--dim)}
+.picker-arrow{display:flex;height:28px;width:100%;flex-shrink:0;align-items:center;justify-content:center;font-size:10px;color:var(--accent-text);min-height:28px}
+.year-scroll{display:flex;max-height:180px;width:100%;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+.year-scroll::-webkit-scrollbar{width:6px}
+.year-scroll::-webkit-scrollbar-track{background:transparent}
+.year-scroll::-webkit-scrollbar-thumb{background:var(--accent);border-radius:999px}
+.year-scroll button{display:flex;height:36px;width:100%;flex-shrink:0;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--text)}
+.year-scroll button.sel{font-weight:700;color:var(--accent-text)}
+.picker-months{flex:1;min-width:0}
+.month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.month-grid button{height:44px;white-space:nowrap;border-radius:10px;padding:0;font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--text)}
+.month-grid button.sel{background:var(--accent);font-weight:700;color:var(--accent-ink)}
+.picker-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.picker-foot button{min-height:36px;border-radius:999px;background:var(--surface);padding:4px 16px;font-size:11px;font-weight:700;color:var(--accent-text)}
+.cal-area{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);font-size:9px;font-weight:700;border-top:1px solid var(--calendar-line);border-left:1px solid var(--calendar-line)}
+.cal-weekdays>span{padding:6px 0 6px 2px;border-right:1px solid var(--calendar-line);border-bottom:1px solid var(--calendar-line);color:var(--dim)}
+.cal-weekdays>span>span{display:block;width:18px;text-align:center}
+.cal-weekdays .sun{color:var(--danger)}
+.cal-weekdays .sat{color:var(--saturday)}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--calendar-line)}
+.cal-cell{display:flex;min-height:64px;flex-direction:column;align-items:stretch;padding:2px;text-align:left;vertical-align:top;border-right:1px solid var(--calendar-line);border-bottom:1px solid var(--calendar-line);-webkit-touch-callout:none}
+@media(min-width:640px){.cal-cell{min-height:76px}}
+.cal-cell.outside{background:var(--bg)}
+.cal-cell.selected{background:var(--surface-alt)}
+.cal-cell.pressing{background:var(--accent-soft)}
+.cell-inner{display:flex;width:100%;flex-direction:column;align-items:stretch;gap:2px}
+.cal-cell.outside .cell-inner{opacity:.4}
+.date-num{display:grid;height:18px;width:18px;place-items:center;align-self:flex-start;border-radius:999px;font-size:9px;line-height:1;font-weight:700}
+.date-num.sun{color:var(--danger)}
+.date-num.sat{color:var(--saturday)}
+.date-num.hol{color:var(--holiday)}
+.date-num.today{background:var(--accent);font-weight:900;color:var(--accent-ink)}
+.date-num.today.hol{background:#b5546d;color:#fff}
+.chip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;padding:1px 2px;font-size:9px;line-height:1.35;font-weight:700;color:#fff}
+.chip.holiday-name{background:#b5546d}
+.chip.cat-event{background:var(--accent);color:var(--on-accent)}
+.chip.cat-anniversary{background:#5e9c61}
+.chip.cat-holiday{background:#d96c7b}
+.chip.cat-period{background:#b57fa6}
+.more-count{padding:0 2px;font-size:9px;font-weight:700;color:var(--dim)}
+.register-row{display:flex;justify-content:flex-end;margin-top:12px}
+.register-btn{display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--accent);padding:8px 20px;font-size:13px;font-weight:700;color:var(--accent-ink)}
+/* search */
+.search-row{margin-top:16px}
+.search-box{display:flex;align-items:center;gap:4px;border-radius:999px;background:var(--card-bg);box-shadow:var(--float-shadow);padding:2px 6px 2px 16px}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;font-size:16px;color:var(--text);outline:none}
+.search-box input::placeholder{color:var(--dim)}
+.search-clear{display:flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;background:var(--surface-alt);font-size:16px;font-weight:700;color:var(--dim)}
+/* sections and event rows */
+.section{margin-top:24px}
+.section>h3,.search-head{font-size:13px;font-weight:700;color:var(--on-bg)}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day-head h3{font-size:13px;font-weight:700;color:var(--on-bg)}
+.close-btn{display:grid;width:36px;height:36px;flex-shrink:0;place-items:center;border-radius:999px;background:var(--surface);box-shadow:var(--float-shadow);font-size:18px;font-weight:700;color:var(--text)}
+.holiday-line{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--on-bg)}
+.holiday-label{border-radius:4px;background:#b5546d;padding:2px 8px;font-weight:700;color:#fff}
+.holiday-line .hol-cap{font-size:11px;color:var(--on-bg-dim)}
+.empty-card{margin-top:8px;border-radius:16px;padding:12px 14px;font-size:13px;color:var(--dim)}
+.event-list{display:grid;gap:10px;margin-top:8px}
+.event-wrap{border-radius:16px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.event-wrap.dragging{position:relative;z-index:10;transform:scale(1.02);box-shadow:0 10px 24px rgba(38,52,60,.28);outline:2px solid var(--accent);touch-action:none}
+.event-row{display:flex;width:100%;align-items:flex-start;gap:10px;border-radius:16px;padding:12px 14px;text-align:left}
+.event-dot{width:10px;height:10px;flex-shrink:0;margin-top:6px;border-radius:999px}
+.dot-event{background:color-mix(in srgb,var(--accent) 72%,#000)}
+.dot-anniversary{background:#5e9c61}
+.dot-holiday{background:#d96c7b}
+.dot-period{background:#b57fa6}
+.event-main{flex:1;min-width:0}
+.event-title-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.event-time{font-size:13px;font-weight:700;color:var(--accent-text)}
+.event-title{font-size:13px;font-weight:500;word-break:break-all}
+.event-cat{font-size:11px;color:var(--dim)}
+.event-span{display:block;margin-top:2px;font-size:11px;color:var(--dim)}
+.event-memo{display:block;margin-top:2px;font-size:13px;white-space:pre-wrap;color:var(--dim)}
+.event-date-label{display:block;font-size:11px;font-weight:700;color:var(--accent-text)}
+.add-day-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;margin-top:16px;border-radius:999px;background:var(--accent);padding:10px 16px;font-size:13px;font-weight:700;color:var(--accent-ink)}
+.add-day-btn .plus{font-size:16px;line-height:1}
+.upcoming-date{margin-top:12px;font-size:13px;font-weight:700;color:var(--on-bg)}
+.future-grid{display:grid;gap:12px;margin-top:12px}
+@media(min-width:640px){.future-grid{grid-template-columns:1fr 1fr}}
+.future-card{width:100%;padding:16px;text-align:left}
+.future-when{font-size:11px;font-weight:900;letter-spacing:.02em;color:var(--accent-text)}
+.future-when .countdown{margin-left:8px}
+.future-title{margin-top:4px;font-size:13px;font-weight:700;word-break:break-all}
+.future-memo{margin-top:4px;font-size:13px;white-space:pre-wrap;color:var(--dim)}
+/* editor */
+.editor{margin-top:20px;padding:16px;scroll-margin-top:12px}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.editor-head h3{font-size:15px;font-weight:700}
+.editor .close-btn{background:var(--surface-alt);box-shadow:none}
+.field{margin-top:16px}
+.field-label{display:block;margin-bottom:4px;font-size:13px;font-weight:700}
+.text-input{border:0;border-radius:8px;background:var(--field-bg);padding:8px 10px;font-size:16px;color:var(--text);outline:none;-webkit-appearance:none;appearance:none}
+.text-input:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.text-input::placeholder{color:var(--dim)}
+.text-input:disabled{opacity:.5}
+input[type="date"].text-input,input[type="time"].text-input{display:block;min-width:0;max-width:100%}
+input[type="date"].text-input::-webkit-date-and-time-value,input[type="time"].text-input::-webkit-date-and-time-value{text-align:left;margin:0}
+.w-date{width:12rem;max-width:100%}
+.w-time{width:10rem;max-width:100%}
+.w-num{width:5rem}
+.w-full{width:100%}
+textarea.text-input{width:100%;resize:vertical}
+select.text-input{padding-right:28px;-webkit-appearance:auto;appearance:auto}
+.inline-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.small-btn{border-radius:8px;background:var(--surface-alt);padding:8px 12px;font-size:13px;color:var(--text)}
+.scope-box{margin-top:16px;border-radius:12px;background:var(--surface-alt);padding:10px 12px}
+.scope-box .field-label{margin-bottom:6px}
+.radio-col{display:grid;gap:4px}
+.radio-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.radio-row input[type="radio"],.radio-row input[type="checkbox"]{width:18px;height:18px;flex-shrink:0;accent-color:color-mix(in srgb,var(--accent) 66%,#000)}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat-chip{border-radius:999px;padding:8px 2px;font-size:13px;font-weight:700;color:#fff;opacity:.55}
+.cat-chip.cat-event{background:var(--accent);color:var(--on-accent)}
+.cat-chip.cat-anniversary{background:#5e9c61}
+.cat-chip.cat-holiday{background:#d96c7b}
+.cat-chip.cat-period{background:#b57fa6}
+.cat-chip.active{opacity:1;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.opt-chip{border-radius:999px;background:var(--surface-alt);padding:6px 12px;font-size:13px;font-weight:700;color:var(--text)}
+.opt-chip.active{background:var(--accent);color:var(--accent-ink)}
+.wd-chip{width:36px;height:36px;border-radius:999px;background:var(--surface-alt);font-size:13px;font-weight:700;color:var(--text)}
+.wd-chip.active{background:var(--accent);color:var(--accent-ink)}
+.sub-field{margin-top:12px}
+.form-error{margin-top:12px;font-size:13px;font-weight:700;color:var(--danger)}
+.form-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+.cancel-btn{border-radius:999px;background:var(--surface-alt);padding:10px 20px;font-size:13px;font-weight:700;color:var(--text)}
+.save-btn{flex:1;border-radius:999px;background:var(--accent);padding:10px 20px;font-size:13px;font-weight:700;color:var(--accent-ink)}
+.save-btn:disabled{opacity:.5}
+.delete-link{margin-top:12px;font-size:13px;font-weight:700;color:var(--danger)}
+.delete-box{display:flex;align-items:center;gap:8px;margin-top:16px;border-radius:12px;background:color-mix(in srgb,var(--danger) 10%,transparent);padding:10px 12px}
+.delete-box .q{flex:1;font-size:13px;font-weight:700}
+.delete-btn{border-radius:999px;background:#c0453e;padding:6px 12px;font-size:13px;font-weight:700;color:#fff}
+.delete-btn:disabled{opacity:.5}
+.delete-cancel{border-radius:999px;background:var(--surface);padding:6px 12px;font-size:13px;font-weight:700;color:var(--text)}
+/* reminders */
+.reminder-grid{display:grid;gap:12px}
+@media(min-width:640px){.reminder-grid{grid-template-columns:1fr 1fr}}
+.reminder-card{padding:16px}
+.reminder-group{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--dim)}
+.reminder-items{display:grid;gap:12px;margin-top:12px}
+.reminder-item{display:flex;width:100%;gap:10px;text-align:left;align-items:flex-start;padding:0}
+.reminder-item.disabled{opacity:.5}
+.time-pill{height:fit-content;flex-shrink:0;border-radius:8px;background:var(--field-bg);padding:4px 6px;font-size:11px;line-height:1.3;font-weight:900;white-space:nowrap;color:var(--text)}
+.reminder-main{flex:1;min-width:0}
+.reminder-name{display:block;font-size:13px;line-height:1.35;font-weight:700;word-break:break-all}
+.reminder-name .stopped{margin-left:6px;font-size:11px;font-weight:700;color:var(--dim)}
+.reminder-desc{display:block;font-size:11px;color:var(--dim);white-space:pre-wrap;word-break:break-all}
+.reminder-empty{padding:40px 0;text-align:center;font-size:13px;color:var(--on-bg-dim)}
+.add-reminder-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;margin-top:16px;border-radius:999px;background:var(--accent);padding:10px 16px;font-size:13px;font-weight:700;color:var(--accent-ink)}
+.add-reminder-btn .plus{font-size:16px;line-height:1}
+/* sheets */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+@media(min-width:640px){.overlay{align-items:center}}
+.sheet{width:100%;max-width:28rem;border-radius:24px 24px 0 0;background:var(--surface);color:var(--text);padding:20px 20px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 24px);box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:92dvh;overflow-y:auto}
+@media(min-width:640px){.sheet{border-radius:24px;padding-bottom:20px}}
+.sheet-head{display:flex;align-items:center}
+.sheet h2{font-size:17px;font-weight:700;margin:0}
+.sheet .close{margin-left:auto;width:40px;height:40px;border-radius:999px;font-size:24px;line-height:1;color:var(--dim)}
+.sheet p.body{padding-top:12px}
+.sheet p.note{padding-top:4px;font-size:13px;color:var(--dim)}
+.sheet .bold-note{padding-top:8px;font-size:13px;font-weight:700;color:var(--accent-text)}
+.btn-row{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.btn{border-radius:999px;padding:10px 20px;font-size:13px;text-align:center;text-decoration:none;display:inline-block}
+.btn.quiet{background:var(--accent-soft);color:var(--text)}
+.btn.primary{background:var(--accent);color:var(--on-accent);font-weight:700}
+.btn:disabled{opacity:.5}
+.restore-opt{display:flex;cursor:pointer;align-items:flex-start;gap:12px;border-radius:14px;background:var(--surface-alt);padding:12px 16px;margin-top:8px}
+.restore-opt input{margin-top:4px;width:20px;height:20px;flex-shrink:0;accent-color:var(--accent-text)}
+.restore-opt .r-title{display:block;font-weight:700}
+.restore-opt .r-sub{display:block;font-size:13px;color:var(--dim)}
+/* appearance */
+.appear-sheet{max-width:520px}
+.appear-sheet h3{margin:20px 0 0;font-size:15px}
+.mode-grid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode-grid button{border-radius:14px;padding:12px 8px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--accent-soft);color:var(--text)}
+.mode-grid button.active{background:var(--accent);color:var(--on-accent)}
+.swatch-grid{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;background:var(--accent-soft);padding:8px 4px;font-size:11px;cursor:pointer;min-height:36px;color:var(--text)}
+.swatch .dot{width:36px;height:36px;border-radius:999px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.swatch.active .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent-strong)}
+.bgphoto-row{margin-top:8px;display:flex;align-items:center;gap:12px}
+.bgphoto-thumb{width:56px;height:56px;flex-shrink:0;border-radius:14px;object-fit:cover}
+.bgphoto-empty{width:56px;height:56px;flex-shrink:0;border-radius:14px;background:var(--accent-soft);color:var(--dim);display:flex;align-items:center;justify-content:center}
+.bgphoto-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.link-danger{border-radius:999px;padding:10px 20px;font-weight:700;color:var(--danger)}
+.overlay-slider{margin-top:12px}
+.overlay-slider label{font-size:13px;color:var(--dim)}
+.overlay-slider input{margin-top:4px;width:100%;accent-color:var(--accent-strong)}
+.font-list{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.font-row{display:flex;flex-direction:column;align-items:flex-start;gap:0;border-radius:14px;padding:10px 16px;text-align:left;background:var(--accent-soft);color:var(--text)}
+.font-row.active{background:var(--accent);color:var(--on-accent)}
+.font-row .f-label{font-size:13px;line-height:1.35;font-weight:700}
+.font-row .f-sample{font-size:15px;line-height:1.35}
+.appear-foot{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* スケジュール GitHub版:1ファイルで動くスケジュール。スケジュールと
+   リマインダーの2タブで、データはこのブラウザのIndexedDBに保存され、
+   バックアップZIP(スケジュールスペースと同じ形式)の出し入れができる。
+   Googleカレンダー同期とリマインダーの通知は付いていない。 */
+var $app = document.getElementById("app");
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return String(n).padStart(2, "0"); }
+var WD = ["日","月","火","水","木","金","土"];
+var CATEGORY_LABEL = { event:"予定", anniversary:"記念日", holiday:"休み", period:"生理" };
+var CATEGORY_IDS = ["event","anniversary","holiday","period"];
+function toKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function parseDay(key){ var p = String(key).split("-").map(Number); return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1); }
+function addDays(key, n){ var d = parseDay(key); d.setDate(d.getDate() + n); return toKey(d); }
+function todayKey(){ return toKey(new Date()); }
+function slash(key){ return String(key).replaceAll("-", "/"); }
+function weekdayOf(key){ return WD[parseDay(key).getDay()] || ""; }
+function dayDiff(a, b){ return Math.round((parseDay(b).getTime() - parseDay(a).getTime()) / 86400000); }
+function addMonthsKey(key, months){
+  var d = parseDay(key);
+  var day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + months);
+  var lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, lastDay));
+  return toKey(d);
+}
+var ICONS = {
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>'
+};
+function icon(name, size){
+  return '<svg width="' + (size||20) + '" height="' + (size||20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
+}
+
+/* ---------- recurrence (スケジュールスペースのrecurrence.tsと同じ展開) ---------- */
+function* rawDates(rule, start){
+  var s = parseDay(start);
+  var interval = Math.max(1, rule.interval);
+  if (rule.freq === "daily"){
+    for (var i = 0; ; i += interval) yield addDays(start, i);
+  } else if (rule.freq === "weekly"){
+    var startDow = s.getDay();
+    var days = rule.byDay && rule.byDay.length > 0
+      ? Array.from(new Set(rule.byDay)).sort(function(a,b){ return a-b; })
+      : [startDow];
+    var sunday = addDays(start, -startDow);
+    for (var w = 0; ; w += interval){
+      for (var di = 0; di < days.length; di++){
+        var cand = addDays(sunday, w * 7 + days[di]);
+        if (cand >= start) yield cand;
+      }
+    }
+  } else if (rule.freq === "monthly"){
+    var y0 = s.getFullYear(), m0 = s.getMonth();
+    for (var mi = 0; ; mi += interval){
+      var first = new Date(y0, m0 + mi, 1);
+      var y = first.getFullYear(), mo = first.getMonth();
+      var lastDay = new Date(y, mo + 1, 0).getDate();
+      if (rule.monthlyMode === "weekday"){
+        var wd = rule.monthWeekday != null ? rule.monthWeekday : s.getDay();
+        var ord = rule.monthOrdinal != null ? rule.monthOrdinal : Math.ceil(s.getDate() / 7);
+        var firstDow = new Date(y, mo, 1).getDay();
+        var firstOcc = 1 + ((wd - firstDow + 7) % 7);
+        var day = ord === -1
+          ? firstOcc + Math.floor((lastDay - firstOcc) / 7) * 7
+          : firstOcc + (ord - 1) * 7;
+        if (day >= 1 && day <= lastDay) yield toKey(new Date(y, mo, day));
+      } else {
+        var dom = s.getDate();
+        if (dom <= lastDay) yield toKey(new Date(y, mo, dom));
+      }
+    }
+  } else {
+    var yy0 = s.getFullYear(), mmo = s.getMonth(), ddom = s.getDate();
+    for (var yi = 0; ; yi += interval){
+      var yy = yy0 + yi;
+      var llast = new Date(yy, mmo + 1, 0).getDate();
+      if (ddom <= llast) yield toKey(new Date(yy, mmo, ddom));
+    }
+  }
+}
+var RECUR_GUARD = 20000;
+function expandOccurrences(rule, start, rangeStart, rangeEnd, exdates){
+  var out = [];
+  var excluded = new Set(exdates || []);
+  var produced = 0, guard = 0;
+  for (var d of rawDates(rule, start)){
+    if (++guard > RECUR_GUARD) break;
+    if (rule.end.type === "until" && d > rule.end.date) break;
+    if (d > rangeEnd) break;
+    produced++;
+    if (rule.end.type === "count" && produced > rule.end.count) break;
+    if (d >= rangeStart && !excluded.has(d)) out.push(d);
+  }
+  return out;
+}
+function countOccurrencesBefore(rule, start, date){
+  var n = 0, guard = 0;
+  for (var d of rawDates(rule, start)){
+    if (++guard > RECUR_GUARD) break;
+    if (rule.end.type === "until" && d > rule.end.date) break;
+    if (d >= date) break;
+    n++;
+    if (rule.end.type === "count" && n >= rule.end.count) break;
+  }
+  return n;
+}
+var FREQ_UNIT = { daily:"日", weekly:"週", monthly:"月", yearly:"年" };
+function describeRecurrence(rule){
+  var base = rule.interval === 1 ? "毎" + FREQ_UNIT[rule.freq] : rule.interval + FREQ_UNIT[rule.freq] + "ごと";
+  if (rule.freq === "weekly" && rule.byDay && rule.byDay.length > 0){
+    base += "(" + rule.byDay.slice().sort(function(a,b){ return a-b; }).map(function(d){ return WD[d] || ""; }).join("・") + ")";
+  }
+  if (rule.freq === "monthly" && rule.monthlyMode === "weekday"){
+    var ord = rule.monthOrdinal != null ? rule.monthOrdinal : 1;
+    var wd = WD[rule.monthWeekday != null ? rule.monthWeekday : 0] || "";
+    base += ord === -1 ? "(最終" + wd + "曜日)" : "(第" + ord + wd + "曜日)";
+  }
+  if (rule.end.type === "count") base += "・" + rule.end.count + "回まで";
+  if (rule.end.type === "until") base += "・" + slash(rule.end.date) + "まで";
+  return base;
+}
+function monthlyWeekdayInfo(dateStr){
+  var d = parseDay(dateStr);
+  var wd = d.getDay(), day = d.getDate();
+  var lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if (day + 7 > lastDay) return { ordinal:-1, weekday:wd, label:"最終" + WD[wd] + "曜日" };
+  var n = Math.ceil(day / 7);
+  return { ordinal:n, weekday:wd, label:"第" + n + WD[wd] + "曜日" };
+}
+
+/* ---------- Japanese holidays (initial reference data) ---------- */
+function nthWeekday(year, month, weekday, n){
+  var firstDow = new Date(year, month, 1).getDay();
+  var day = 1 + ((weekday - firstDow + 7) % 7) + (n - 1) * 7;
+  return toKey(new Date(year, month, day));
+}
+function japanHolidaysForYear(year){
+  var map = new Map();
+  function put(month, day, name){ map.set(year + "-" + pad(month) + "-" + pad(day), name); }
+  function putKey(key, name){ map.set(key, name); }
+  put(1, 1, "元日");
+  putKey(nthWeekday(year, 0, 1, 2), "成人の日");
+  put(2, 11, "建国記念の日");
+  put(2, 23, "天皇誕生日");
+  var spring = Math.floor(20.8431 + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+  put(3, spring, "春分の日");
+  put(4, 29, "昭和の日");
+  put(5, 3, "憲法記念日");
+  put(5, 4, "みどりの日");
+  put(5, 5, "こどもの日");
+  if (year === 2020){ put(7, 23, "海の日"); put(7, 24, "スポーツの日"); put(8, 10, "山の日"); }
+  else if (year === 2021){ put(7, 22, "海の日"); put(7, 23, "スポーツの日"); put(8, 8, "山の日"); }
+  else {
+    putKey(nthWeekday(year, 6, 1, 3), "海の日");
+    put(8, 11, "山の日");
+    putKey(nthWeekday(year, 9, 1, 2), "スポーツの日");
+  }
+  putKey(nthWeekday(year, 8, 1, 3), "敬老の日");
+  var autumn = Math.floor(23.2488 + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+  put(9, autumn, "秋分の日");
+  put(11, 3, "文化の日");
+  put(11, 23, "勤労感謝の日");
+  /* 国民の休日: a weekday sandwiched between two national holidays. */
+  var baseKeys = Array.from(map.keys());
+  baseKeys.forEach(function(key){
+    var mid = addDays(key, 1);
+    if (map.has(addDays(key, 2)) && !map.has(mid) && parseDay(mid).getDay() !== 0){
+      map.set(mid, "国民の休日");
+    }
+  });
+  /* 振替休日: a holiday on Sunday moves to the next non-holiday day. */
+  Array.from(map.keys()).sort().forEach(function(key){
+    if (parseDay(key).getDay() === 0){
+      var next = addDays(key, 1);
+      while (map.has(next)) next = addDays(next, 1);
+      map.set(next, "振替休日");
+    }
+  });
+  return Array.from(map.entries())
+    .sort(function(a,b){ return a[0] < b[0] ? -1 : 1; })
+    .map(function(e){ return { date:e[0], name:e[1] }; });
+}
+function initialHolidays(){
+  var out = [];
+  for (var y = 2020; y <= 2035; y++) out = out.concat(japanHolidaysForYear(y));
+  return out;
+}
+
+/* ---------- IndexedDB ---------- */
+var dbPromise = null;
+function openDb(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(function(resolve, reject){
+    var req = indexedDB.open("yu-ding-pezi-github", 1);
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      db.createObjectStore("events", { keyPath: "id" });
+      db.createObjectStore("holidays", { keyPath: "date" });
+      db.createObjectStore("dayOrders", { keyPath: "date" });
+      db.createObjectStore("reminders", { keyPath: "id" });
+      db.createObjectStore("kv", { keyPath: "key" });
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+  return dbPromise;
+}
+function tx(storeNames, mode, fn){
+  return openDb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var t = db.transaction(storeNames, mode);
+      var stores = {};
+      [].concat(storeNames).forEach(function(n){ stores[n] = t.objectStore(n); });
+      var result;
+      Promise.resolve(fn(stores)).then(function(r){ result = r; }, reject);
+      t.oncomplete = function(){ resolve(result); };
+      t.onerror = function(){ reject(t.error); };
+      t.onabort = function(){ reject(t.error || new Error("保存できませんでした")); };
+    });
+  });
+}
+function reqP(r){ return new Promise(function(resolve, reject){ r.onsuccess = function(){ resolve(r.result); }; r.onerror = function(){ reject(r.error); }; }); }
+function getAll(store){ return tx(store, "readonly", function(s){ return reqP(s[store].getAll()); }); }
+function putOne(store, value){ return tx(store, "readwrite", function(s){ return reqP(s[store].put(value)); }); }
+function putMany(store, values){
+  return tx(store, "readwrite", function(s){
+    return Promise.all(values.map(function(v){ return reqP(s[store].put(v)); }));
+  });
+}
+function delOne(store, id){ return tx(store, "readwrite", function(s){ return reqP(s[store].delete(id)); }); }
+
+/* ---------- state ---------- */
+var DEFAULT_APPEARANCE = { backgroundKind:"default", backgroundColor:null, font:"biz", photoOverlay:30, colorMode:"system", bgBlob:null };
+var state = {
+  events: [], holidays: [], dayOrders: [], reminders: [],
+  appearance: Object.assign({}, DEFAULT_APPEARANCE), appearanceSet: false,
+  nextEventId: 1, loaded: false, loadError: false
+};
+var now0 = new Date();
+var ui = {
+  tab: "schedule", menuOpen: false, appearanceOpen: false, backupSheet: null,
+  viewY: now0.getFullYear(), viewM: now0.getMonth(),
+  selected: todayKey(), dayOpen: null,
+  pickerOpen: false, pickerYear: now0.getFullYear(), yearStart: now0.getFullYear() - 10,
+  pickerJustOpened: false,
+  editor: null, reminderEditor: null, searchQuery: "",
+  scrollEditor: false, scrollDayDetail: false,
+  scrollTops: { schedule:0, reminders:0 }, restoreScroll: null
+};
+var appearUi = { busy:false, error:null, confirmDeletePhoto:false };
+var objectUrls = new Map();
+function blobUrl(key, blob){
+  if (!blob) return "";
+  var prev = objectUrls.get(key);
+  if (prev && prev.blob === blob) return prev.url;
+  if (prev) URL.revokeObjectURL(prev.url);
+  var url = URL.createObjectURL(blob);
+  objectUrls.set(key, { blob: blob, url: url });
+  return url;
+}
+function findEvent(id){ return state.events.find(function(e){ return e.id === id; }); }
+function isRecurringDerived(e){
+  return !!e.recurringDerived || (e.googleId != null && /_\d{8}(?:T.*)?$/.test(e.googleId));
+}
+async function loadAll(){
+  var results = await Promise.all([
+    getAll("events"), getAll("holidays"), getAll("dayOrders"), getAll("reminders"), getAll("kv")
+  ]);
+  state.events = results[0];
+  state.holidays = results[1];
+  state.dayOrders = results[2];
+  state.reminders = results[3];
+  var kv = results[4];
+  var ap = kv.find(function(r){ return r.key === "appearance"; });
+  if (ap && ap.value){
+    state.appearance = Object.assign({}, DEFAULT_APPEARANCE, ap.value);
+    state.appearanceSet = !!ap.value.isSet;
+    delete state.appearance.isSet;
+  }
+  var counter = kv.find(function(r){ return r.key === "nextEventId"; });
+  var maxId = state.events.reduce(function(m, e){ return Math.max(m, e.id); }, 0);
+  state.nextEventId = Math.max(counter && Number.isInteger(counter.value) ? counter.value : 1, maxId + 1);
+  var seeded = kv.find(function(r){ return r.key === "holidaysSeeded"; });
+  if (state.holidays.length === 0 && !(seeded && seeded.value)){
+    state.holidays = initialHolidays();
+    await tx(["holidays","kv"], "readwrite", function(s){
+      var jobs = state.holidays.map(function(h){ return reqP(s.holidays.put(h)); });
+      jobs.push(reqP(s.kv.put({ key:"holidaysSeeded", value:true })));
+      return Promise.all(jobs);
+    });
+  }
+  state.loaded = true;
+}
+function saveAppearance(){
+  var value = Object.assign({}, state.appearance, { isSet: state.appearanceSet });
+  return putOne("kv", { key: "appearance", value: value });
+}
+function saveNextEventId(){
+  return putOne("kv", { key: "nextEventId", value: state.nextEventId });
+}
+
+/* ---------- appearance ---------- */
+var FONT_OPTIONS = [
+  { id:"default", label:"デフォルト", stack:'system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",sans-serif' },
+  { id:"rounded", label:"Rounded Mgen+", stack:'"Rounded Mgen+","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id:"mamelon", label:"マメロン", stack:'"Mamelon","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id:"biz", label:"BIZ UDPゴシック", stack:'"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif' },
+  { id:"maru", label:"ヒラギノ丸ゴ", stack:'"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","M PLUS Rounded 1c","Hiragino Sans",system-ui,sans-serif' },
+  { id:"zenmaru", label:"Zen Maru Gothic", stack:'"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif' },
+  { id:"mincho", label:"ヒラギノ明朝", stack:'"Hiragino Mincho ProN","Hiragino Mincho Pro","Shippori Mincho","Yu Mincho",serif' }
+];
+var COLOR_PRESETS = [
+  { label:"淡い青", value:"#e8eef2" }, { label:"淡い緑", value:"#e2ece4" },
+  { label:"淡い砂", value:"#f3ead9" }, { label:"淡い桃", value:"#f6e3e0" },
+  { label:"淡い紫", value:"#e7e2f1" }, { label:"くすみ青", value:"#5b7e91" },
+  { label:"深い青灰", value:"#33424e" }, { label:"苔色", value:"#4a5d4f" },
+  { label:"茶色", value:"#6b4f3a" }, { label:"濃紺", value:"#22333f" },
+  { label:"黒に近い灰", value:"#20242a" }
+];
+var LIGHT_TOKENS = {"--bg":"#f4f6f7","--field-bg":"#f4f6f7","--surface":"#ffffff","--card-bg":"#ffffff","--surface-alt":"#e8edf0","--text":"#22333f","--on-bg":"#22333f","--dim":"#68798a","--on-bg-dim":"#68798a","--border":"#d1dbe0","--accent":"#5b7e91","--accent-strong":"#496574","--accent-soft":"#e5eaed","--accent-text":"#496574","--on-accent":"#ffffff","--accent-ink":"#ffffff","--band":"#5b7e91","--on-band":"#ffffff","--danger":"#c0453e","--on-danger":"#ffffff","--saturday":"#3d6fb4","--holiday":"#b5546d","--calendar-line":"color-mix(in srgb,#496574 28%,transparent)","--float-shadow":"0 3px 12px rgba(38,52,60,.1),0 1px 3px rgba(38,52,60,.06)","--float-pill-shadow":"0 6px 16px rgba(71,104,124,.16),0 1px 4px rgba(71,104,124,.1)","--float-btn-shadow":"0 5px 14px rgba(53,78,94,.35)"};
+var DARK_TOKENS = {"--bg":"#141d24","--field-bg":"#141d24","--surface":"#1f2b34","--card-bg":"#1f2b34","--surface-alt":"#2a3944","--text":"#e6edf1","--on-bg":"#e6edf1","--dim":"#9db0bd","--on-bg-dim":"#9db0bd","--border":"#354854","--accent":"#5b7e91","--accent-strong":"#a8c3d1","--accent-soft":"#2c3f4b","--accent-text":"#a8c3d1","--on-accent":"#ffffff","--accent-ink":"#ffffff","--band":"#5b7e91","--on-band":"#ffffff","--danger":"#e88a84","--on-danger":"#2a140d","--saturday":"#8ab4e0","--holiday":"#d98aa0","--calendar-line":"color-mix(in srgb,#a8c3d1 28%,transparent)","--float-shadow":"0 3px 12px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.25)","--float-pill-shadow":"0 6px 16px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.25)","--float-btn-shadow":"0 5px 14px rgba(0,0,0,.4)"};
+function luminance(hex){
+  function ch(i){ var v = parseInt(hex.slice(i, i+2), 16) / 255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }
+  return 0.2126*ch(1) + 0.7152*ch(3) + 0.0722*ch(5);
+}
+function applyAppearance(){
+  var ap = state.appearance;
+  var root = document.documentElement;
+  var font = FONT_OPTIONS.find(function(f){ return f.id === ap.font; }) || FONT_OPTIONS[3];
+  root.style.setProperty("--font-sans", font.stack);
+  Object.keys(LIGHT_TOKENS).forEach(function(name){ root.style.removeProperty(name); });
+  root.style.removeProperty("color-scheme");
+  if (ap.colorMode === "light" || ap.colorMode === "dark"){
+    var tokens = ap.colorMode === "dark" ? DARK_TOKENS : LIGHT_TOKENS;
+    Object.keys(tokens).forEach(function(k){ root.style.setProperty(k, tokens[k]); });
+    root.style.setProperty("color-scheme", ap.colorMode);
+  }
+  if (ap.backgroundKind === "color" && ap.backgroundColor){
+    root.style.setProperty("--bg", ap.backgroundColor);
+    var dark = luminance(ap.backgroundColor) < 0.22;
+    root.style.setProperty("--on-bg", dark ? "#ffffff" : "#22333f");
+    root.style.setProperty("--on-bg-dim", dark ? "rgba(255,255,255,.82)" : "#68798a");
+  } else if (ap.backgroundKind === "photo" && ap.bgBlob){
+    root.style.setProperty("--bg", "#141e25");
+    root.style.setProperty("--on-bg", "#ffffff");
+    root.style.setProperty("--on-bg-dim", "rgba(255,255,255,.85)");
+    root.style.setProperty("--card-bg", "color-mix(in srgb, var(--surface) 90%, transparent)");
+  }
+}
+function hasPhotoBg(){ return state.appearance.backgroundKind === "photo" && !!state.appearance.bgBlob; }
+function bgPhotoHtml(){
+  if (!hasPhotoBg()) return "";
+  return '<div class="bg-photo" aria-hidden="true"><img alt="" src="' + blobUrl("bg", state.appearance.bgBlob) + '"><div class="shade" style="opacity:' + (state.appearance.photoOverlay/100) + '"></div></div>';
+}
+async function scaleImageToJpeg(file, maxEdge, quality){
+  var bmp = null, img = null, url = null;
+  try { bmp = await createImageBitmap(file); }
+  catch (e) {
+    url = URL.createObjectURL(file);
+    img = new Image(); img.src = url; await img.decode();
+  }
+  var w0 = bmp ? bmp.width : img.naturalWidth;
+  var h0 = bmp ? bmp.height : img.naturalHeight;
+  if (!w0 || !h0) throw new Error("写真を読み取れませんでした");
+  var scale = Math.min(1, maxEdge / Math.max(w0, h0));
+  var w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+  var canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+  canvas.getContext("2d").drawImage(bmp || img, 0, 0, w, h);
+  if (bmp && bmp.close) bmp.close();
+  if (url) setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  var blob = await new Promise(function(res){ canvas.toBlob(res, "image/jpeg", quality || 0.85); });
+  if (!blob) throw new Error("写真を読み取れませんでした");
+  return blob;
+}
+
+/* ---------- day entries ---------- */
+function occEndOf(entry){
+  var dur = dayDiff(entry.event.date, entry.event.endDate || entry.event.date);
+  return addDays(entry.occDate, dur);
+}
+function entryKeyOf(entry){ return entry.event.id + "@" + entry.occDate; }
+function sortDayEntries(list, savedOrder){
+  var sorted = list.slice().sort(function(a, b){
+    var ta = a.event.time || "99:99", tb = b.event.time || "99:99";
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return a.event.title < b.event.title ? -1 : a.event.title > b.event.title ? 1 : 0;
+  });
+  if (!savedOrder || savedOrder.length === 0) return sorted;
+  var rank = new Map(savedOrder.map(function(key, i){ return [key, i]; }));
+  return sorted
+    .map(function(entry, i){ return { entry:entry, i:i }; })
+    .sort(function(a, b){
+      var ra = rank.has(entryKeyOf(a.entry)) ? rank.get(entryKeyOf(a.entry)) : Number.MAX_SAFE_INTEGER;
+      var rb = rank.has(entryKeyOf(b.entry)) ? rank.get(entryKeyOf(b.entry)) : Number.MAX_SAFE_INTEGER;
+      if (ra !== rb) return ra - rb;
+      return a.i - b.i;
+    })
+    .map(function(x){ return x.entry; });
+}
+function buildDayMap(events, ranges, dayOrderMap){
+  var merged = [];
+  ranges.slice().sort(function(a,b){ return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; })
+    .forEach(function(range){
+      var last = merged[merged.length - 1];
+      if (last && range[0] <= addDays(last[1], 1)){
+        if (range[1] > last[1]) last[1] = range[1];
+      } else merged.push([range[0], range[1]]);
+    });
+  var map = new Map();
+  function push(key, entry){
+    var arr = map.get(key);
+    if (arr) arr.push(entry); else map.set(key, [entry]);
+  }
+  events.forEach(function(e){
+    if (e.recurrence){
+      var dur = dayDiff(e.date, e.endDate || e.date);
+      merged.forEach(function(range){
+        var occs = expandOccurrences(e.recurrence, e.date, addDays(range[0], -Math.max(dur, 0)), range[1], e.exdates);
+        occs.forEach(function(occ){
+          for (var k = 0; k <= dur; k++){
+            var key = addDays(occ, k);
+            if (key < range[0] || key > range[1]) continue;
+            push(key, { event:e, occDate:occ });
+          }
+        });
+      });
+    } else {
+      var last = e.endDate && e.endDate > e.date ? e.endDate : e.date;
+      merged.forEach(function(range){
+        if (last < range[0] || e.date > range[1]) return;
+        var cur = e.date > range[0] ? e.date : range[0];
+        var stop = last < range[1] ? last : range[1];
+        var guard = 0;
+        while (cur <= stop && guard < 370){
+          push(cur, { event:e, occDate:e.date });
+          cur = addDays(cur, 1);
+          guard++;
+        }
+      });
+    }
+  });
+  map.forEach(function(v, k){ map.set(k, sortDayEntries(v, dayOrderMap.get(k))); });
+  return map;
+}
+function holidayMapOf(){
+  var map = new Map();
+  state.holidays.forEach(function(h){ map.set(h.date, h.name); });
+  return map;
+}
+function dayOrderMapOf(){
+  var map = new Map();
+  state.dayOrders.forEach(function(o){ map.set(o.date, o.keys); });
+  return map;
+}
+async function setDayOrder(date, keys){
+  if (keys.length === 0){
+    state.dayOrders = state.dayOrders.filter(function(o){ return o.date !== date; });
+    await delOne("dayOrders", date);
+  } else {
+    var row = { date:date, keys:keys.slice() };
+    var idx = state.dayOrders.findIndex(function(o){ return o.date === date; });
+    if (idx >= 0) state.dayOrders[idx] = row; else state.dayOrders.push(row);
+    await putOne("dayOrders", row);
+  }
+}
+
+/* ---------- event actions ---------- */
+async function createEventRow(fields){
+  var row = {
+    id: state.nextEventId,
+    googleId: null,
+    recurringDerived: false,
+    date: fields.date,
+    endDate: fields.endDate != null ? fields.endDate : null,
+    time: fields.time != null ? fields.time : null,
+    title: fields.title,
+    category: fields.category,
+    memo: fields.memo || "",
+    recurrence: fields.recurrence || null,
+    exdates: fields.exdates ? fields.exdates.slice() : [],
+    detachedFrom: fields.detachedFrom || null,
+    createdAt: Date.now()
+  };
+  state.nextEventId += 1;
+  await putOne("events", row);
+  state.events.push(row);
+  try { await saveNextEventId(); } catch (e) {}
+  return row;
+}
+async function updateEventRow(id, fields){
+  var row = findEvent(id);
+  if (!row) throw new Error("予定が見つかりませんでした");
+  var next = Object.assign({}, row, {
+    date: fields.date,
+    endDate: fields.endDate != null ? fields.endDate : null,
+    time: fields.time != null ? fields.time : null,
+    title: fields.title,
+    category: fields.category,
+    memo: fields.memo || "",
+    recurrence: fields.recurrence || null,
+    exdates: fields.exdates ? fields.exdates.slice() : [],
+    detachedFrom: fields.detachedFrom || null
+  });
+  await putOne("events", next);
+  state.events[state.events.indexOf(row)] = next;
+  return next;
+}
+async function deleteEventRow(id){
+  await delOne("events", id);
+  state.events = state.events.filter(function(e){ return e.id !== id; });
+}
+
+/* ---------- event editor ---------- */
+var PRESET_OPTIONS = [
+  { id:"none", label:"なし" }, { id:"daily", label:"毎日" }, { id:"weekly", label:"毎週" },
+  { id:"monthly", label:"毎月" }, { id:"yearly", label:"毎年" }, { id:"custom", label:"カスタム" }
+];
+var FREQ_OPTIONS = [
+  { id:"daily", label:"日" }, { id:"weekly", label:"週" },
+  { id:"monthly", label:"月" }, { id:"yearly", label:"年" }
+];
+var SCOPE_OPTIONS = [
+  { id:"this", label:"この予定のみ" },
+  { id:"following", label:"今後の予定すべて" },
+  { id:"all", label:"すべての予定" }
+];
+function openNewEditor(date){
+  ui.editor = {
+    kind:"new", eventId:null, occDate:null, scope:"this",
+    date:date, endDate:"", title:"", time:"", category:"event", memo:"",
+    preset:"none", customFreq:"weekly", intervalN:1, weekDays:[],
+    monthlyMode:"date", endType:"never", endCount:10, endUntil:"",
+    error:null, confirmingDelete:false, saving:false
+  };
+  ui.scrollEditor = true;
+  render();
+}
+function openEditEditor(event, occDate){
+  var isSeries = !!event.recurrence;
+  var duration = dayDiff(event.date, event.endDate || event.date);
+  var rule0 = event.recurrence || null;
+  ui.editor = {
+    kind:"edit", eventId:event.id, occDate:occDate, scope:"this",
+    date: isSeries ? occDate : event.date,
+    endDate: isSeries ? (duration > 0 ? addDays(occDate, duration) : "") : (event.endDate || ""),
+    title:event.title, time:event.time || "", category:event.category, memo:event.memo || "",
+    preset: !rule0 ? "none" : rule0.interval === 1 ? rule0.freq : "custom",
+    customFreq: rule0 ? rule0.freq : "weekly",
+    intervalN: rule0 ? rule0.interval : 1,
+    weekDays: rule0 && rule0.byDay ? rule0.byDay.slice() : [],
+    monthlyMode: rule0 && rule0.monthlyMode ? rule0.monthlyMode : "date",
+    endType: rule0 ? rule0.end.type : "never",
+    endCount: rule0 && rule0.end.type === "count" ? rule0.end.count : 10,
+    endUntil: rule0 && rule0.end.type === "until" ? rule0.end.date : "",
+    error:null, confirmingDelete:false, saving:false
+  };
+  ui.scrollEditor = true;
+  render();
+}
+function editorInitial(){
+  var ed = ui.editor;
+  return ed && ed.kind === "edit" ? findEvent(ed.eventId) || null : null;
+}
+function editorEffFreq(ed){
+  return ed.preset === "custom" ? ed.customFreq : ed.preset === "none" ? "daily" : ed.preset;
+}
+function buildRule(ed){
+  if (ed.preset === "none") return null;
+  var effFreq = editorEffFreq(ed);
+  var rule = { freq:effFreq, interval: ed.preset === "custom" ? ed.intervalN : 1 };
+  if (effFreq === "weekly"){
+    rule.byDay = ed.weekDays.length > 0
+      ? ed.weekDays.slice().sort(function(a,b){ return a-b; })
+      : [parseDay(ed.date).getDay()];
+  }
+  if (effFreq === "monthly"){
+    rule.monthlyMode = ed.monthlyMode;
+    if (ed.monthlyMode === "weekday"){
+      var info = monthlyWeekdayInfo(ed.date);
+      rule.monthOrdinal = info.ordinal;
+      rule.monthWeekday = info.weekday;
+    }
+  }
+  rule.end = ed.endType === "never" ? { type:"never" }
+    : ed.endType === "count" ? { type:"count", count:ed.endCount }
+    : { type:"until", date:ed.endUntil };
+  return rule;
+}
+async function saveEditor(){
+  var ed = ui.editor;
+  if (!ed || ed.saving) return;
+  var initial = editorInitial();
+  var isSeries = !!(initial && initial.recurrence);
+  var occDate = ed.occDate;
+  var showRecurrence = !(isSeries && ed.scope === "this");
+  var payload = {
+    date: ed.date,
+    endDate: ed.endDate ? ed.endDate : null,
+    time: ed.time ? ed.time : null,
+    title: ed.title.trim(),
+    category: ed.category,
+    memo: ed.memo
+  };
+  function fail(message){ ed.error = message; render(); }
+  if (!payload.title) return fail("タイトルを入力してください。");
+  if (!payload.date) return fail("日付を入力してください。");
+  if (payload.endDate && payload.endDate < payload.date) return fail("終了日は日付より後の日にしてください。");
+  if (showRecurrence && ed.preset !== "none"){
+    if (ed.preset === "custom" && (!Number.isInteger(ed.intervalN) || ed.intervalN < 1)) return fail("繰り返しの間隔は1以上にしてください。");
+    if (ed.endType === "count" && (!Number.isInteger(ed.endCount) || ed.endCount < 1)) return fail("繰り返しの回数は1以上にしてください。");
+    if (ed.endType === "until" && !ed.endUntil) return fail("繰り返しの終了日を入力してください。");
+    if (ed.endType === "until" && ed.endUntil < payload.date) return fail("繰り返しの終了日は日付以降にしてください。");
+  }
+  ed.error = null;
+  ed.saving = true;
+  render();
+  function seriesFields(){
+    return {
+      date:initial.date, endDate:initial.endDate, time:initial.time,
+      title:initial.title, category:initial.category, memo:initial.memo
+    };
+  }
+  function truncatedRule(rule, before, occ){
+    return Object.assign({}, rule, {
+      end: rule.end.type === "count"
+        ? { type:"count", count:before }
+        : { type:"until", date:addDays(occ, -1) }
+    });
+  }
+  try {
+    if (!initial){
+      await createEventRow(Object.assign({}, payload, { recurrence: buildRule(ed) }));
+    } else if (!isSeries){
+      var rule1 = buildRule(ed);
+      await updateEventRow(initial.id, Object.assign({}, payload, {
+        recurrence: rule1,
+        exdates: rule1 ? initial.exdates : [],
+        detachedFrom: initial.detachedFrom
+      }));
+    } else if (ed.scope === "all"){
+      var rule2 = buildRule(ed);
+      await updateEventRow(initial.id, Object.assign({}, payload, {
+        recurrence: rule2,
+        exdates: rule2 ? initial.exdates : [],
+        detachedFrom: null
+      }));
+    } else if (ed.scope === "this"){
+      await createEventRow(Object.assign({}, payload, {
+        recurrence: null,
+        detachedFrom: { seriesId: initial.id, date: occDate }
+      }));
+      await updateEventRow(initial.id, Object.assign({}, seriesFields(), {
+        recurrence: initial.recurrence,
+        exdates: Array.from(new Set(initial.exdates.concat([occDate]))).sort(),
+        detachedFrom: null
+      }));
+    } else {
+      var rule = initial.recurrence;
+      var occ = occDate;
+      var before = countOccurrencesBefore(rule, initial.date, occ);
+      var newRule = buildRule(ed);
+      var carriedExdates = initial.exdates.filter(function(d){ return d >= occ; });
+      if (before === 0){
+        await updateEventRow(initial.id, Object.assign({}, payload, {
+          recurrence: newRule,
+          exdates: newRule ? carriedExdates : [],
+          detachedFrom: null
+        }));
+      } else {
+        await updateEventRow(initial.id, Object.assign({}, seriesFields(), {
+          recurrence: truncatedRule(rule, before, occ),
+          exdates: initial.exdates.filter(function(d){ return d < occ; }),
+          detachedFrom: null
+        }));
+        var tailRule = newRule;
+        if (tailRule && tailRule.end.type === "count" && rule.end.type === "count"){
+          tailRule = Object.assign({}, tailRule, {
+            end: { type:"count", count: Math.max(1, tailRule.end.count - before) }
+          });
+        }
+        await createEventRow(Object.assign({}, payload, {
+          recurrence: tailRule,
+          exdates: tailRule ? carriedExdates : []
+        }));
+      }
+    }
+    ui.editor = null;
+    render();
+  } catch (e) {
+    ed.saving = false;
+    ed.error = "保存できませんでした。入力を確認してください。";
+    render();
+  }
+}
+async function deleteEditor(){
+  var ed = ui.editor;
+  if (!ed || ed.saving) return;
+  var initial = editorInitial();
+  if (!initial) return;
+  var isSeries = !!initial.recurrence;
+  var occDate = ed.occDate;
+  ed.saving = true;
+  render();
+  function seriesFields(){
+    return {
+      date:initial.date, endDate:initial.endDate, time:initial.time,
+      title:initial.title, category:initial.category, memo:initial.memo
+    };
+  }
+  try {
+    if (!isSeries || ed.scope === "all"){
+      await deleteEventRow(initial.id);
+    } else if (ed.scope === "this"){
+      await updateEventRow(initial.id, Object.assign({}, seriesFields(), {
+        recurrence: initial.recurrence,
+        exdates: Array.from(new Set(initial.exdates.concat([occDate]))).sort(),
+        detachedFrom: null
+      }));
+    } else {
+      var rule = initial.recurrence;
+      var before = countOccurrencesBefore(rule, initial.date, occDate);
+      if (before === 0){
+        await deleteEventRow(initial.id);
+      } else {
+        await updateEventRow(initial.id, Object.assign({}, seriesFields(), {
+          recurrence: truncatedRuleForDelete(rule, before, occDate),
+          exdates: initial.exdates.filter(function(d){ return d < occDate; }),
+          detachedFrom: null
+        }));
+      }
+    }
+    ui.editor = null;
+    render();
+  } catch (e) {
+    ed.saving = false;
+    ed.error = "削除できませんでした。もう一度お試しください。";
+    render();
+  }
+}
+function truncatedRuleForDelete(rule, before, occ){
+  return Object.assign({}, rule, {
+    end: rule.end.type === "count"
+      ? { type:"count", count:before }
+      : { type:"until", date:addDays(occ, -1) }
+  });
+}
+function editorHtml(){
+  var ed = ui.editor;
+  if (!ed) return "";
+  var initial = editorInitial();
+  var isSeries = !!(initial && initial.recurrence);
+  var effFreq = editorEffFreq(ed);
+  var showRecurrence = !(isSeries && ed.scope === "this");
+  var html = '<section class="float-card editor" id="event-editor" aria-label="' + (initial ? "予定の編集" : "予定の登録") + '">';
+  html += '<div class="editor-head"><h3>' + (initial ? "予定の編集" : "予定の登録") + '</h3>' +
+    '<button type="button" class="close-btn" id="ev-close" aria-label="閉じる">×</button></div>';
+  if (isSeries && ed.occDate){
+    html += '<div class="scope-box"><span class="field-label" id="ev-scope-label">' +
+      slash(ed.occDate) + "(" + weekdayOf(ed.occDate) + ')の回の変更範囲</span>' +
+      '<div class="radio-col" role="radiogroup" aria-labelledby="ev-scope-label">' +
+      SCOPE_OPTIONS.map(function(s){
+        return '<label class="radio-row"><input type="radio" name="ev-scope" value="' + s.id + '"' +
+          (ed.scope === s.id ? " checked" : "") + ">" + s.label + "</label>";
+      }).join("") + "</div></div>";
+  }
+  html += '<div class="field"><label class="field-label" for="ev-date">日付</label>' +
+    '<input class="text-input w-date" id="ev-date" type="date" aria-label="日付" value="' + esc(ed.date) + '"' +
+    (isSeries && ed.scope === "following" ? " disabled" : "") + "></div>";
+  html += '<div class="field"><label class="field-label" for="ev-end">終了日(複数日のとき)</label>' +
+    '<input class="text-input w-date" id="ev-end" type="date" aria-label="終了日" value="' + esc(ed.endDate) + '"></div>';
+  html += '<div class="field"><label class="field-label" for="ev-title">タイトル</label>' +
+    '<input class="text-input w-full" id="ev-title" type="text" aria-label="タイトル" maxlength="200" value="' + esc(ed.title) + '"></div>';
+  html += '<div class="field"><label class="field-label" for="ev-time">時刻(任意)</label><div class="inline-row">' +
+    '<input class="text-input w-time" id="ev-time" type="time" aria-label="時刻" value="' + esc(ed.time) + '">' +
+    (ed.time ? '<button type="button" class="small-btn" id="ev-time-clear">時刻なし</button>' : "") +
+    "</div></div>";
+  html += '<div class="field"><span class="field-label" id="ev-cat-label">種別</span>' +
+    '<div class="cat-grid" role="radiogroup" aria-labelledby="ev-cat-label">' +
+    CATEGORY_IDS.map(function(c){
+      return '<button type="button" role="radio" aria-checked="' + (ed.category === c) + '" data-ev-category="' + c +
+        '" class="cat-chip cat-' + c + (ed.category === c ? " active" : "") + '">' + CATEGORY_LABEL[c] + "</button>";
+    }).join("") + "</div></div>";
+  if (showRecurrence){
+    html += '<div class="field"><span class="field-label" id="ev-recur-label">繰り返し</span>' +
+      '<div class="chip-row" role="radiogroup" aria-labelledby="ev-recur-label">' +
+      PRESET_OPTIONS.map(function(p){
+        return '<button type="button" role="radio" aria-checked="' + (ed.preset === p.id) + '" data-ev-preset="' + p.id +
+          '" class="opt-chip' + (ed.preset === p.id ? " active" : "") + '">' + p.label + "</button>";
+      }).join("") + "</div>";
+    if (ed.preset === "custom"){
+      html += '<div class="sub-field inline-row">' +
+        '<input class="text-input w-num" id="ev-interval" type="number" min="1" max="99" aria-label="繰り返しの間隔" value="' + esc(ed.intervalN) + '">' +
+        '<select class="text-input" id="ev-custom-freq" aria-label="繰り返しの単位">' +
+        FREQ_OPTIONS.map(function(f){
+          return '<option value="' + f.id + '"' + (ed.customFreq === f.id ? " selected" : "") + ">" + f.label + "</option>";
+        }).join("") + '</select><span style="font-size:13px">ごと</span></div>';
+    }
+    if (ed.preset !== "none" && effFreq === "weekly"){
+      html += '<div class="sub-field"><span class="field-label">曜日</span><div class="chip-row">' +
+        WD.map(function(w, i){
+          var on = ed.weekDays.indexOf(i) >= 0;
+          return '<button type="button" aria-pressed="' + on + '" aria-label="' + w + '曜日" data-ev-weekday="' + i +
+            '" class="wd-chip' + (on ? " active" : "") + '">' + w + "</button>";
+        }).join("") + "</div></div>";
+    }
+    if (ed.preset !== "none" && effFreq === "monthly" && ed.date){
+      html += '<div class="sub-field"><span class="field-label">月の繰り返し方</span><div class="radio-col">' +
+        '<label class="radio-row"><input type="radio" name="ev-monthly-mode" value="date"' +
+          (ed.monthlyMode === "date" ? " checked" : "") + ">日付で繰り返す(毎月" + parseDay(ed.date).getDate() + "日)</label>" +
+        '<label class="radio-row"><input type="radio" name="ev-monthly-mode" value="weekday"' +
+          (ed.monthlyMode === "weekday" ? " checked" : "") + ">" + monthlyWeekdayInfo(ed.date).label + "で繰り返す</label>" +
+        "</div></div>";
+    }
+    if (ed.preset !== "none"){
+      html += '<div class="sub-field"><span class="field-label">終了</span><div class="radio-col" style="gap:8px">' +
+        '<label class="radio-row"><input type="radio" name="ev-recur-end" value="never"' +
+          (ed.endType === "never" ? " checked" : "") + ">終了なし</label>" +
+        '<label class="radio-row"><input type="radio" name="ev-recur-end" value="count"' +
+          (ed.endType === "count" ? " checked" : "") + ">" +
+          '<input class="text-input w-num" id="ev-end-count" type="number" min="1" max="1000" aria-label="繰り返しの回数" value="' + esc(ed.endCount) + '">回で終了</label>' +
+        '<label class="radio-row"><input type="radio" name="ev-recur-end" value="until"' +
+          (ed.endType === "until" ? " checked" : "") + ">" +
+          '<input class="text-input w-date" id="ev-end-until" type="date" aria-label="繰り返しの終了日" value="' + esc(ed.endUntil) + '">まで</label>' +
+        "</div></div>";
+    }
+    html += "</div>";
+  }
+  html += '<div class="field"><label class="field-label" for="ev-memo">メモ</label>' +
+    '<textarea class="text-input" id="ev-memo" aria-label="メモ" rows="3" maxlength="2000">' + esc(ed.memo) + "</textarea></div>";
+  if (ed.error) html += '<p class="form-error" role="alert">' + esc(ed.error) + "</p>";
+  html += '<div class="form-actions">' +
+    '<button type="button" class="cancel-btn" id="ev-cancel">やめる</button>' +
+    '<button type="button" class="save-btn float-btn" id="ev-save"' + (ed.saving ? " disabled" : "") + ">" +
+    (ed.saving ? "保存中…" : "保存") + "</button></div>";
+  if (initial){
+    if (ed.confirmingDelete){
+      var q = isSeries && ed.scope === "this" ? "この回だけを削除しますか?"
+        : isSeries && ed.scope === "following" ? "この回以降をすべて削除しますか?"
+        : "この予定を削除しますか?";
+      html += '<div class="delete-box"><span class="q">' + q + "</span>" +
+        '<button type="button" class="delete-btn" id="ev-delete-ok"' + (ed.saving ? " disabled" : "") + ">削除する</button>" +
+        '<button type="button" class="delete-cancel" id="ev-delete-cancel">やめる</button></div>';
+    } else {
+      html += '<button type="button" class="delete-link" id="ev-delete">この予定を削除</button>';
+    }
+  }
+  html += "</section>";
+  return html;
+}
+
+/* ---------- reminders ---------- */
+var REMINDER_GROUP_ORDER = ["毎日", "平日(月〜金)", "土日祝", "毎週", "毎月・毎年"];
+function reminderSortKey(timeLabel){
+  var plain = /^(\d{2}):(\d{2})$/.exec(timeLabel);
+  if (plain) return Number(plain[1]) * 60 + Number(plain[2]);
+  var weekly = /^([月火水木金土日]) (\d{2}):(\d{2})$/.exec(timeLabel);
+  if (weekly){
+    var weekday = "月火水木金土日".indexOf(weekly[1]);
+    return weekday * 1440 + Number(weekly[2]) * 60 + Number(weekly[3]);
+  }
+  return null;
+}
+function groupedReminders(){
+  var byGroup = new Map();
+  state.reminders.forEach(function(r){
+    var group = byGroup.get(r.groupTitle);
+    if (group) group.push(r); else byGroup.set(r.groupTitle, [r]);
+  });
+  var titles = REMINDER_GROUP_ORDER.filter(function(t){ return byGroup.has(t); })
+    .concat(Array.from(byGroup.keys()).filter(function(t){ return REMINDER_GROUP_ORDER.indexOf(t) < 0; }));
+  return titles.map(function(title){
+    var items = byGroup.get(title).slice().sort(function(a, b){
+      var ka = reminderSortKey(a.timeLabel), kb = reminderSortKey(b.timeLabel);
+      if (ka === null || kb === null) return 0;
+      return ka - kb;
+    });
+    return { title:title, items:items };
+  });
+}
+function openNewReminder(){
+  ui.reminderEditor = {
+    id:null, groupTitle:"毎日", timeLabel:"", name:"", desc:"", enabled:true,
+    error:null, confirmingDelete:false, saving:false
+  };
+  ui.scrollEditor = true;
+  render();
+}
+function openEditReminder(r){
+  ui.reminderEditor = {
+    id:r.id, groupTitle:r.groupTitle, timeLabel:r.timeLabel, name:r.name,
+    desc:r.desc || "", enabled:!!r.enabled,
+    error:null, confirmingDelete:false, saving:false
+  };
+  ui.scrollEditor = true;
+  render();
+}
+async function saveReminder(){
+  var ed = ui.reminderEditor;
+  if (!ed || ed.saving) return;
+  var groupTitle = ed.groupTitle.trim(), timeLabel = ed.timeLabel.trim(), name = ed.name.trim();
+  if (!groupTitle){ ed.error = "グループ名を入力してください。"; render(); return; }
+  if (!timeLabel){ ed.error = "時刻を入力してください。"; render(); return; }
+  if (!name){ ed.error = "名前を入力してください。"; render(); return; }
+  ed.error = null;
+  ed.saving = true;
+  render();
+  try {
+    if (ed.id == null){
+      var nextId = state.reminders.reduce(function(m, r){ return Math.max(m, r.id); }, 0) + 1;
+      var row = { id:nextId, groupTitle:groupTitle, timeLabel:timeLabel, name:name, desc:ed.desc, enabled:ed.enabled };
+      await putOne("reminders", row);
+      state.reminders.push(row);
+    } else {
+      var existing = state.reminders.find(function(r){ return r.id === ed.id; });
+      if (!existing) throw new Error("not found");
+      var next = Object.assign({}, existing, {
+        groupTitle:groupTitle, timeLabel:timeLabel, name:name, desc:ed.desc, enabled:ed.enabled
+      });
+      await putOne("reminders", next);
+      state.reminders[state.reminders.indexOf(existing)] = next;
+    }
+    ui.reminderEditor = null;
+    render();
+  } catch (e) {
+    ed.saving = false;
+    ed.error = "保存できませんでした。入力を確認してください。";
+    render();
+  }
+}
+async function deleteReminder(){
+  var ed = ui.reminderEditor;
+  if (!ed || ed.id == null || ed.saving) return;
+  ed.saving = true;
+  render();
+  try {
+    await delOne("reminders", ed.id);
+    state.reminders = state.reminders.filter(function(r){ return r.id !== ed.id; });
+    ui.reminderEditor = null;
+    render();
+  } catch (e) {
+    ed.saving = false;
+    ed.error = "削除できませんでした。もう一度お試しください。";
+    render();
+  }
+}
+function reminderEditorHtml(){
+  var ed = ui.reminderEditor;
+  if (!ed) return "";
+  var groupNames = REMINDER_GROUP_ORDER.slice();
+  state.reminders.forEach(function(r){
+    if (groupNames.indexOf(r.groupTitle) < 0) groupNames.push(r.groupTitle);
+  });
+  var html = '<section class="float-card editor" id="reminder-editor" aria-label="' + (ed.id == null ? "リマインダーの登録" : "リマインダーの編集") + '" style="margin-top:0;margin-bottom:16px">';
+  html += '<div class="editor-head"><h3>' + (ed.id == null ? "リマインダーの登録" : "リマインダーの編集") + '</h3>' +
+    '<button type="button" class="close-btn" id="rm-close" aria-label="閉じる">×</button></div>';
+  html += '<div class="field"><label class="field-label" for="rm-group">グループ</label>' +
+    '<input class="text-input w-full" id="rm-group" type="text" aria-label="グループ" maxlength="100" list="rm-groups" value="' + esc(ed.groupTitle) + '">' +
+    '<datalist id="rm-groups">' + groupNames.map(function(g){ return '<option value="' + esc(g) + '">'; }).join("") + "</datalist></div>";
+  html += '<div class="field"><label class="field-label" for="rm-time">時刻</label>' +
+    '<input class="text-input w-full" id="rm-time" type="text" aria-label="時刻" maxlength="40" value="' + esc(ed.timeLabel) + '"></div>';
+  html += '<div class="field"><label class="field-label" for="rm-name">名前</label>' +
+    '<input class="text-input w-full" id="rm-name" type="text" aria-label="名前" maxlength="200" value="' + esc(ed.name) + '"></div>';
+  html += '<div class="field"><label class="field-label" for="rm-desc">説明</label>' +
+    '<textarea class="text-input" id="rm-desc" aria-label="説明" rows="3" maxlength="500">' + esc(ed.desc) + "</textarea></div>";
+  html += '<div class="field"><label class="radio-row"><input type="checkbox" id="rm-enabled"' +
+    (ed.enabled ? " checked" : "") + ">有効</label></div>";
+  if (ed.error) html += '<p class="form-error" role="alert">' + esc(ed.error) + "</p>";
+  html += '<div class="form-actions">' +
+    '<button type="button" class="cancel-btn" id="rm-cancel">やめる</button>' +
+    '<button type="button" class="save-btn float-btn" id="rm-save"' + (ed.saving ? " disabled" : "") + ">" +
+    (ed.saving ? "保存中…" : "保存") + "</button></div>";
+  if (ed.id != null){
+    if (ed.confirmingDelete){
+      html += '<div class="delete-box"><span class="q">このリマインダーを削除しますか?</span>' +
+        '<button type="button" class="delete-btn" id="rm-delete-ok"' + (ed.saving ? " disabled" : "") + ">削除する</button>" +
+        '<button type="button" class="delete-cancel" id="rm-delete-cancel">やめる</button></div>';
+    } else {
+      html += '<button type="button" class="delete-link" id="rm-delete">このリマインダーを削除</button>';
+    }
+  }
+  html += "</section>";
+  return html;
+}
+function remindersTabHtml(){
+  var html = reminderEditorHtml();
+  var groups = groupedReminders();
+  if (groups.length === 0){
+    html += '<p class="reminder-empty">リマインダーはまだありません</p>';
+  } else {
+    html += '<div class="reminder-grid">' + groups.map(function(g){
+      return '<section class="float-card reminder-card" aria-label="' + esc(g.title) + '">' +
+        '<h3 class="reminder-group">' + esc(g.title) + "</h3>" +
+        '<div class="reminder-items">' + g.items.map(function(item){
+          return '<button type="button" class="reminder-item' + (item.enabled ? "" : " disabled") +
+            '" data-reminder-id="' + item.id + '" aria-label="' + esc(item.name) + 'を編集">' +
+            '<span class="time-pill">' + esc(item.timeLabel) + "</span>" +
+            '<span class="reminder-main"><span class="reminder-name">' + esc(item.name) +
+            (item.enabled ? "" : '<span class="stopped">停止中</span>') + "</span>" +
+            (item.desc ? '<span class="reminder-desc">' + esc(item.desc) + "</span>" : "") +
+            "</span></button>";
+        }).join("") + "</div></section>";
+    }).join("") + "</div>";
+  }
+  html += '<button type="button" class="add-reminder-btn float-btn" id="rm-add">' +
+    '<span class="plus" aria-hidden="true">+</span>リマインダーを追加</button>';
+  return html;
+}
+
+/* ---------- schedule tab ---------- */
+function anchorForMonth(y, m){
+  var n = new Date();
+  return y === n.getFullYear() && m === n.getMonth() ? todayKey() : toKey(new Date(y, m, 1));
+}
+function eventRowHtml(entry, dateLabel){
+  var event = entry.event;
+  var occEnd = occEndOf(entry);
+  var html = '<button type="button" class="float-card event-row" data-edit-id="' + event.id +
+    '" data-occ="' + entry.occDate + '" aria-label="' + esc(event.title) + 'を編集">' +
+    '<span class="event-dot dot-' + event.category + '" aria-hidden="true"></span>' +
+    '<span class="event-main">';
+  if (dateLabel) html += '<span class="event-date-label">' + esc(dateLabel) + "</span>";
+  html += '<span class="event-title-line">';
+  if (event.time) html += '<span class="event-time">' + esc(event.time) + "</span>";
+  html += '<span class="event-title">' + esc(event.title) + "</span>" +
+    '<span class="event-cat">' + CATEGORY_LABEL[event.category] + "</span>";
+  if (event.recurrence) html += '<span class="event-cat">繰り返し</span>';
+  html += "</span>";
+  if (occEnd > entry.occDate){
+    html += '<span class="event-span">' + slash(entry.occDate) + "〜" + slash(occEnd) + "</span>";
+  }
+  if (event.memo) html += '<span class="event-memo">' + esc(event.memo) + "</span>";
+  html += "</span></button>";
+  return html;
+}
+function dayListHtml(date, entries){
+  if (entries.length === 0){
+    return '<p class="float-card empty-card">予定はありません</p>';
+  }
+  return '<div class="event-list" data-day-list="' + date + '">' + entries.map(function(entry){
+    return '<div class="event-wrap" data-entry-key="' + entryKeyOf(entry) + '">' + eventRowHtml(entry) + "</div>";
+  }).join("") + "</div>";
+}
+function searchResults(){
+  var q = ui.searchQuery.trim().toLowerCase();
+  if (!q) return [];
+  return state.events.filter(function(e){
+    return e.title.toLowerCase().indexOf(q) >= 0 || (e.memo || "").toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a, b){
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    var ta = a.time || "99:99", tb = b.time || "99:99";
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
+  });
+}
+function searchOccDate(event){
+  if (!event.recurrence) return event.date;
+  var today = todayKey();
+  var occs = expandOccurrences(event.recurrence, event.date, today, addDays(today, 366), event.exdates);
+  return occs.length > 0 ? occs[0] : event.date;
+}
+function searchResultsHtml(){
+  var q = ui.searchQuery.trim();
+  if (!q) return "";
+  var results = searchResults();
+  var html = '<section class="section" aria-label="検索結果" style="margin-top:16px">' +
+    '<h3 class="search-head">検索結果 ' + results.length + "件</h3>";
+  if (results.length === 0){
+    html += '<p class="float-card empty-card">見つかりませんでした</p>';
+  } else {
+    html += '<div class="event-list">' + results.slice(0, 100).map(function(e){
+      var occ = searchOccDate(e);
+      var label = slash(occ) + "(" + weekdayOf(occ) + ")" +
+        (e.recurrence ? " " + describeRecurrence(e.recurrence) : "");
+      return eventRowHtml({ event:e, occDate:occ }, label);
+    }).join("") + "</div>";
+    if (results.length > 100){
+      html += '<p class="empty-card" style="background:transparent;box-shadow:none;color:var(--on-bg-dim)">先頭の100件を表示しています</p>';
+    }
+  }
+  html += "</section>";
+  return html;
+}
+function scheduleTabHtml(){
+  var today = todayKey();
+  var viewY = ui.viewY, viewM = ui.viewM;
+  var listAnchor = anchorForMonth(viewY, viewM);
+  var firstDow = new Date(viewY, viewM, 1).getDay();
+  var daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+  var gridWeeks = Math.ceil((firstDow + daysInMonth) / 7);
+  var gridStart = toKey(new Date(viewY, viewM, 1 - firstDow));
+  var gridEnd = addDays(gridStart, gridWeeks * 7 - 1);
+  var dayMap = buildDayMap(state.events, [
+    [gridStart, gridEnd],
+    [today, addDays(today, 7)],
+    [listAnchor, addDays(listAnchor, 7)]
+  ], dayOrderMapOf());
+  var holidayMap = holidayMapOf();
+  var cells = [];
+  for (var i = 0; i < gridWeeks * 7; i++) cells.push(addDays(gridStart, i));
+
+  var html = '<section class="float-card cal-card" aria-label="月カレンダー">';
+  html += '<div class="cal-head" id="cal-head">' +
+    '<button type="button" class="cal-nav" id="cal-prev" aria-label="前の月">‹</button>' +
+    '<h2 class="cal-ym"><button type="button" id="cal-ym" aria-expanded="' + ui.pickerOpen + '" aria-label="年月を選んで移動">' +
+    viewY + "年" + (viewM + 1) + '月<span class="tri" aria-hidden="true">' + (ui.pickerOpen ? "▲" : "▼") + "</span></button></h2>" +
+    '<button type="button" class="today-pill" id="cal-today" aria-label="今日へ戻る">今日</button>' +
+    '<button type="button" class="cal-nav" id="cal-next" aria-label="次の月">›</button></div>';
+  if (ui.pickerOpen){
+    var years = [];
+    for (var yi = 0; yi < 21; yi++) years.push(ui.yearStart + yi);
+    html += '<div class="picker"><div class="picker-years"><div class="picker-cap">年</div>' +
+      '<button type="button" class="picker-arrow" id="picker-years-prev" aria-label="もっと前の年を表示">▲</button>' +
+      '<div class="year-scroll" id="year-scroll">' + years.map(function(y){
+        return '<button type="button" data-picker-year="' + y + '" aria-pressed="' + (y === ui.pickerYear) + '"' +
+          (y === ui.pickerYear ? ' class="sel"' : "") + ">" + y + "年</button>";
+      }).join("") + "</div>" +
+      '<button type="button" class="picker-arrow" id="picker-years-next" aria-label="もっと後の年を表示">▼</button></div>' +
+      '<div class="picker-months"><div class="picker-cap">月</div><div class="month-grid">' +
+      Array.from({ length:12 }, function(_, m){
+        var sel = ui.pickerYear === viewY && m === viewM;
+        return '<button type="button" data-picker-month="' + m + '" aria-pressed="' + sel + '"' +
+          (sel ? ' class="sel"' : "") + ">" + (m + 1) + "月</button>";
+      }).join("") + "</div>" +
+      '<div class="picker-foot"><button type="button" id="picker-close">閉じる</button></div>' +
+      "</div></div>";
+  }
+  html += '<div class="cal-area" id="cal-area">';
+  html += '<div class="cal-weekdays" aria-hidden="true">' + WD.map(function(w, idx){
+    return '<span class="' + (idx === 0 ? "sun" : idx === 6 ? "sat" : "") + '"><span>' + w + "</span></span>";
+  }).join("") + "</div>";
+  html += '<div class="cal-days">' + cells.map(function(key){
+    var d = parseDay(key);
+    var inMonth = d.getMonth() === viewM;
+    var isToday = key === today;
+    var isSelected = key === ui.selected;
+    var dow = d.getDay();
+    var list = dayMap.get(key) || [];
+    var holidayName = holidayMap.get(key) || null;
+    var numClass = "date-num" + (isToday ? " today" : "") + (holidayName ? " hol" : dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+    var cell = '<button type="button" class="cal-cell' + (inMonth ? "" : " outside") + (isSelected ? " selected" : "") +
+      '" data-cell-date="' + key + '" aria-pressed="' + isSelected + '" aria-label="' +
+      slash(key) + "(" + weekdayOf(key) + ")" + (holidayName ? " " + esc(holidayName) : "") +
+      (list.length > 0 ? " 予定" + list.length + "件" : "") + '">' +
+      '<span class="cell-inner"><span class="' + numClass + '">' + d.getDate() + "</span>";
+    if (holidayName) cell += '<span class="chip holiday-name">' + esc(holidayName) + "</span>";
+    list.slice(0, 3).forEach(function(entry){
+      cell += '<span class="chip cat-' + entry.event.category + '">' + esc(entry.event.title) + "</span>";
+    });
+    if (list.length > 3) cell += '<span class="more-count">+' + (list.length - 3) + "件</span>";
+    cell += "</span></button>";
+    return cell;
+  }).join("") + "</div></div>";
+  html += '<div class="register-row"><button type="button" class="register-btn float-btn" id="cal-register">登録</button></div>';
+  html += "</section>";
+
+  html += '<div class="search-row"><div class="search-box">' +
+    '<input type="search" id="search-input" aria-label="予定を検索" placeholder="検索" value="' + esc(ui.searchQuery) + '">' +
+    '<button type="button" class="search-clear" id="search-clear" aria-label="検索を消す"' +
+    (ui.searchQuery ? "" : ' style="display:none"') + ">×</button></div></div>";
+  html += '<div id="search-results">' + searchResultsHtml() + "</div>";
+
+  html += editorHtml();
+
+  var searching = ui.searchQuery.trim().length > 0;
+  html += '<div id="schedule-lists"' + (searching ? ' style="display:none"' : "") + ">";
+
+  var selectedEvents = dayMap.get(ui.selected) || [];
+  var todayEvents = dayMap.get(today) || [];
+  html += '<section class="section" id="day-detail" aria-label="選択した日の予定" style="scroll-margin-top:12px">' +
+    '<div class="day-head"><h3>' +
+    (ui.selected === today
+      ? "今日の予定 " + slash(ui.selected) + "(" + weekdayOf(ui.selected) + ")"
+      : slash(ui.selected) + "(" + weekdayOf(ui.selected) + ")の予定") +
+    "</h3>" +
+    (ui.dayOpen ? '<button type="button" class="close-btn" id="day-close" aria-label="閉じる">×</button>' : "") +
+    "</div>";
+  if (holidayMap.get(ui.selected)){
+    html += '<p class="holiday-line"><span class="holiday-label">' + esc(holidayMap.get(ui.selected)) +
+      '</span><span class="hol-cap">祝日</span></p>';
+  }
+  html += dayListHtml(ui.selected, selectedEvents);
+  if (ui.dayOpen){
+    html += '<button type="button" class="add-day-btn float-btn" id="day-add">' +
+      '<span class="plus" aria-hidden="true">+</span>この日に予定を追加</button>';
+  }
+  html += "</section>";
+
+  if (ui.selected !== today && listAnchor === today){
+    html += '<section class="section" aria-label="今日の予定"><h3>今日の予定</h3>';
+    if (todayEvents.length === 0){
+      html += '<p class="float-card empty-card">今日の予定はありません</p>';
+    } else {
+      html += dayListHtml(today, todayEvents);
+    }
+    html += "</section>";
+  }
+
+  var upcomingDays = [];
+  var count = 0;
+  for (var ui8 = 0; ui8 <= 7 && count < 20; ui8++){
+    var key8 = addDays(listAnchor, ui8);
+    var list8 = dayMap.get(key8);
+    if (list8 && list8.length > 0){
+      upcomingDays.push({ date:key8, events:list8 });
+      count += list8.length;
+    }
+  }
+  html += '<section class="section" aria-label="直近の予定"><h3>直近の予定</h3>';
+  if (upcomingDays.length === 0){
+    html += '<p class="float-card empty-card" style="margin-top:12px">直近の予定はありません</p>';
+  } else {
+    upcomingDays.forEach(function(day){
+      html += '<h4 class="upcoming-date">' + slash(day.date) + "(" + weekdayOf(day.date) + ")</h4>" +
+        dayListHtml(day.date, day.events);
+    });
+  }
+  html += "</section>";
+
+  var threshold = addMonthsKey(today, 6);
+  var future = state.events.filter(function(e){
+    return e.date > threshold && e.category === "event" && !isRecurringDerived(e) && !e.recurrence;
+  }).sort(function(a, b){
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    var ta = a.time || "99:99", tb = b.time || "99:99";
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
+  });
+  html += '<section class="section" aria-label="少し先の予定"><h3>少し先の予定</h3>';
+  if (future.length === 0){
+    html += '<p class="float-card empty-card" style="margin-top:12px">半年より先の予定はまだありません</p>';
+  } else {
+    html += '<div class="future-grid">' + future.map(function(e){
+      var diff = dayDiff(today, e.date);
+      var countdown = diff > 0 ? "あと" + diff + "日" : diff === 0 ? "今日" : "";
+      var when = slash(e.date) + "(" + weekdayOf(e.date) + ")";
+      if (e.endDate && e.endDate > e.date) when += "〜" + slash(e.endDate) + "(" + weekdayOf(e.endDate) + ")";
+      if (e.time) when += " " + e.time;
+      return '<button type="button" class="float-card future-card" data-edit-id="' + e.id + '" data-occ="' + e.date +
+        '" aria-label="' + esc(e.title) + 'を編集">' +
+        '<p class="future-when">' + esc(when) +
+        (countdown ? '<span class="countdown">' + countdown + "</span>" : "") + "</p>" +
+        '<h4 class="future-title">' + esc(e.title) + "</h4>" +
+        (e.memo ? '<p class="future-memo">' + esc(e.memo) + "</p>" : "") +
+        "</button>";
+    }).join("") + "</div>";
+  }
+  html += "</section></div>";
+  return html;
+}
+
+/* ---------- ZIP ---------- */
+var CRC_TABLES = (function(){
+  var tables = [];
+  var first = new Uint32Array(256);
+  for (var n = 0; n < 256; n++){
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    first[n] = c >>> 0;
+  }
+  tables.push(first);
+  for (var t = 1; t < 8; t++){
+    var prev = tables[t - 1];
+    var table = new Uint32Array(256);
+    for (var m = 0; m < 256; m++) table[m] = ((prev[m] >>> 8) ^ first[prev[m] & 0xff]) >>> 0;
+    tables.push(table);
+  }
+  return tables;
+})();
+function crc32(bytes){
+  var t0 = CRC_TABLES[0];
+  var crc = 0xffffffff;
+  var i = 0, len = bytes.length;
+  if (len >= 8){
+    var t1 = CRC_TABLES[1], t2 = CRC_TABLES[2], t3 = CRC_TABLES[3],
+        t4 = CRC_TABLES[4], t5 = CRC_TABLES[5], t6 = CRC_TABLES[6], t7 = CRC_TABLES[7];
+    var end = len - 8;
+    while (i <= end){
+      var lo = (crc ^ (bytes[i] | (bytes[i+1] << 8) | (bytes[i+2] << 16) | (bytes[i+3] << 24))) >>> 0;
+      crc = (t7[lo & 0xff] ^ t6[(lo >>> 8) & 0xff] ^ t5[(lo >>> 16) & 0xff] ^ t4[(lo >>> 24) & 0xff] ^
+             t3[bytes[i+4]] ^ t2[bytes[i+5]] ^ t1[bytes[i+6]] ^ t0[bytes[i+7]]) >>> 0;
+      i += 8;
+    }
+  }
+  while (i < len){ crc = (t0[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8)) >>> 0; i++; }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(files, date){
+  if (files.length >= 0xffff) throw new Error("ファイル数が多すぎてZIPにできません");
+  var encoder = new TextEncoder();
+  var year = Math.min(2107, Math.max(1980, date.getFullYear()));
+  var time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+  var day = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  var parts = [], central = [], offset = 0;
+  files.forEach(function(file){
+    if (file.size >= 0xffffffff || offset >= 0xffffffff) throw new Error("バックアップが大きすぎてZIPにできません");
+    var nameBytes = encoder.encode(file.name);
+    var local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, day, true);
+    local.setUint32(14, file.crc32, true);
+    local.setUint32(18, file.size, true);
+    local.setUint32(22, file.size, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    parts.push(local.buffer, nameBytes, file.data);
+    var entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint16(8, 0x0800, true);
+    entry.setUint16(10, 0, true);
+    entry.setUint16(12, time, true);
+    entry.setUint16(14, day, true);
+    entry.setUint32(16, file.crc32, true);
+    entry.setUint32(20, file.size, true);
+    entry.setUint32(24, file.size, true);
+    entry.setUint16(28, nameBytes.length, true);
+    entry.setUint32(42, offset, true);
+    central.push(new Uint8Array(entry.buffer), nameBytes);
+    offset += 30 + nameBytes.length + file.size;
+  });
+  var centralStart = offset, centralSize = 0;
+  central.forEach(function(chunk){ parts.push(chunk); centralSize += chunk.length; });
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, centralStart, true);
+  parts.push(end.buffer);
+  return new Blob(parts, { type: "application/zip" });
+}
+function sliceBytes(file, start, length){
+  return file.slice(start, start + length).arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+}
+async function openZip(file){
+  if (file.size < 22) throw new Error("ZIPファイルとして読み取れませんでした");
+  var tailLength = Math.min(file.size, 22 + 65535);
+  var tail = await sliceBytes(file, file.size - tailLength, tailLength);
+  var tailView = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+  var eocd = -1;
+  for (var i = tail.length - 22; i >= 0; i--){
+    if (tailView.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error("ZIPファイルとして読み取れませんでした");
+  var count = tailView.getUint16(eocd + 10, true);
+  var centralSize = tailView.getUint32(eocd + 12, true);
+  var centralOffset = tailView.getUint32(eocd + 16, true);
+  if (count === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff){
+    throw new Error("このZIP(ZIP64形式)には対応していません");
+  }
+  var central = await sliceBytes(file, centralOffset, centralSize);
+  var view = new DataView(central.buffer, central.byteOffset, central.byteLength);
+  var decoder = new TextDecoder();
+  var entries = new Map();
+  var pos = 0;
+  for (var j = 0; j < count; j++){
+    if (pos + 46 > central.length || view.getUint32(pos, true) !== 0x02014b50){
+      throw new Error("ZIPファイルが壊れています");
+    }
+    var method = view.getUint16(pos + 10, true);
+    var crc = view.getUint32(pos + 16, true);
+    var compressedSize = view.getUint32(pos + 20, true);
+    var size = view.getUint32(pos + 24, true);
+    var nameLength = view.getUint16(pos + 28, true);
+    var extraLength = view.getUint16(pos + 30, true);
+    var commentLength = view.getUint16(pos + 32, true);
+    var localOffset = view.getUint32(pos + 42, true);
+    if (compressedSize === 0xffffffff || size === 0xffffffff || localOffset === 0xffffffff){
+      throw new Error("このZIP(ZIP64形式)には対応していません");
+    }
+    var name = decoder.decode(central.subarray(pos + 46, pos + 46 + nameLength));
+    entries.set(name, { name: name, method: method, crc32: crc, compressedSize: compressedSize, size: size, localOffset: localOffset });
+    pos += 46 + nameLength + extraLength + commentLength;
+  }
+  async function extract(entry){
+    var header = await sliceBytes(file, entry.localOffset, 30);
+    var headerView = new DataView(header.buffer, header.byteOffset, header.byteLength);
+    if (header.length < 30 || headerView.getUint32(0, true) !== 0x04034b50){
+      throw new Error("ZIPファイルが壊れています");
+    }
+    var nameLen = headerView.getUint16(26, true);
+    var extraLen = headerView.getUint16(28, true);
+    var dataStart = entry.localOffset + 30 + nameLen + extraLen;
+    var raw = file.slice(dataStart, dataStart + entry.compressedSize);
+    var blob;
+    if (entry.method === 0){
+      blob = raw;
+    } else if (entry.method === 8){
+      var stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      blob = await new Response(stream).blob();
+    } else {
+      throw new Error("このZIPの圧縮形式には対応していません");
+    }
+    if (blob.size !== entry.size) throw new Error("ZIPファイルが壊れています");
+    var bytes = new Uint8Array(await blob.arrayBuffer());
+    if (crc32(bytes) !== entry.crc32) throw new Error("ZIPファイルが壊れています");
+    return blob;
+  }
+  return { entries: entries, extract: extract };
+}
+
+/* ---------- backup / restore ---------- */
+function countsOf(data){
+  return {
+    events: data.events.length,
+    holidays: data.holidays.length,
+    dayOrders: data.dayOrders.length,
+    reminders: data.reminders.length
+  };
+}
+function countsText(c){
+  return "予定" + c.events + "件・祝日" + c.holidays + "件・リマインダー" + c.reminders + "件";
+}
+function formatBytes(bytes){
+  if (bytes >= 1000000) return "約" + (bytes / 1000000).toFixed(0) + "MB";
+  if (bytes >= 1000) return "約" + (bytes / 1000).toFixed(0) + "KB";
+  return bytes + "B";
+}
+function formatDateTime(iso){
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function backupFileName(date){
+  return "スケジュール-中身バックアップ-" + date.getFullYear() + "-" + pad(date.getMonth()+1) + "-" + pad(date.getDate()) + ".zip";
+}
+function buildMarkdown(data){
+  var lines = ["# スケジュール", ""];
+  var currentMonth = "";
+  data.events.forEach(function(e){
+    var month = e.date.slice(0, 7);
+    if (month !== currentMonth){
+      currentMonth = month;
+      var parts = month.split("-");
+      lines.push("## " + parts[0] + "/" + parts[1], "");
+    }
+    var line = "- " + slash(e.date) + "(" + weekdayOf(e.date) + ")";
+    if (e.endDate && e.endDate > e.date) line += "〜" + slash(e.endDate) + "(" + weekdayOf(e.endDate) + ")";
+    if (e.time) line += " " + e.time;
+    line += " " + e.title + " [" + CATEGORY_LABEL[e.category] + "]";
+    if (e.recurrence) line += " [繰り返し: " + describeRecurrence(e.recurrence) + "]";
+    if (e.memo) line += " — " + e.memo.replaceAll("\n", " ");
+    lines.push(line);
+  });
+  return lines.join("\n") + "\n";
+}
+function backupEventOf(e){
+  return {
+    id: e.id,
+    googleId: e.googleId != null ? e.googleId : null,
+    recurringDerived: !!e.recurringDerived,
+    date: e.date,
+    endDate: e.endDate != null ? e.endDate : null,
+    time: e.time != null ? e.time : null,
+    title: e.title,
+    category: e.category,
+    memo: e.memo || "",
+    recurrence: e.recurrence || null,
+    exdates: e.exdates ? e.exdates.slice() : [],
+    detachedFrom: e.detachedFrom || null,
+    createdAt: e.createdAt != null ? e.createdAt : null
+  };
+}
+function backupData(){
+  var a = state.appearance;
+  var reminders = [];
+  groupedReminders().forEach(function(g){
+    g.items.forEach(function(r){
+      reminders.push({
+        groupTitle: r.groupTitle, timeLabel: r.timeLabel, name: r.name,
+        desc: r.desc || "", enabled: !!r.enabled
+      });
+    });
+  });
+  return {
+    appearance: state.appearanceSet ? {
+      backgroundKind: a.backgroundKind,
+      backgroundColor: a.backgroundColor,
+      font: a.font,
+      photoOverlay: a.photoOverlay,
+      colorMode: a.colorMode,
+      photoFile: a.bgBlob ? "背景写真.jpg" : null
+    } : null,
+    events: state.events.slice().sort(function(x, y){
+      if (x.date !== y.date) return x.date < y.date ? -1 : 1;
+      var tx = x.time || "", ty = y.time || "";
+      if (tx !== ty) return tx < ty ? -1 : 1;
+      if (x.title !== y.title) return x.title < y.title ? -1 : 1;
+      return x.id - y.id;
+    }).map(backupEventOf),
+    holidays: state.holidays.slice()
+      .sort(function(x, y){ return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; })
+      .map(function(h){ return { date:h.date, name:h.name }; }),
+    dayOrders: state.dayOrders.slice()
+      .sort(function(x, y){ return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; })
+      .map(function(o){ return { date:o.date, keys:o.keys.slice() }; }),
+    reminders: reminders
+  };
+}
+async function zipPart(name, blob){
+  var buf = await blob.arrayBuffer();
+  return { name: name, data: blob, crc32: crc32(new Uint8Array(buf)), size: blob.size };
+}
+async function makeBackupFile(){
+  var now = new Date();
+  var data = backupData();
+  var manifest = {
+    format: "yu-ding-pezi-backup", version: 1, space: "yu-ding-pezi",
+    name: "スケジュール", exportedAt: now.toISOString(), data: data
+  };
+  var jobs = [
+    zipPart("backup.json", new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" })),
+    zipPart("スケジュール.md", new Blob([buildMarkdown(data)], { type: "text/markdown" }))
+  ];
+  if (data.appearance && data.appearance.photoFile && state.appearance.bgBlob){
+    jobs.push(zipPart(data.appearance.photoFile, state.appearance.bgBlob));
+  }
+  var parts = await Promise.all(jobs);
+  var blob = buildZipBlob(parts, now);
+  return {
+    file: new File([blob], backupFileName(now), { type: "application/zip" }),
+    counts: countsOf(data),
+    eventCount: data.events.length
+  };
+}
+function isTouchPrimary(){
+  return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
+function anchorDownload(file){
+  var url = URL.createObjectURL(file);
+  var a = document.createElement("a");
+  a.href = url; a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  return "attempted";
+}
+/* Returns "shared" | "saved" | "cancelled" | "attempted". */
+async function deliverZipFile(file){
+  var shareData = { files: [file], title: file.name };
+  if (isTouchPrimary() && navigator.share && navigator.canShare && navigator.canShare(shareData)){
+    try { await navigator.share(shareData); return "shared"; }
+    catch (e) {
+      if (e && e.name === "AbortError") return "cancelled";
+      return anchorDownload(file);
+    }
+  }
+  if (typeof window.showSaveFilePicker === "function"){
+    try {
+      var handle = await window.showSaveFilePicker({
+        suggestedName: file.name,
+        types: [{ description: "ZIPファイル", accept: { "application/zip": [".zip"] } }]
+      });
+      var writable = await handle.createWritable();
+      await writable.write(file);
+      await writable.close();
+      return "saved";
+    } catch (e) {
+      if (e && e.name === "AbortError") return "cancelled";
+      return anchorDownload(file);
+    }
+  }
+  return anchorDownload(file);
+}
+function corrupt(detail){ return new Error("バックアップファイルが壊れています(" + detail + ")"); }
+var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function isIntIn(v, min, max){ return Number.isInteger(v) && v >= min && v <= max; }
+function normalizeRecurrence(rule){
+  if (rule == null) return null;
+  if (typeof rule !== "object" || Array.isArray(rule)) throw corrupt("繰り返し");
+  if (["daily","weekly","monthly","yearly"].indexOf(rule.freq) < 0) throw corrupt("繰り返し");
+  if (!isIntIn(rule.interval, 1, 99)) throw corrupt("繰り返し");
+  var out = { freq: rule.freq, interval: rule.interval };
+  if (rule.byDay !== undefined){
+    if (!Array.isArray(rule.byDay) || rule.byDay.length > 7 ||
+        !rule.byDay.every(function(d){ return isIntIn(d, 0, 6); })) throw corrupt("繰り返し");
+    out.byDay = rule.byDay.slice();
+  }
+  if (rule.monthlyMode !== undefined){
+    if (rule.monthlyMode !== "date" && rule.monthlyMode !== "weekday") throw corrupt("繰り返し");
+    out.monthlyMode = rule.monthlyMode;
+  }
+  if (rule.monthOrdinal !== undefined){
+    if (!isIntIn(rule.monthOrdinal, -1, 5)) throw corrupt("繰り返し");
+    out.monthOrdinal = rule.monthOrdinal;
+  }
+  if (rule.monthWeekday !== undefined){
+    if (!isIntIn(rule.monthWeekday, 0, 6)) throw corrupt("繰り返し");
+    out.monthWeekday = rule.monthWeekday;
+  }
+  var end = rule.end;
+  if (!end || typeof end !== "object") throw corrupt("繰り返し");
+  if (end.type === "never") out.end = { type:"never" };
+  else if (end.type === "count"){
+    if (!isIntIn(end.count, 1, 1000)) throw corrupt("繰り返し");
+    out.end = { type:"count", count:end.count };
+  } else if (end.type === "until"){
+    if (!DATE_RE.test(end.date || "")) throw corrupt("繰り返し");
+    out.end = { type:"until", date:end.date };
+  } else throw corrupt("繰り返し");
+  return out;
+}
+function validateManifest(manifest){
+  if (!manifest || manifest.format !== "yu-ding-pezi-backup" || manifest.version !== 1 ||
+      manifest.space !== "yu-ding-pezi" || !manifest.data ||
+      !Array.isArray(manifest.data.events) || !Array.isArray(manifest.data.holidays) ||
+      !Array.isArray(manifest.data.dayOrders) || !Array.isArray(manifest.data.reminders)){
+    throw new Error("スケジュールのバックアップZIPではありません");
+  }
+  var data = manifest.data;
+  if (data.events.length > 20000 || data.holidays.length > 2000 ||
+      data.dayOrders.length > 5000 || data.reminders.length > 500) throw corrupt("件数");
+  var eventIds = new Set();
+  data.events = data.events.map(function(e){
+    if (!e || typeof e !== "object") throw corrupt("予定");
+    if (!Number.isInteger(e.id) || e.id <= 0) throw corrupt("予定");
+    if (eventIds.has(e.id)) throw corrupt("予定の重複");
+    eventIds.add(e.id);
+    if (e.googleId !== null && (typeof e.googleId !== "string" || e.googleId.length > 500)) throw corrupt("予定");
+    if (typeof e.recurringDerived !== "boolean") throw corrupt("予定");
+    if (!DATE_RE.test(e.date || "")) throw corrupt("日付");
+    if (e.endDate !== null && !DATE_RE.test(e.endDate || "")) throw corrupt("終了日");
+    if (e.time !== null && !/^\d{2}:\d{2}$/.test(e.time || "")) throw corrupt("時刻");
+    if (typeof e.title !== "string" || e.title.length < 1 || e.title.length > 5000) throw corrupt("タイトル");
+    if (CATEGORY_IDS.indexOf(e.category) < 0) throw corrupt("種別");
+    if (typeof e.memo !== "string" || e.memo.length > 50000) throw corrupt("メモ");
+    if (!Array.isArray(e.exdates) || e.exdates.length > 1000 ||
+        !e.exdates.every(function(d){ return DATE_RE.test(d || ""); })) throw corrupt("例外日");
+    var detached = null;
+    if (e.detachedFrom !== null){
+      var df = e.detachedFrom;
+      if (!df || typeof df !== "object" || !Number.isInteger(df.seriesId) || df.seriesId <= 0 ||
+          !DATE_RE.test(df.date || "")) throw corrupt("切り離し");
+      detached = { seriesId: df.seriesId, date: df.date };
+    }
+    if (e.createdAt !== null && (typeof e.createdAt !== "number" || !Number.isFinite(e.createdAt))) throw corrupt("作成日時");
+    return {
+      id: e.id, googleId: e.googleId, recurringDerived: e.recurringDerived,
+      date: e.date, endDate: e.endDate, time: e.time, title: e.title,
+      category: e.category, memo: e.memo,
+      recurrence: normalizeRecurrence(e.recurrence),
+      exdates: e.exdates.slice(), detachedFrom: detached, createdAt: e.createdAt
+    };
+  });
+  var holidayDates = new Set();
+  data.holidays = data.holidays.map(function(h){
+    if (!h || !DATE_RE.test(h.date || "")) throw corrupt("祝日");
+    if (holidayDates.has(h.date)) throw corrupt("祝日の重複");
+    holidayDates.add(h.date);
+    if (typeof h.name !== "string" || h.name.length < 1 || h.name.length > 200) throw corrupt("祝日名");
+    return { date:h.date, name:h.name };
+  });
+  var orderDates = new Set();
+  data.dayOrders = data.dayOrders.map(function(o){
+    if (!o || !DATE_RE.test(o.date || "")) throw corrupt("並び順");
+    if (orderDates.has(o.date)) throw corrupt("並び順の重複");
+    orderDates.add(o.date);
+    if (!Array.isArray(o.keys) || o.keys.length > 500 ||
+        !o.keys.every(function(k){ return /^\d+@\d{4}-\d{2}-\d{2}$/.test(k || ""); })) throw corrupt("並び順");
+    return { date:o.date, keys:o.keys.slice() };
+  });
+  data.reminders = data.reminders.map(function(r){
+    if (!r || typeof r !== "object") throw corrupt("リマインダー");
+    if (typeof r.groupTitle !== "string" || r.groupTitle.length < 1 || r.groupTitle.length > 200) throw corrupt("リマインダー");
+    if (typeof r.timeLabel !== "string" || r.timeLabel.length < 1 || r.timeLabel.length > 100) throw corrupt("リマインダー");
+    if (typeof r.name !== "string" || r.name.length < 1 || r.name.length > 500) throw corrupt("リマインダー");
+    if (typeof r.desc !== "string" || r.desc.length > 2000) throw corrupt("リマインダー");
+    if (typeof r.enabled !== "boolean") throw corrupt("リマインダー");
+    return { groupTitle:r.groupTitle, timeLabel:r.timeLabel, name:r.name, desc:r.desc, enabled:r.enabled };
+  });
+  var ap = data.appearance;
+  if (ap != null){
+    if (typeof ap !== "object" || Array.isArray(ap)) throw corrupt("見た目");
+    if (["default","color","photo"].indexOf(ap.backgroundKind) < 0) throw corrupt("見た目");
+    if (ap.backgroundColor !== null && !/^#[0-9a-fA-F]{6}$/.test(ap.backgroundColor || "")) throw corrupt("見た目");
+    var font = ap.font === "kaku" ? "default" : ap.font;
+    if (!FONT_OPTIONS.some(function(f){ return f.id === font; })) throw corrupt("見た目");
+    if (!isIntIn(ap.photoOverlay, 0, 80)) throw corrupt("見た目");
+    var colorMode = ap.colorMode === undefined ? "system" : ap.colorMode;
+    if (["system","light","dark"].indexOf(colorMode) < 0) throw corrupt("見た目");
+    if (ap.photoFile !== null && (typeof ap.photoFile !== "string" || ap.photoFile.length > 100)) throw corrupt("背景写真");
+    data.appearance = {
+      backgroundKind: ap.backgroundKind, backgroundColor: ap.backgroundColor,
+      font: font, photoOverlay: ap.photoOverlay, colorMode: colorMode, photoFile: ap.photoFile
+    };
+  } else {
+    data.appearance = null;
+  }
+  return data;
+}
+function canonicalRecurrence(rule){
+  if (!rule) return null;
+  var out = { freq:rule.freq, interval:rule.interval };
+  if (rule.byDay !== undefined) out.byDay = rule.byDay.slice().sort(function(a,b){ return a-b; });
+  if (rule.monthlyMode !== undefined) out.monthlyMode = rule.monthlyMode;
+  if (rule.monthOrdinal !== undefined) out.monthOrdinal = rule.monthOrdinal;
+  if (rule.monthWeekday !== undefined) out.monthWeekday = rule.monthWeekday;
+  out.end = rule.end.type === "count" ? { type:"count", count:rule.end.count }
+    : rule.end.type === "until" ? { type:"until", date:rule.end.date }
+    : { type:"never" };
+  return out;
+}
+function eventFingerprint(e){
+  return JSON.stringify([
+    e.date, e.endDate != null ? e.endDate : null, e.time != null ? e.time : null,
+    e.title, e.category, e.memo || "",
+    canonicalRecurrence(e.recurrence),
+    (e.exdates || []).slice().sort(),
+    !!e.recurringDerived
+  ]);
+}
+function reminderFingerprint(r){
+  return [r.groupTitle, r.timeLabel, r.name, r.desc || "", String(!!r.enabled)].join("\u0000");
+}
+function analyzeMerge(backup){
+  var existingByFingerprint = new Map();
+  state.events.forEach(function(e){
+    var fp = eventFingerprint(e);
+    var queue = existingByFingerprint.get(fp);
+    if (queue) queue.push(e.id); else existingByFingerprint.set(fp, [e.id]);
+  });
+  var eventsToAdd = [];
+  var idMap = new Map();
+  backup.events.forEach(function(e){
+    var queue = existingByFingerprint.get(eventFingerprint(e));
+    var existingId = queue && queue.length > 0 ? queue.shift() : undefined;
+    if (existingId !== undefined) idMap.set(e.id, existingId);
+    else eventsToAdd.push(e);
+  });
+  var currentHolidayDates = new Set(state.holidays.map(function(h){ return h.date; }));
+  var holidaysToAdd = backup.holidays.filter(function(h){ return !currentHolidayDates.has(h.date); });
+  var backupEventIds = new Set(backup.events.map(function(e){ return e.id; }));
+  var currentOrderDates = new Set(state.dayOrders.map(function(o){ return o.date; }));
+  var dayOrdersToAdd = backup.dayOrders.filter(function(o){
+    return !currentOrderDates.has(o.date) &&
+      o.keys.some(function(key){ return backupEventIds.has(Number(key.split("@")[0])); });
+  });
+  var currentReminders = new Map();
+  state.reminders.forEach(function(r){
+    var fp = reminderFingerprint(r);
+    currentReminders.set(fp, (currentReminders.get(fp) || 0) + 1);
+  });
+  var remindersToAdd = [];
+  backup.reminders.forEach(function(r){
+    var fp = reminderFingerprint(r);
+    var count = currentReminders.get(fp) || 0;
+    if (count > 0) currentReminders.set(fp, count - 1);
+    else remindersToAdd.push(r);
+  });
+  return {
+    eventsToAdd: eventsToAdd, idMap: idMap,
+    holidaysToAdd: holidaysToAdd, dayOrdersToAdd: dayOrdersToAdd,
+    remindersToAdd: remindersToAdd
+  };
+}
+async function runRestore(sheet){
+  var data = sheet.manifest.data;
+  if (sheet.mode === "overwrite" && data.appearance && data.appearance.photoFile && !sheet.appearancePhoto){
+    throw corrupt("背景写真がありません");
+  }
+  var result;
+  if (sheet.mode === "overwrite"){
+    var backupIds = new Set(data.events.map(function(e){ return e.id; }));
+    var newEvents = data.events.map(function(e){
+      var row = backupEventOf(e);
+      if (row.detachedFrom && !backupIds.has(row.detachedFrom.seriesId)) row.detachedFrom = null;
+      return row;
+    });
+    var newHolidays = data.holidays.map(function(h){ return { date:h.date, name:h.name }; });
+    var newDayOrders = [];
+    data.dayOrders.forEach(function(o){
+      var keys = o.keys.filter(function(key){ return backupIds.has(Number(key.split("@")[0])); });
+      if (keys.length > 0) newDayOrders.push({ date:o.date, keys:keys });
+    });
+    var newReminders = data.reminders.map(function(r, i){
+      return { id:i + 1, groupTitle:r.groupTitle, timeLabel:r.timeLabel, name:r.name, desc:r.desc, enabled:r.enabled };
+    });
+    var newAppearance = state.appearance;
+    var newAppearanceSet = state.appearanceSet;
+    if (data.appearance){
+      newAppearance = {
+        backgroundKind: data.appearance.backgroundKind,
+        backgroundColor: data.appearance.backgroundColor,
+        font: data.appearance.font,
+        photoOverlay: data.appearance.photoOverlay,
+        colorMode: data.appearance.colorMode || "system",
+        bgBlob: sheet.appearancePhoto || null
+      };
+      newAppearanceSet = true;
+    }
+    var newNextEventId = newEvents.reduce(function(m, e){ return Math.max(m, e.id); }, 0) + 1;
+    await tx(["events","holidays","dayOrders","reminders","kv"], "readwrite", function(s){
+      var jobs = [
+        reqP(s.events.clear()), reqP(s.holidays.clear()),
+        reqP(s.dayOrders.clear()), reqP(s.reminders.clear())
+      ];
+      newEvents.forEach(function(e){ jobs.push(reqP(s.events.put(e))); });
+      newHolidays.forEach(function(h){ jobs.push(reqP(s.holidays.put(h))); });
+      newDayOrders.forEach(function(o){ jobs.push(reqP(s.dayOrders.put(o))); });
+      newReminders.forEach(function(r){ jobs.push(reqP(s.reminders.put(r))); });
+      jobs.push(reqP(s.kv.put({ key:"nextEventId", value:newNextEventId })));
+      jobs.push(reqP(s.kv.put({ key:"holidaysSeeded", value:true })));
+      if (data.appearance){
+        jobs.push(reqP(s.kv.put({
+          key:"appearance",
+          value: Object.assign({}, newAppearance, { isSet:true })
+        })));
+      }
+      return Promise.all(jobs);
+    });
+    state.events = newEvents;
+    state.holidays = newHolidays;
+    state.dayOrders = newDayOrders;
+    state.reminders = newReminders;
+    state.appearance = newAppearance;
+    state.appearanceSet = newAppearanceSet;
+    state.nextEventId = newNextEventId;
+    result = {
+      addedEvents: newEvents.length, addedHolidays: newHolidays.length,
+      addedDayOrders: newDayOrders.length, addedReminders: newReminders.length,
+      totalEvents: newEvents.length, totalHolidays: newHolidays.length,
+      totalReminders: newReminders.length
+    };
+  } else {
+    var merge = analyzeMerge(data);
+    var usedIds = new Set(state.events.map(function(e){ return e.id; }));
+    var nextId = Math.max.apply(null, Array.from(usedIds).concat([0])) + 1;
+    merge.eventsToAdd.forEach(function(e){
+      var id = e.id;
+      if (usedIds.has(id)){
+        while (usedIds.has(nextId)) nextId += 1;
+        id = nextId;
+        nextId += 1;
+      }
+      usedIds.add(id);
+      merge.idMap.set(e.id, id);
+    });
+    var addedEvents = merge.eventsToAdd.map(function(e){
+      var row = backupEventOf(e);
+      row.id = merge.idMap.get(e.id);
+      var seriesId = e.detachedFrom ? merge.idMap.get(e.detachedFrom.seriesId) : undefined;
+      row.detachedFrom = e.detachedFrom && seriesId !== undefined
+        ? { seriesId: seriesId, date: e.detachedFrom.date } : null;
+      return row;
+    });
+    var addedHolidays = merge.holidaysToAdd.map(function(h){ return { date:h.date, name:h.name }; });
+    var addedDayOrders = [];
+    merge.dayOrdersToAdd.forEach(function(o){
+      var keys = [];
+      o.keys.forEach(function(key){
+        var parts = key.split("@");
+        var mapped = merge.idMap.get(Number(parts[0]));
+        if (mapped === undefined) return;
+        var remapped = mapped + "@" + parts[1];
+        if (keys.indexOf(remapped) < 0) keys.push(remapped);
+      });
+      if (keys.length > 0) addedDayOrders.push({ date:o.date, keys:keys });
+    });
+    var nextReminderId = state.reminders.reduce(function(m, r){ return Math.max(m, r.id); }, 0) + 1;
+    var addedReminders = merge.remindersToAdd.map(function(r){
+      return {
+        id: nextReminderId++, groupTitle:r.groupTitle, timeLabel:r.timeLabel,
+        name:r.name, desc:r.desc, enabled:r.enabled
+      };
+    });
+    var mergedNextEventId = Math.max(
+      state.nextEventId,
+      addedEvents.reduce(function(m, e){ return Math.max(m, e.id); }, 0) + 1
+    );
+    await tx(["events","holidays","dayOrders","reminders","kv"], "readwrite", function(s){
+      var jobs = [];
+      addedEvents.forEach(function(e){ jobs.push(reqP(s.events.put(e))); });
+      addedHolidays.forEach(function(h){ jobs.push(reqP(s.holidays.put(h))); });
+      addedDayOrders.forEach(function(o){ jobs.push(reqP(s.dayOrders.put(o))); });
+      addedReminders.forEach(function(r){ jobs.push(reqP(s.reminders.put(r))); });
+      jobs.push(reqP(s.kv.put({ key:"nextEventId", value:mergedNextEventId })));
+      jobs.push(reqP(s.kv.put({ key:"holidaysSeeded", value:true })));
+      return Promise.all(jobs);
+    });
+    state.events = state.events.concat(addedEvents);
+    state.holidays = state.holidays.concat(addedHolidays);
+    state.dayOrders = state.dayOrders.concat(addedDayOrders);
+    state.reminders = state.reminders.concat(addedReminders);
+    state.nextEventId = mergedNextEventId;
+    result = {
+      addedEvents: addedEvents.length, addedHolidays: addedHolidays.length,
+      addedDayOrders: addedDayOrders.length, addedReminders: addedReminders.length,
+      totalEvents: state.events.length, totalHolidays: state.holidays.length,
+      totalReminders: state.reminders.length
+    };
+  }
+  ui.editor = null;
+  ui.reminderEditor = null;
+  return result;
+}
+async function pickRestoreFile(file){
+  ui.backupSheet = { kind: "loading", title: "復元", message: "ZIPファイルを読み取っています…" };
+  render();
+  try {
+    var zip = await openZip(file);
+    var manifestName = null;
+    zip.entries.forEach(function(entry, name){
+      if (manifestName === null && (name === "backup.json" || name.endsWith("/backup.json"))){
+        manifestName = name;
+      }
+    });
+    if (!manifestName){
+      throw new Error("スケジュールのバックアップZIPではありません(backup.jsonがありません)");
+    }
+    var manifestText = await (await zip.extract(zip.entries.get(manifestName))).text();
+    var manifest;
+    try { manifest = JSON.parse(manifestText); }
+    catch (e) { throw new Error("スケジュールのバックアップZIPではありません"); }
+    var data = validateManifest(manifest);
+    var appearancePhoto = null;
+    var photoFile = data.appearance ? data.appearance.photoFile : null;
+    if (photoFile){
+      var photoEntry = zip.entries.get(photoFile) || null;
+      if (!photoEntry){
+        zip.entries.forEach(function(entry, name){
+          if (!photoEntry && name.endsWith("/" + photoFile)) photoEntry = entry;
+        });
+      }
+      if (!photoEntry) throw corrupt("背景写真がありません");
+      var blob = await zip.extract(photoEntry);
+      var type = photoFile.endsWith(".png") ? "image/png"
+        : photoFile.endsWith(".webp") ? "image/webp" : "image/jpeg";
+      appearancePhoto = new Blob([blob], { type: type });
+    }
+    var merge = analyzeMerge(data);
+    ui.backupSheet = {
+      kind: "restore-confirm", title: "復元", manifest: manifest, mode: "merge",
+      appearancePhoto: appearancePhoto,
+      current: countsOf({
+        events: state.events, holidays: state.holidays,
+        dayOrders: state.dayOrders, reminders: state.reminders
+      }),
+      backup: countsOf(data),
+      mergeAdd: {
+        events: merge.eventsToAdd.length,
+        holidays: merge.holidaysToAdd.length,
+        dayOrders: merge.dayOrdersToAdd.length,
+        reminders: merge.remindersToAdd.length
+      }
+    };
+  } catch (e) {
+    ui.backupSheet = {
+      kind: "error", title: "復元",
+      message: e && e.message ? e.message : "復元できませんでした"
+    };
+  }
+  render();
+}
+
+/* ---------- overlays ---------- */
+function appearanceHtml(){
+  var ap = state.appearance;
+  var kind = ap.backgroundKind;
+  var selectedColor = kind === "color" ? ap.backgroundColor : null;
+  var modes = [{ id:"light", label:"明るい" }, { id:"dark", label:"ダーク" }, { id:"system", label:"システム" }];
+  return '<div class="overlay" id="appear-overlay" role="dialog" aria-label="見た目"><div class="sheet appear-sheet">' +
+    '<div class="sheet-head"><h2>見た目</h2><button type="button" class="close" id="appear-close" aria-label="閉じる">×</button></div>' +
+    '<p class="note">このアプリだけに効きます。選ぶとすぐ変わります。</p>' +
+    "<h3>カラー</h3>" + '<div class="mode-grid">' +
+      modes.map(function(m){
+        return '<button type="button" data-mode="' + m.id + '" aria-pressed="' + (ap.colorMode === m.id) + '" class="' + (ap.colorMode === m.id ? "active" : "") + '">' + m.label + "</button>";
+      }).join("") + "</div>" +
+    "<h3>背景色</h3>" + '<div class="swatch-grid">' +
+      '<button type="button" class="swatch' + (kind === "default" ? " active" : "") + '" id="bg-default" aria-pressed="' + (kind === "default") + '">' +
+        '<span class="dot" style="background:linear-gradient(135deg,#f4f6f7 50%,#141d24 50%)"></span><span>デフォルト</span></button>' +
+      COLOR_PRESETS.map(function(p){
+        return '<button type="button" class="swatch' + (selectedColor === p.value ? " active" : "") + '" data-bg-color="' + p.value + '" aria-pressed="' + (selectedColor === p.value) + '" aria-label="背景色 ' + p.label + '">' +
+          '<span class="dot" style="background:' + p.value + '"></span><span>' + p.label + "</span></button>";
+      }).join("") +
+      '<label class="swatch"><span class="dot" style="background:conic-gradient(#e57373,#ffb74d,#fff176,#81c784,#64b5f6,#ba68c8,#e57373)"></span><span>自由に選ぶ</span>' +
+        '<input type="color" id="bg-color-free" class="sr-only" aria-label="背景色を自由に選ぶ" value="' + esc(ap.backgroundColor || "#5b7e91") + '"></label>' +
+    "</div>" +
+    "<h3>背景写真</h3>" + '<div class="bgphoto-row">' +
+      (ap.bgBlob
+        ? '<img class="bgphoto-thumb" alt="今の背景写真" src="' + blobUrl("bg", ap.bgBlob) + '"' + (kind === "photo" ? ' style="box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent-strong)"' : "") + ">"
+        : '<span class="bgphoto-empty">' + icon("image", 22) + "</span>") +
+      '<div class="bgphoto-btns">' +
+        '<button type="button" class="btn primary" id="bg-photo-pick"' + (appearUi.busy ? " disabled" : "") + ">" + (appearUi.busy ? "写真を保存中…" : ap.bgBlob ? "写真を変える" : "写真を選ぶ") + "</button>" +
+        (ap.bgBlob && kind !== "photo" ? '<button type="button" class="btn quiet" id="bg-photo-use">この写真を使う</button>' : "") +
+        (ap.bgBlob && !appearUi.confirmDeletePhoto ? '<button type="button" class="link-danger" id="bg-photo-delete"' + (appearUi.busy ? " disabled" : "") + ">写真を削除</button>" : "") +
+      "</div></div>" +
+    (ap.bgBlob && appearUi.confirmDeletePhoto
+      ? '<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700">この写真を削除しますか?</span>' +
+        '<button type="button" class="btn quiet" id="bg-photo-del-cancel">やめる</button>' +
+        '<button type="button" class="btn primary" id="bg-photo-del-ok"' + (appearUi.busy ? " disabled" : "") + ">削除する</button></div>"
+      : "") +
+    '<input type="file" id="bg-photo-file" class="sr-only" accept="image/*" aria-label="背景写真を選ぶ">' +
+    (kind === "photo"
+      ? '<div class="overlay-slider"><label for="photo-overlay">写真の暗さ(' + ap.photoOverlay + '%)</label>' +
+        '<input type="range" id="photo-overlay" min="0" max="80" step="5" value="' + ap.photoOverlay + '"></div>'
+      : "") +
+    "<h3>フォント</h3>" + '<div class="font-list">' +
+      FONT_OPTIONS.map(function(f){
+        return '<button type="button" class="font-row' + (ap.font === f.id ? " active" : "") + '" data-font="' + f.id + '" aria-pressed="' + (ap.font === f.id) + '" aria-label="フォント ' + esc(f.label) + '" style="font-family:' + esc(f.stack) + '">' +
+          '<span class="f-label" style="font-family:' + esc(f.stack) + '">' + esc(f.label) + "</span>" +
+          '<span class="f-sample" style="font-family:' + esc(f.stack) + '">あいうえお スケジュール 2026/12/16</span></button>';
+      }).join("") + "</div>" +
+    (appearUi.error ? '<p class="form-error" role="alert">' + esc(appearUi.error) + "</p>" : "") +
+    '<div class="appear-foot"><button type="button" class="btn quiet" id="appear-reset">元の見た目に戻す</button>' +
+    '<button type="button" class="btn primary" id="appear-done">閉じる</button></div>' +
+    "</div></div>";
+}
+function backupSheetHtml(){
+  var sheet = ui.backupSheet;
+  if (!sheet) return "";
+  var inner = "";
+  if (sheet.kind === "loading"){
+    inner = '<p class="body" style="color:var(--dim)">' + esc(sheet.message) + "</p>";
+  } else if (sheet.kind === "backup-confirm"){
+    inner = '<p class="body">' + countsText(sheet.counts) + "と見た目の設定" +
+      (state.appearance.bgBlob && state.appearanceSet ? "(背景写真も含みます)" : "") +
+      "を、1つのZIPファイルにまとめます。</p>" +
+      '<div class="btn-row"><button type="button" class="btn quiet" data-sheet-close>やめる</button>' +
+      '<button type="button" class="btn primary" id="backup-make">バックアップを作る</button></div>';
+  } else if (sheet.kind === "backup-ready"){
+    inner = '<p class="body">予定' + sheet.eventCount + "件のバックアップができました(" +
+      formatBytes(sheet.file.size) + ")。保存先を選んでください。</p>" +
+      (sheet.note ? '<p class="bold-note">' + esc(sheet.note) + "</p>" : "") +
+      (sheet.downloadNote ? '<p class="note">' + esc(sheet.downloadNote) + "</p>" : "") +
+      '<div class="btn-row"><button type="button" class="btn quiet" data-sheet-close>' + (sheet.downloadUrl ? "閉じる" : "やめる") + "</button>" +
+      (sheet.downloadUrl
+        ? '<a class="btn primary" href="' + sheet.downloadUrl + '" download="' + esc(sheet.file.name) + '" target="_blank" rel="noopener">保存する</a>'
+        : '<button type="button" class="btn primary" id="backup-save"' + (sheet.saving ? " disabled" : "") + ">" + (sheet.saving ? "保存しています…" : "保存する") + "</button>") +
+      "</div>";
+  } else if (sheet.kind === "restore-confirm"){
+    var hasAppearance = !!sheet.manifest.data.appearance;
+    inner = '<p class="body">' + formatDateTime(sheet.manifest.exportedAt) + "のバックアップ(" +
+      countsText(sheet.backup) + ")です。今のスケジュールは予定" + sheet.current.events + "件です。</p>" +
+      '<div style="margin-top:16px">' +
+      '<label class="restore-opt"><input type="radio" name="restore-mode" value="merge"' + (sheet.mode === "merge" ? " checked" : "") + ">" +
+        '<span><span class="r-title">足りない分だけ追加</span>' +
+        '<span class="r-sub">今ある予定はそのまま、' + countsText(sheet.mergeAdd) + "を追加します" +
+        (hasAppearance ? "(見た目は今のままです)" : "") + "</span></span></label>" +
+      '<label class="restore-opt"><input type="radio" name="restore-mode" value="overwrite"' + (sheet.mode === "overwrite" ? " checked" : "") + ">" +
+        '<span><span class="r-title">上書きして復元</span>' +
+        '<span class="r-sub">今の予定を全部消して、バックアップの内容に置き換えます' +
+        (hasAppearance ? "(見た目もバックアップのものに戻ります)" : "") + "</span></span></label>" +
+      "</div>" +
+      '<div class="btn-row"><button type="button" class="btn quiet" data-sheet-close>やめる</button>' +
+      '<button type="button" class="btn primary" id="restore-run">復元する</button></div>';
+  } else if (sheet.kind === "done"){
+    inner = '<p class="body">' + esc(sheet.message) + "</p>" +
+      '<div class="btn-row"><button type="button" class="btn primary" data-sheet-close>閉じる</button></div>';
+  } else if (sheet.kind === "error"){
+    inner = '<p class="body" role="alert" style="font-weight:700;color:var(--danger)">' + esc(sheet.message) + "</p>" +
+      '<div class="btn-row"><button type="button" class="btn primary" data-sheet-close>閉じる</button></div>';
+  }
+  var closable = sheet.kind !== "loading";
+  return '<div class="overlay" id="backup-overlay" role="dialog" aria-label="' + esc(sheet.title) + '"><div class="sheet">' +
+    '<div class="sheet-head"><h2>' + esc(sheet.title) + "</h2>" +
+    (closable ? '<button type="button" class="close" data-sheet-close aria-label="閉じる">×</button>' : "") +
+    "</div>" + inner + "</div></div>";
+}
+function overlaysHtml(){
+  var html = "";
+  if (ui.appearanceOpen) html += appearanceHtml();
+  if (ui.backupSheet) html += backupSheetHtml();
+  return html;
+}
+
+/* ---------- render ---------- */
+var TABS = [
+  { id: "schedule", label: "スケジュール" },
+  { id: "reminders", label: "リマインダー" }
+];
+function render(){
+  applyAppearance();
+  var prevSheet = document.querySelector(".overlay .sheet");
+  var sheetScrollTop = prevSheet ? prevSheet.scrollTop : null;
+  var panel;
+  if (!state.loaded){
+    panel = '<p class="loading">読み込み中…</p>';
+  } else if (state.loadError){
+    panel = '<div class="float-card error-card"><p>予定を読み込めませんでした。もう一度開いてみてください。</p>' +
+      '<button type="button" class="primary-btn float-btn" id="reload-btn">もう一度読み込む</button></div>';
+  } else if (ui.tab === "schedule"){
+    panel = scheduleTabHtml();
+  } else {
+    panel = remindersTabHtml();
+  }
+  var gear = '<div class="gear-wrap">' +
+    (ui.menuOpen
+      ? '<div class="menu" role="menu" aria-label="設定">' +
+        '<button type="button" role="menuitem" id="menu-appearance"><span class="m-icon">' + icon("palette", 19) + '</span><span><span class="m-title">見た目</span><span class="m-sub">背景色・背景写真・フォント</span></span></button>' +
+        '<button type="button" role="menuitem" id="menu-backup"><span class="m-icon">' + icon("archive", 19) + '</span><span><span class="m-title">バックアップ</span><span class="m-sub">予定を全部ZIPで保存</span></span></button>' +
+        '<button type="button" role="menuitem" id="menu-restore"><span class="m-icon">' + icon("history", 19) + '</span><span><span class="m-title">復元</span><span class="m-sub">ZIPファイルから戻す</span></span></button>' +
+        "</div>"
+      : "") +
+    '<button type="button" class="gear-btn' + (ui.menuOpen ? " open" : "") + '" id="gear-btn" aria-label="設定メニュー" aria-haspopup="menu" aria-expanded="' + ui.menuOpen + '">' + icon("gear", 19) + "</button></div>";
+  $app.innerHTML =
+    '<div class="page">' + bgPhotoHtml() +
+    '<main class="wrap">' +
+      '<div class="tabbar' + (hasPhotoBg() ? " has-photo" : "") + '"><div class="tab-row">' +
+        '<div class="tabs" role="tablist" aria-label="表示切替">' +
+          TABS.map(function(t){
+            return '<button type="button" class="tab float-pill' + (ui.tab === t.id ? " active" : "") + '" role="tab" id="tab-' + t.id + '" data-tab="' + t.id + '" aria-selected="' + (ui.tab === t.id) + '">' + t.label + "</button>";
+          }).join("") +
+        "</div>" + gear +
+      "</div></div>" +
+      panel +
+    "</main>" +
+    '<input type="file" id="restore-file" class="sr-only" accept=".zip,application/zip" aria-label="復元するZIPファイルを選ぶ">' +
+    (ui.menuOpen ? '<button type="button" class="menu-backdrop" id="menu-backdrop" aria-label="メニューを閉じる"></button>' : "") +
+    "</div>" + overlaysHtml();
+  bind();
+  if (sheetScrollTop != null){
+    var nextSheet = document.querySelector(".overlay .sheet");
+    if (nextSheet) nextSheet.scrollTop = sheetScrollTop;
+  }
+  if (ui.restoreScroll != null){
+    window.scrollTo(0, ui.restoreScroll);
+    ui.restoreScroll = null;
+  }
+  if (ui.pickerJustOpened){
+    ui.pickerJustOpened = false;
+    ui.yearScrollTop = null;
+    var yearEl = document.querySelector('[data-picker-year="' + ui.viewY + '"]');
+    if (yearEl) yearEl.scrollIntoView({ block: "center" });
+  } else if (ui.pickerOpen && ui.yearScrollTop != null){
+    var yearScroller = document.getElementById("year-scroll");
+    if (yearScroller) yearScroller.scrollTop = ui.yearScrollTop;
+  }
+  if (ui.scrollEditor){
+    ui.scrollEditor = false;
+    var editorEl = document.getElementById("event-editor") || document.getElementById("reminder-editor");
+    if (editorEl) editorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  if (ui.scrollDayDetail){
+    ui.scrollDayDetail = false;
+    var detailEl = document.getElementById("day-detail");
+    if (detailEl) detailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+function selectTab(next){
+  if (next === ui.tab) return;
+  ui.scrollTops[ui.tab] = window.scrollY;
+  ui.tab = next;
+  ui.menuOpen = false;
+  ui.restoreScroll = ui.scrollTops[next] || 0;
+  render();
+}
+
+/* ---------- calendar gestures ---------- */
+var lastSwipeAt = 0;
+var suppressCellClick = false;
+function justSwiped(){ return Date.now() - lastSwipeAt < 400; }
+function moveMonth(delta){
+  var d = new Date(ui.viewY, ui.viewM + delta, 1);
+  ui.viewY = d.getFullYear();
+  ui.viewM = d.getMonth();
+  ui.selected = anchorForMonth(ui.viewY, ui.viewM);
+  ui.dayOpen = null;
+  render();
+}
+function bindCalendar(){
+  var head = document.getElementById("cal-head");
+  var area = document.getElementById("cal-area");
+  if (!head || !area) return;
+  var swipeStart = null;
+  var longPressTimer = null;
+  var longPressStart = null;
+  var longPressFiredId = null;
+  function cancelLongPress(){
+    if (longPressTimer !== null){ clearTimeout(longPressTimer); longPressTimer = null; }
+    longPressStart = null;
+    $app.querySelectorAll(".cal-cell.pressing").forEach(function(el){ el.classList.remove("pressing"); });
+  }
+  function onPointerDown(e){
+    if (longPressFiredId === null) suppressCellClick = false;
+    swipeStart = { id:e.pointerId, x:e.clientX, y:e.clientY };
+  }
+  function onPointerUp(e){
+    var start = swipeStart;
+    swipeStart = null;
+    if (longPressFiredId === e.pointerId) return;
+    if (!start || start.id !== e.pointerId) return;
+    var dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      lastSwipeAt = Date.now();
+      moveMonth(dx < 0 ? 1 : -1);
+    }
+  }
+  [head, area].forEach(function(el){
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", function(){ swipeStart = null; });
+  });
+  area.querySelectorAll("[data-cell-date]").forEach(function(cell){
+    var key = cell.dataset.cellDate;
+    cell.addEventListener("pointerdown", function(e){
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      cancelLongPress();
+      longPressStart = { id:e.pointerId, x:e.clientX, y:e.clientY, key:key };
+      cell.classList.add("pressing");
+      longPressTimer = setTimeout(function(){
+        longPressTimer = null;
+        var start = longPressStart;
+        if (!start || start.key !== key) return;
+        longPressStart = null;
+        longPressFiredId = start.id;
+        suppressCellClick = true;
+        cell.classList.remove("pressing");
+        var release = function(){
+          setTimeout(function(){
+            longPressFiredId = null;
+            suppressCellClick = false;
+          }, 400);
+        };
+        window.addEventListener("pointerup", release, { once:true });
+        window.addEventListener("pointercancel", release, { once:true });
+        ui.selected = key;
+        openNewEditor(key);
+      }, 500);
+    });
+    cell.addEventListener("pointermove", function(e){
+      var start = longPressStart;
+      if (!start || start.id !== e.pointerId) return;
+      if (Math.abs(e.clientX - start.x) > 10 || Math.abs(e.clientY - start.y) > 10){
+        cancelLongPress();
+      }
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(type){
+      cell.addEventListener(type, function(e){
+        if (longPressStart && longPressStart.id === e.pointerId) cancelLongPress();
+      });
+    });
+    cell.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    cell.addEventListener("click", function(){
+      if (suppressCellClick){ suppressCellClick = false; return; }
+      if (justSwiped()) return;
+      ui.selected = key;
+      ui.dayOpen = ui.dayOpen === key ? null : key;
+      if (ui.dayOpen) ui.scrollDayDetail = true;
+      render();
+    });
+  });
+  document.getElementById("cal-prev").addEventListener("click", function(){
+    if (!justSwiped()) moveMonth(-1);
+  });
+  document.getElementById("cal-next").addEventListener("click", function(){
+    if (!justSwiped()) moveMonth(1);
+  });
+  document.getElementById("cal-today").addEventListener("click", function(){
+    if (justSwiped()) return;
+    var t = new Date();
+    ui.viewY = t.getFullYear();
+    ui.viewM = t.getMonth();
+    ui.selected = todayKey();
+    ui.dayOpen = null;
+    ui.pickerOpen = false;
+    render();
+  });
+  document.getElementById("cal-ym").addEventListener("click", function(){
+    if (justSwiped()) return;
+    if (!ui.pickerOpen){
+      ui.pickerYear = ui.viewY;
+      ui.yearStart = ui.viewY - 10;
+      ui.pickerJustOpened = true;
+    }
+    ui.pickerOpen = !ui.pickerOpen;
+    render();
+  });
+  document.getElementById("cal-register").addEventListener("click", function(){
+    openNewEditor(ui.selected);
+  });
+  function keepYearScroll(){
+    var scroller = document.getElementById("year-scroll");
+    ui.yearScrollTop = scroller ? scroller.scrollTop : null;
+  }
+  var yearsPrev = document.getElementById("picker-years-prev");
+  if (yearsPrev) yearsPrev.addEventListener("click", function(){ keepYearScroll(); ui.yearStart -= 20; render(); });
+  var yearsNext = document.getElementById("picker-years-next");
+  if (yearsNext) yearsNext.addEventListener("click", function(){ keepYearScroll(); ui.yearStart += 20; render(); });
+  $app.querySelectorAll("[data-picker-year]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      keepYearScroll();
+      ui.pickerYear = Number(btn.dataset.pickerYear);
+      render();
+    });
+  });
+  $app.querySelectorAll("[data-picker-month]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      ui.viewY = ui.pickerYear;
+      ui.viewM = Number(btn.dataset.pickerMonth);
+      ui.selected = anchorForMonth(ui.viewY, ui.viewM);
+      ui.dayOpen = null;
+      ui.pickerOpen = false;
+      render();
+    });
+  });
+  var pickerClose = document.getElementById("picker-close");
+  if (pickerClose) pickerClose.addEventListener("click", function(){ ui.pickerOpen = false; render(); });
+  var dayClose = document.getElementById("day-close");
+  if (dayClose) dayClose.addEventListener("click", function(){ ui.dayOpen = null; render(); });
+  var dayAdd = document.getElementById("day-add");
+  if (dayAdd) dayAdd.addEventListener("click", function(){ openNewEditor(ui.selected); });
+}
+
+/* ---------- day list drag reorder ---------- */
+function blockTouchMove(e){ e.preventDefault(); }
+function bindDayList(listEl){
+  var date = listEl.dataset.dayList;
+  var pressTimer = null;
+  var pending = null;
+  var drag = null;
+  var suppressClickUntil = 0;
+  function clearTimer(){ if (pressTimer != null){ clearTimeout(pressTimer); pressTimer = null; } }
+  function cancelPress(){ clearTimer(); pending = null; }
+  function rows(){ return Array.from(listEl.querySelectorAll("[data-entry-key]")); }
+  function startDrag(key, index, pointerId, startY){
+    var rowEls = rows();
+    drag = {
+      key:key, startY:startY, startIndex:index, targetIndex:index,
+      heights: rowEls.map(function(el){ return el.offsetHeight; }),
+      keys: rowEls.map(function(el){ return el.dataset.entryKey; }),
+      rowEls: rowEls
+    };
+    var el = rowEls[index];
+    el.classList.add("dragging");
+    try { el.setPointerCapture(pointerId); } catch (e) {}
+    document.addEventListener("touchmove", blockTouchMove, { passive:false });
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+  }
+  function paintDrag(dy){
+    var heights = drag.heights, startIndex = drag.startIndex;
+    var draggedH = (heights[startIndex] || 0) + 10;
+    var before = 0;
+    for (var i = 0; i < startIndex; i++) before += (heights[i] || 0) + 10;
+    var center = before + dy + (heights[startIndex] || 0) / 2;
+    var acc = 0, target = heights.length - 1;
+    for (var j = 0; j < heights.length; j++){
+      var h = (heights[j] || 0) + 10;
+      if (center < acc + h / 2){ target = j; break; }
+      acc += h;
+    }
+    drag.targetIndex = target;
+    drag.rowEls.forEach(function(el, index){
+      if (index === startIndex){
+        el.style.transform = "translateY(" + dy + "px) scale(1.02)";
+      } else {
+        var shift = 0;
+        if (startIndex < target && index > startIndex && index <= target) shift = -draggedH;
+        else if (target < startIndex && index >= target && index < startIndex) shift = draggedH;
+        el.style.transition = "transform .15s";
+        el.style.transform = shift !== 0 ? "translateY(" + shift + "px)" : "";
+      }
+    });
+  }
+  async function endDrag(commit){
+    var finished = drag;
+    drag = null;
+    cancelPress();
+    document.removeEventListener("touchmove", blockTouchMove);
+    if (!finished) return;
+    suppressClickUntil = Date.now() + 350;
+    if (commit && finished.targetIndex !== finished.startIndex){
+      var keys = finished.keys.slice();
+      var moved = keys.splice(finished.startIndex, 1)[0];
+      keys.splice(finished.targetIndex, 0, moved);
+      try { await setDayOrder(date, keys); } catch (e) {}
+    }
+    render();
+  }
+  listEl.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (drag) return;
+    var row = e.target.closest("[data-entry-key]");
+    if (!row) return;
+    var rowEls = rows();
+    var index = rowEls.indexOf(row);
+    if (index < 0) return;
+    cancelPress();
+    pending = {
+      key: row.dataset.entryKey, index:index, pointerId:e.pointerId,
+      pointerType:e.pointerType, startX:e.clientX, startY:e.clientY
+    };
+    if (e.pointerType === "mouse") return;
+    pressTimer = setTimeout(function(){
+      pressTimer = null;
+      if (!pending) return;
+      var p = pending;
+      pending = null;
+      startDrag(p.key, p.index, p.pointerId, p.startY);
+    }, 400);
+  });
+  listEl.addEventListener("pointermove", function(e){
+    if (!drag){
+      if (pending){
+        var movedX = Math.abs(e.clientX - pending.startX);
+        var movedY = Math.abs(e.clientY - pending.startY);
+        if (pending.pointerType === "mouse"){
+          if ((e.buttons & 1) === 1 && movedX * movedX + movedY * movedY > 36){
+            var p = pending;
+            pending = null;
+            startDrag(p.key, p.index, p.pointerId, p.startY);
+            paintDrag(e.clientY - p.startY);
+          }
+        } else if (movedX > 10 || movedY > 10){
+          cancelPress();
+        }
+      }
+      return;
+    }
+    paintDrag(e.clientY - drag.startY);
+  });
+  listEl.addEventListener("pointerup", function(){
+    if (drag) endDrag(true); else cancelPress();
+  });
+  listEl.addEventListener("pointercancel", function(){
+    if (drag) endDrag(false); else cancelPress();
+  });
+  listEl.addEventListener("click", function(e){
+    if (Date.now() < suppressClickUntil){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  listEl.addEventListener("contextmenu", function(e){
+    if (pending || drag) e.preventDefault();
+  });
+}
+
+/* ---------- bind ---------- */
+function bind(){
+  $app.querySelectorAll("[data-tab]").forEach(function(btn){
+    btn.addEventListener("click", function(){ selectTab(btn.dataset.tab); });
+  });
+  var reloadBtn = document.getElementById("reload-btn");
+  if (reloadBtn) reloadBtn.addEventListener("click", function(){ location.reload(); });
+  var gearBtn = document.getElementById("gear-btn");
+  if (gearBtn) gearBtn.addEventListener("click", function(){ ui.menuOpen = !ui.menuOpen; render(); });
+  var backdrop = document.getElementById("menu-backdrop");
+  if (backdrop) backdrop.addEventListener("click", function(){ ui.menuOpen = false; render(); });
+  var menuAppearance = document.getElementById("menu-appearance");
+  if (menuAppearance) menuAppearance.addEventListener("click", function(){
+    ui.menuOpen = false; ui.appearanceOpen = true; render();
+  });
+  var menuBackup = document.getElementById("menu-backup");
+  if (menuBackup) menuBackup.addEventListener("click", function(){
+    ui.menuOpen = false;
+    ui.backupSheet = { kind:"backup-confirm", title:"バックアップ", counts:countsOf(backupData()) };
+    render();
+  });
+  var restoreFile = document.getElementById("restore-file");
+  var menuRestore = document.getElementById("menu-restore");
+  if (menuRestore && restoreFile) menuRestore.addEventListener("click", function(){
+    ui.menuOpen = false;
+    render();
+    var input = document.getElementById("restore-file");
+    if (input) input.click();
+  });
+  if (restoreFile) restoreFile.addEventListener("change", function(){
+    var file = restoreFile.files && restoreFile.files[0];
+    restoreFile.value = "";
+    if (file) pickRestoreFile(file);
+  });
+
+  if (state.loaded && !state.loadError && ui.tab === "schedule"){
+    bindCalendar();
+    $app.querySelectorAll("[data-day-list]").forEach(bindDayList);
+    var searchInput = document.getElementById("search-input");
+    if (searchInput){
+      searchInput.addEventListener("input", function(){
+        ui.searchQuery = searchInput.value;
+        var resultsEl = document.getElementById("search-results");
+        if (resultsEl){
+          resultsEl.innerHTML = searchResultsHtml();
+          bindEditRows(resultsEl);
+        }
+        var listsEl = document.getElementById("schedule-lists");
+        if (listsEl) listsEl.style.display = ui.searchQuery.trim() ? "none" : "";
+        var clearBtn = document.getElementById("search-clear");
+        if (clearBtn) clearBtn.style.display = ui.searchQuery ? "" : "none";
+      });
+    }
+    var searchClear = document.getElementById("search-clear");
+    if (searchClear) searchClear.addEventListener("click", function(){
+      ui.searchQuery = "";
+      render();
+      var input = document.getElementById("search-input");
+      if (input) input.focus();
+    });
+  }
+
+  /* event rows (day lists, search results, future cards) */
+  bindEditRows($app);
+
+  bindEditor();
+  bindReminderEditor();
+
+  if (state.loaded && !state.loadError && ui.tab === "reminders"){
+    $app.querySelectorAll("[data-reminder-id]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var r = state.reminders.find(function(x){ return x.id === Number(btn.dataset.reminderId); });
+        if (r) openEditReminder(r);
+      });
+    });
+    var addBtn = document.getElementById("rm-add");
+    if (addBtn) addBtn.addEventListener("click", openNewReminder);
+  }
+
+  bindAppearance();
+  bindBackupSheet();
+}
+function bindEditRows(root){
+  root.querySelectorAll("[data-edit-id]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var event = findEvent(Number(btn.dataset.editId));
+      if (event) openEditEditor(event, btn.dataset.occ);
+    });
+  });
+}
+function bindEditor(){
+  var ed = ui.editor;
+  var root = document.getElementById("event-editor");
+  if (!ed || !root) return;
+  var initial = editorInitial();
+  var isSeries = !!(initial && initial.recurrence);
+  function close(){ ui.editor = null; render(); }
+  document.getElementById("ev-close").addEventListener("click", close);
+  document.getElementById("ev-cancel").addEventListener("click", close);
+  root.querySelectorAll('input[name="ev-scope"]').forEach(function(radio){
+    radio.addEventListener("change", function(){
+      ed.scope = radio.value;
+      if (initial && ed.occDate){
+        var duration = dayDiff(initial.date, initial.endDate || initial.date);
+        if (ed.scope === "all"){
+          ed.date = initial.date;
+          ed.endDate = initial.endDate || "";
+        } else {
+          ed.date = ed.occDate;
+          ed.endDate = duration > 0 ? addDays(ed.occDate, duration) : "";
+        }
+      }
+      render();
+    });
+  });
+  var dateInput = document.getElementById("ev-date");
+  dateInput.addEventListener("input", function(){ ed.date = dateInput.value; });
+  dateInput.addEventListener("change", function(){
+    ed.date = dateInput.value;
+    if (ed.preset === "monthly" || (ed.preset === "custom" && ed.customFreq === "monthly")) render();
+  });
+  var endInput = document.getElementById("ev-end");
+  endInput.addEventListener("input", function(){ ed.endDate = endInput.value; });
+  var titleInput = document.getElementById("ev-title");
+  titleInput.addEventListener("input", function(){ ed.title = titleInput.value; });
+  var timeInput = document.getElementById("ev-time");
+  timeInput.addEventListener("input", function(){ ed.time = timeInput.value; });
+  timeInput.addEventListener("change", function(){ ed.time = timeInput.value; render(); });
+  var timeClear = document.getElementById("ev-time-clear");
+  if (timeClear) timeClear.addEventListener("click", function(){ ed.time = ""; render(); });
+  root.querySelectorAll("[data-ev-category]").forEach(function(btn){
+    btn.addEventListener("click", function(){ ed.category = btn.dataset.evCategory; render(); });
+  });
+  root.querySelectorAll("[data-ev-preset]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      ed.preset = btn.dataset.evPreset;
+      if ((ed.preset === "weekly" || (ed.preset === "custom" && ed.customFreq === "weekly")) &&
+          ed.weekDays.length === 0 && ed.date){
+        ed.weekDays = [parseDay(ed.date).getDay()];
+      }
+      render();
+    });
+  });
+  var intervalInput = document.getElementById("ev-interval");
+  if (intervalInput) intervalInput.addEventListener("input", function(){
+    ed.intervalN = Number(intervalInput.value);
+  });
+  var freqSelect = document.getElementById("ev-custom-freq");
+  if (freqSelect) freqSelect.addEventListener("change", function(){
+    ed.customFreq = freqSelect.value;
+    if (ed.customFreq === "weekly" && ed.weekDays.length === 0 && ed.date){
+      ed.weekDays = [parseDay(ed.date).getDay()];
+    }
+    render();
+  });
+  root.querySelectorAll("[data-ev-weekday]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var day = Number(btn.dataset.evWeekday);
+      var idx = ed.weekDays.indexOf(day);
+      if (idx >= 0) ed.weekDays.splice(idx, 1);
+      else { ed.weekDays.push(day); ed.weekDays.sort(function(a,b){ return a-b; }); }
+      render();
+    });
+  });
+  root.querySelectorAll('input[name="ev-monthly-mode"]').forEach(function(radio){
+    radio.addEventListener("change", function(){ ed.monthlyMode = radio.value; render(); });
+  });
+  root.querySelectorAll('input[name="ev-recur-end"]').forEach(function(radio){
+    radio.addEventListener("change", function(){ ed.endType = radio.value; });
+  });
+  var endCountInput = document.getElementById("ev-end-count");
+  if (endCountInput){
+    endCountInput.addEventListener("input", function(){ ed.endCount = Number(endCountInput.value); });
+    endCountInput.addEventListener("focus", function(){
+      ed.endType = "count";
+      var radio = root.querySelector('input[name="ev-recur-end"][value="count"]');
+      if (radio) radio.checked = true;
+    });
+  }
+  var endUntilInput = document.getElementById("ev-end-until");
+  if (endUntilInput){
+    endUntilInput.addEventListener("input", function(){ ed.endUntil = endUntilInput.value; });
+    endUntilInput.addEventListener("focus", function(){
+      ed.endType = "until";
+      var radio = root.querySelector('input[name="ev-recur-end"][value="until"]');
+      if (radio) radio.checked = true;
+    });
+  }
+  var memoInput = document.getElementById("ev-memo");
+  memoInput.addEventListener("input", function(){ ed.memo = memoInput.value; });
+  document.getElementById("ev-save").addEventListener("click", saveEditor);
+  var deleteBtn = document.getElementById("ev-delete");
+  if (deleteBtn) deleteBtn.addEventListener("click", function(){
+    ed.confirmingDelete = true; render();
+  });
+  var deleteCancel = document.getElementById("ev-delete-cancel");
+  if (deleteCancel) deleteCancel.addEventListener("click", function(){
+    ed.confirmingDelete = false; render();
+  });
+  var deleteOk = document.getElementById("ev-delete-ok");
+  if (deleteOk) deleteOk.addEventListener("click", deleteEditor);
+}
+function bindReminderEditor(){
+  var ed = ui.reminderEditor;
+  var root = document.getElementById("reminder-editor");
+  if (!ed || !root) return;
+  function close(){ ui.reminderEditor = null; render(); }
+  document.getElementById("rm-close").addEventListener("click", close);
+  document.getElementById("rm-cancel").addEventListener("click", close);
+  var groupInput = document.getElementById("rm-group");
+  groupInput.addEventListener("input", function(){ ed.groupTitle = groupInput.value; });
+  var timeInput = document.getElementById("rm-time");
+  timeInput.addEventListener("input", function(){ ed.timeLabel = timeInput.value; });
+  var nameInput = document.getElementById("rm-name");
+  nameInput.addEventListener("input", function(){ ed.name = nameInput.value; });
+  var descInput = document.getElementById("rm-desc");
+  descInput.addEventListener("input", function(){ ed.desc = descInput.value; });
+  var enabledInput = document.getElementById("rm-enabled");
+  enabledInput.addEventListener("change", function(){ ed.enabled = enabledInput.checked; });
+  document.getElementById("rm-save").addEventListener("click", saveReminder);
+  var deleteBtn = document.getElementById("rm-delete");
+  if (deleteBtn) deleteBtn.addEventListener("click", function(){
+    ed.confirmingDelete = true; render();
+  });
+  var deleteCancel = document.getElementById("rm-delete-cancel");
+  if (deleteCancel) deleteCancel.addEventListener("click", function(){
+    ed.confirmingDelete = false; render();
+  });
+  var deleteOk = document.getElementById("rm-delete-ok");
+  if (deleteOk) deleteOk.addEventListener("click", deleteReminder);
+}
+function bindAppearance(){
+  var overlay = document.getElementById("appear-overlay");
+  if (!overlay) return;
+  function close(){
+    ui.appearanceOpen = false;
+    appearUi.confirmDeletePhoto = false;
+    render();
+  }
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) close(); });
+  document.getElementById("appear-close").addEventListener("click", close);
+  document.getElementById("appear-done").addEventListener("click", close);
+  async function update(patch){
+    Object.assign(state.appearance, patch);
+    state.appearanceSet = true;
+    applyAppearance();
+    try { await saveAppearance(); } catch (e) {}
+    render();
+  }
+  $app.querySelectorAll("[data-mode]").forEach(function(btn){
+    btn.addEventListener("click", function(){ update({ colorMode: btn.dataset.mode }); });
+  });
+  var bgDefault = document.getElementById("bg-default");
+  if (bgDefault) bgDefault.addEventListener("click", function(){ update({ backgroundKind: "default" }); });
+  $app.querySelectorAll("[data-bg-color]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      update({ backgroundKind: "color", backgroundColor: btn.dataset.bgColor });
+    });
+  });
+  var free = document.getElementById("bg-color-free");
+  if (free){
+    var freeTimer = null;
+    free.addEventListener("input", function(){
+      state.appearance.backgroundKind = "color";
+      state.appearance.backgroundColor = free.value;
+      state.appearanceSet = true;
+      applyAppearance();
+      if (freeTimer) clearTimeout(freeTimer);
+      freeTimer = setTimeout(async function(){
+        try { await saveAppearance(); } catch (e) {}
+        render();
+      }, 400);
+    });
+  }
+  var bgFile = document.getElementById("bg-photo-file");
+  document.getElementById("bg-photo-pick").addEventListener("click", function(){ bgFile.click(); });
+  bgFile.addEventListener("change", async function(){
+    var f = bgFile.files && bgFile.files[0];
+    bgFile.value = "";
+    if (!f) return;
+    appearUi.busy = true; appearUi.error = null; render();
+    try {
+      state.appearance.bgBlob = await scaleImageToJpeg(f, 1600, 0.85);
+      state.appearance.backgroundKind = "photo";
+      state.appearanceSet = true;
+      await saveAppearance();
+    } catch (e) { appearUi.error = "写真を読み取れませんでした"; }
+    appearUi.busy = false;
+    applyAppearance();
+    render();
+  });
+  var bgUse = document.getElementById("bg-photo-use");
+  if (bgUse) bgUse.addEventListener("click", function(){ update({ backgroundKind: "photo" }); });
+  var bgDel = document.getElementById("bg-photo-delete");
+  if (bgDel) bgDel.addEventListener("click", function(){ appearUi.confirmDeletePhoto = true; render(); });
+  var bgDelCancel = document.getElementById("bg-photo-del-cancel");
+  if (bgDelCancel) bgDelCancel.addEventListener("click", function(){ appearUi.confirmDeletePhoto = false; render(); });
+  var bgDelOk = document.getElementById("bg-photo-del-ok");
+  if (bgDelOk) bgDelOk.addEventListener("click", async function(){
+    state.appearance.bgBlob = null;
+    if (state.appearance.backgroundKind === "photo") state.appearance.backgroundKind = "default";
+    state.appearanceSet = true;
+    appearUi.confirmDeletePhoto = false;
+    try { await saveAppearance(); } catch (e) {}
+    applyAppearance();
+    render();
+  });
+  var slider = document.getElementById("photo-overlay");
+  if (slider){
+    var sliderTimer = null;
+    slider.addEventListener("input", function(){
+      state.appearance.photoOverlay = Number(slider.value);
+      state.appearanceSet = true;
+      applyAppearance();
+      var label = $app.querySelector(".overlay-slider label");
+      if (label) label.textContent = "写真の暗さ(" + slider.value + "%)";
+      var shade = $app.querySelector(".bg-photo .shade");
+      if (shade) shade.style.opacity = slider.value / 100;
+      if (sliderTimer) clearTimeout(sliderTimer);
+      sliderTimer = setTimeout(function(){ saveAppearance().catch(function(){}); }, 400);
+    });
+  }
+  $app.querySelectorAll("[data-font]").forEach(function(btn){
+    btn.addEventListener("click", function(){ update({ font: btn.dataset.font }); });
+  });
+  document.getElementById("appear-reset").addEventListener("click", function(){
+    update({ backgroundKind: "default", font: "biz", colorMode: "system" });
+  });
+}
+function closeBackupSheet(){
+  var sheet = ui.backupSheet;
+  if (sheet && sheet.downloadUrl) URL.revokeObjectURL(sheet.downloadUrl);
+  ui.backupSheet = null;
+  render();
+}
+function bindBackupSheet(){
+  var overlay = document.getElementById("backup-overlay");
+  if (!overlay) return;
+  overlay.addEventListener("click", function(e){
+    if (e.target === overlay && ui.backupSheet && ui.backupSheet.kind !== "loading") closeBackupSheet();
+  });
+  $app.querySelectorAll("[data-sheet-close]").forEach(function(btn){
+    btn.addEventListener("click", closeBackupSheet);
+  });
+  var makeBtn = document.getElementById("backup-make");
+  if (makeBtn) makeBtn.addEventListener("click", async function(){
+    ui.backupSheet = { kind: "loading", title: "バックアップ", message: "バックアップを作っています…" };
+    render();
+    try {
+      var made = await makeBackupFile();
+      ui.backupSheet = {
+        kind: "backup-ready", title: "バックアップ", file: made.file,
+        counts: made.counts, eventCount: made.eventCount,
+        note: null, downloadUrl: null, downloadNote: null, saving: false
+      };
+    } catch (e) {
+      ui.backupSheet = { kind: "error", title: "バックアップ", message: e && e.message ? e.message : "バックアップを作れませんでした" };
+    }
+    render();
+  });
+  var saveBtn = document.getElementById("backup-save");
+  if (saveBtn) saveBtn.addEventListener("click", async function(){
+    var sheet = ui.backupSheet;
+    if (!sheet || sheet.kind !== "backup-ready") return;
+    sheet.saving = true;
+    render();
+    try {
+      var result = await deliverZipFile(sheet.file);
+      if (result === "shared" || result === "saved"){
+        ui.backupSheet = {
+          kind: "done", title: "バックアップ",
+          message: "予定" + sheet.eventCount + "件を" + sheet.file.name + "(" + formatBytes(sheet.file.size) + ")に保存しました"
+        };
+      } else if (result === "cancelled"){
+        sheet.saving = false;
+        sheet.note = "保存されませんでした。もう一度「保存する」を押してください";
+        ui.backupSheet = sheet;
+      } else {
+        sheet.saving = false;
+        sheet.downloadUrl = URL.createObjectURL(sheet.file);
+        sheet.downloadNote = "保存を試しました。ブラウザのダウンロード一覧に出ていないときは、もう一度「保存する」を押してください。";
+        ui.backupSheet = sheet;
+      }
+    } catch (e) {
+      sheet.saving = false;
+      sheet.note = "保存できませんでした。もう一度「保存する」を押してください";
+      ui.backupSheet = sheet;
+    }
+    render();
+  });
+  $app.querySelectorAll('input[name="restore-mode"]').forEach(function(radio){
+    radio.addEventListener("change", function(){
+      if (ui.backupSheet && ui.backupSheet.kind === "restore-confirm"){
+        ui.backupSheet.mode = radio.value;
+      }
+    });
+  });
+  var restoreBtn = document.getElementById("restore-run");
+  if (restoreBtn) restoreBtn.addEventListener("click", async function(){
+    var sheet = ui.backupSheet;
+    if (!sheet || sheet.kind !== "restore-confirm") return;
+    var mode = sheet.mode;
+    ui.backupSheet = { kind: "loading", title: "復元", message: "復元しています…" };
+    render();
+    try {
+      var result = await runRestore(sheet);
+      ui.backupSheet = {
+        kind: "done", title: "復元",
+        message: mode === "overwrite"
+          ? "バックアップの内容に置き換えました。予定" + result.totalEvents + "件・祝日" + result.totalHolidays + "件・リマインダー" + result.totalReminders + "件です"
+          : "予定" + result.addedEvents + "件・祝日" + result.addedHolidays + "件・リマインダー" + result.addedReminders + "件を追加しました。今は予定" + result.totalEvents + "件です"
+      };
+    } catch (e) {
+      ui.backupSheet = { kind: "error", title: "復元", message: e && e.message ? e.message : "復元できませんでした" };
+    }
+    render();
+  });
+}
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && ui.menuOpen){
+    ui.menuOpen = false;
+    render();
+  }
+});
+
+/* ---------- init ---------- */
+render();
+loadAll().then(function(){
+  render();
+}).catch(function(){
+  state.loaded = true;
+  state.loadError = true;
+  render();
+});
+</script>
+</body>
+</html>
