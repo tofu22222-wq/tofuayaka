@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235b7e91'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E7%AB%B6%3C/text%3E%3C/svg%3E">
+<title>競馬記録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Shippori+Mincho:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6f7; --surface:#ffffff; --card-bg:var(--surface); --surface-alt:#e8edf0;
+  --text:#22333f; --dim:#68798a; --on-bg:var(--text); --on-bg-dim:var(--dim);
+  --border:#d1dbe0; --accent:#5b7e91; --accent-strong:#496574; --accent-soft:#e5eaed;
+  --on-accent:#ffffff; --rose:#b5546d; --on-rose:#ffffff; --gold:#a9833f; --on-gold:#ffffff;
+  --calendar-line:color-mix(in srgb,var(--accent-strong) 28%,transparent);
+  --calendar-outside:color-mix(in srgb,var(--accent) 14%,transparent);
+  --radius:16px;
+  --float-shadow:0 8px 22px rgba(58,84,99,.13),0 2px 6px rgba(58,84,99,.08);
+  --float-pill-shadow:0 6px 16px rgba(58,84,99,.16),0 1px 4px rgba(58,84,99,.1);
+  --float-btn-shadow:0 5px 14px rgba(71,104,124,.35);
+  --font-sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-mode="light"]){
+    --bg:#141d24; --surface:#1f2b34; --surface-alt:#2a3944;
+    --text:#e8eff3; --dim:#a9bac4; --border:#3a4b57;
+    --accent-strong:#a8c6d4; --accent-soft:#2c3f4b;
+    --rose:#dd8ba2; --on-rose:#2a1218; --gold:#d3ac62; --on-gold:#2a1f08;
+    --float-shadow:0 8px 22px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);
+    --float-pill-shadow:0 6px 16px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.25);
+  }
+}
+:root[data-mode="dark"]{
+  --bg:#141d24; --surface:#1f2b34; --surface-alt:#2a3944;
+  --text:#e8eff3; --dim:#a9bac4; --border:#3a4b57;
+  --accent-strong:#a8c6d4; --accent-soft:#2c3f4b;
+  --rose:#dd8ba2; --on-rose:#2a1218; --gold:#d3ac62; --on-gold:#2a1f08;
+  --float-shadow:0 8px 22px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);
+  --float-pill-shadow:0 6px 16px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:13px;line-height:1.55;-webkit-text-size-adjust:100%}
+body *{font-family:var(--font-sans)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:disabled{cursor:default;opacity:.5}
+input,textarea{font:inherit;color:inherit}
+p,h2,h3{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.float-card{box-shadow:var(--float-shadow)}
+.float-pill{box-shadow:var(--float-pill-shadow)}
+.float-btn{box-shadow:var(--float-btn-shadow)}
+.bg-photo{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bg-photo .shade{position:absolute;inset:0;background:#000}
+main{position:relative;max-width:48rem;margin:0 auto;padding:20px 8px 40px}
+@media (min-width:640px){main{padding-left:16px;padding-right:16px}}
+.card{border-radius:var(--radius);background:var(--card-bg)}
+.summary{padding:14px 16px 12px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;column-gap:16px;row-gap:8px;font-variant-numeric:tabular-nums}
+.summary p{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.summary .right{justify-content:flex-end;text-align:right}
+.summary .label{font-size:11px;color:var(--dim)}
+.summary .big{font-size:17px;font-weight:700;line-height:1}
+.summary .rate{font-size:24px;font-weight:700;line-height:1}
+.rose{color:var(--rose)} .gold{color:var(--gold)} .strong{color:var(--accent-strong)}
+.hits{margin-top:12px;display:flex;align-items:baseline;column-gap:8px;border-top:1px solid var(--border);padding-top:10px;font-size:11px;font-variant-numeric:tabular-nums}
+.hits .dim{color:var(--dim)} .hits b{font-weight:700}
+.toolbar{margin-top:12px;display:flex;align-items:center;gap:8px}
+.add-btn{display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border-radius:999px;background:var(--accent);padding:10px 16px;font-size:13px;font-weight:600;line-height:1;color:var(--on-accent)}
+@media (min-width:640px){.add-btn{padding-left:20px;padding-right:20px}}
+.tabs{margin-left:auto;display:flex;flex-shrink:0;border-radius:999px;background:var(--card-bg);padding:4px}
+.tabs button{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:500;color:var(--dim)}
+@media (min-width:640px){.tabs button{padding-left:16px;padding-right:16px}}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.gear-wrap{position:relative;flex-shrink:0}
+.gear{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:999px;background:var(--card-bg);color:var(--dim)}
+.gear-menu{position:absolute;right:0;top:46px;z-index:40;width:176px;border-radius:16px;background:var(--card-bg);padding:6px;box-shadow:var(--float-shadow)}
+.gear-menu button{display:block;width:100%;border-radius:10px;padding:9px 12px;text-align:left;font-size:13px}
+.gear-menu button:active{background:var(--surface-alt)}
+form.record-form{margin-top:12px;padding:12px 14px}
+.form-grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:10px;row-gap:10px}
+.field{min-width:0}
+.field .flabel{margin-bottom:4px;display:block;font-size:11px;line-height:1;color:var(--dim)}
+.finput{width:100%;min-width:0;appearance:none;border:0;border-radius:8px;background:var(--bg);padding:6px 10px;font-size:13px;line-height:1.35;color:var(--text);outline:none}
+.finput:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+button.finput{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left}
+button.finput .val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{flex-shrink:0;color:var(--dim);transition:transform .15s}
+.chev.open{transform:rotate(180deg)}
+.race-wrap{display:flex;align-items:center;gap:4px}
+.race-wrap .r{flex-shrink:0;font-size:13px}
+.panel{grid-column:span 12;border-radius:12px;background:var(--bg);padding:8px}
+.chip-grid{display:grid;gap:6px}
+.chip-grid.venues{grid-template-columns:repeat(3,1fr)}
+.chip-grid.bets{grid-template-columns:repeat(4,1fr)}
+.chip{white-space:nowrap;border-radius:999px;padding:6px 2px;font-size:11px;line-height:1.35;background:var(--surface);color:var(--text)}
+@media (min-width:640px){.chip{font-size:12px}}
+.chip[aria-pressed="true"]{background:var(--accent);font-weight:600;color:var(--on-accent)}
+.date-head{display:flex;align-items:center}
+.date-head .nav{display:flex;width:32px;height:32px;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;font-size:15px}
+.date-head .ym{min-width:0;flex:1;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.today-chip{display:flex;height:28px;flex-shrink:0;align-items:center;border-radius:999px;background:var(--surface);padding:0 12px;font-size:11px;font-weight:700;color:var(--accent-strong)}
+.weekdays{margin-top:4px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:9px;font-weight:700}
+.weekdays span{display:flex;padding:2px 0;color:var(--dim)}
+.weekdays span i{width:32px;text-align:center;font-style:normal}
+.date-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.date-days button{display:flex;height:32px;align-items:center;justify-content:flex-start;font-size:12px;font-variant-numeric:tabular-nums}
+.date-days .d{display:grid;width:32px;height:32px;place-items:center;border-radius:999px}
+.date-days .d.sel{background:var(--accent);font-weight:700;color:var(--on-accent)}
+.date-days .d.today{background:var(--surface);font-weight:700;color:var(--accent-strong);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
+.form-error{margin-top:10px;font-size:11px;color:var(--rose)}
+.form-actions{margin-top:12px;display:flex;gap:8px}
+.form-actions .save{flex:1;border-radius:999px;background:var(--accent);padding:8px 20px;font-size:11px;font-weight:600;color:var(--on-accent)}
+.form-actions .cancel{border-radius:999px;background:var(--surface-alt);padding:8px 20px;font-size:11px;color:var(--dim)}
+textarea.finput{resize:vertical}
+.calendar-section{margin-top:12px}
+.calendar-card{border-radius:16px;background:var(--card-bg);padding:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media (min-width:640px){.calendar-card{padding:12px}}
+.month-bar{margin-bottom:6px;display:flex;height:36px;align-items:center}
+.month-bar .nav{display:flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;font-size:17px}
+.month-bar h2{min-width:0;flex:1}
+.month-bar h2 button{display:flex;width:100%;height:36px;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.month-bar .tri{font-size:10px;font-weight:400;color:var(--dim)}
+.month-bar .today{display:flex;height:32px;flex-shrink:0;align-items:center;border-radius:999px;background:var(--surface-alt);padding:0 14px;font-size:13px;font-weight:700;color:var(--accent-strong)}
+.picker{margin-bottom:10px;display:flex;gap:12px;border-radius:16px;background:var(--surface-alt);padding:12px}
+.picker .years{display:flex;width:72px;flex-shrink:0;flex-direction:column;align-items:center}
+@media (min-width:640px){.picker .years{width:104px}}
+.picker .cap{font-size:9px;color:var(--dim)}
+.picker .year-nav{display:flex;height:28px;width:100%;flex-shrink:0;align-items:center;justify-content:center;font-size:10px;color:var(--accent-strong)}
+.picker .year-list{display:flex;width:100%;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;max-height:180px;scrollbar-width:thin}
+.picker .year-list button{display:flex;height:36px;width:100%;flex-shrink:0;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums}
+.picker .year-list button[aria-pressed="true"]{font-weight:700;color:var(--accent-strong)}
+.picker .months{min-width:0;flex:1}
+.picker .month-grid{margin-top:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.picker .month-grid button{height:44px;white-space:nowrap;border-radius:10px;padding:0;font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface)}
+.picker .month-grid button[aria-pressed="true"]{background:var(--accent);font-weight:700;color:var(--on-accent)}
+.picker .picker-actions{margin-top:8px;display:flex;align-items:center;justify-content:space-between}
+.picker .picker-actions button{min-height:36px;border-radius:999px;background:var(--surface);padding:4px 16px;font-size:11px;font-weight:700;color:var(--accent-strong)}
+.cal-frame{border:1px solid var(--calendar-line)}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);font-size:9px;font-weight:700}
+.cal-weekdays span{display:flex;border-bottom:1px solid var(--calendar-line);padding:6px 0;color:var(--dim)}
+.cal-weekdays span+span{border-left:1px solid var(--calendar-line)}
+.cal-weekdays i{margin-left:2px;width:18px;text-align:center;font-style:normal}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-cell{display:flex;min-height:64px;flex-direction:column;align-items:stretch;text-align:left;vertical-align:top;border-color:var(--calendar-line)}
+@media (min-width:640px){.cal-cell{min-height:76px}}
+.cal-cell.bt{border-top:1px solid var(--calendar-line)}
+.cal-cell.bl{border-left:1px solid var(--calendar-line)}
+.cal-cell.outside{background:var(--calendar-outside)}
+.cal-cell .inner{display:flex;width:100%;flex:1;flex-direction:column;align-items:stretch;gap:2px;padding:2px}
+.cal-cell .inner.sel{background:var(--surface-alt)}
+.cal-cell .inner.faded{opacity:.4}
+.cal-cell .day{display:grid;width:18px;height:18px;place-items:center;align-self:flex-start;border-radius:999px;font-size:9px;line-height:1;font-weight:700}
+.cal-cell .day.today{background:var(--accent);color:var(--on-accent)}
+.cal-cell .amt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;font-size:8.5px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums}
+@media (min-width:640px){.cal-cell .amt{font-size:9px}}
+.month-line{margin-top:10px;display:flex;flex-wrap:nowrap;align-items:baseline;column-gap:10px;white-space:nowrap;padding:0 4px 2px;font-size:11px;font-variant-numeric:tabular-nums}
+.month-line .ym{flex-shrink:0;font-weight:700}
+.month-line .dim{flex-shrink:0;color:var(--dim)}
+.month-line b{font-weight:700} .month-line .semi{font-weight:600;color:var(--text)}
+.month-line .rate{margin-left:auto;flex-shrink:0;font-weight:600}
+.day-section{margin-top:16px}
+.day-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.day-head h3{font-size:13px;font-weight:700;color:var(--on-bg)}
+.day-head .totals{font-size:11px;color:var(--on-bg-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{margin-top:8px;padding:16px;text-align:center}
+.empty p{font-size:11px;color:var(--dim)}
+.record-list{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.record{border-radius:var(--radius);background:var(--card-bg);padding:12px}
+.record.hit{background:color-mix(in srgb,var(--gold) 12%,var(--card-bg))}
+.record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.record-main{min-width:0}
+.record-title{font-size:11px;font-weight:600}
+.record-title .date{margin-right:8px;color:var(--dim)}
+.bet-badge{margin-left:8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:2px 8px;font-size:9px;font-weight:500;color:var(--accent-strong)}
+.record-horse{margin-top:4px;display:flex;min-width:0;align-items:center;gap:6px;font-size:13px}
+.horse-no{display:inline-flex;height:24px;min-width:24px;flex-shrink:0;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;background:var(--accent);padding:0 6px;font-size:9px;font-weight:700;color:var(--on-accent)}
+.record-horse .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record-sub{margin-top:2px;font-size:9px;color:var(--dim);white-space:pre-wrap;overflow-wrap:break-word}
+.hit-badge{flex-shrink:0;border-radius:999px;background:var(--gold);padding:4px 10px;font-size:9px;font-weight:700;color:var(--on-gold)}
+.record-amounts{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px;row-gap:4px;font-size:11px;font-variant-numeric:tabular-nums}
+.record-amounts .dim{color:var(--dim)}
+.record-actions{margin-top:8px;display:flex;align-items:center;gap:8px}
+.record-actions button{border-radius:8px;padding:6px 12px;font-size:11px}
+.btn-edit{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent-strong)}
+.btn-delete{background:color-mix(in srgb,var(--rose) 10%,transparent);color:var(--rose)}
+.btn-delete-confirm{background:var(--rose);font-weight:600;color:var(--on-rose)}
+.btn-cancel{background:var(--surface-alt);color:var(--dim)}
+.list-section{margin-top:20px}
+.search{width:100%;appearance:none;border:0;border-radius:999px;background:var(--card-bg);padding:10px 16px;color:var(--text);outline:none}
+.search:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.list-empty{margin-top:24px;text-align:center;font-size:11px;color:var(--on-bg-dim)}
+.month-group{margin-top:20px}
+.month-group h3{font-size:13px;font-weight:700;color:var(--on-bg)}
+.loading{margin-top:32px;text-align:center;font-size:11px;color:var(--on-bg-dim)}
+.sheet-backdrop{position:fixed;inset:0;z-index:50;background:rgba(20,30,38,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.sheet-backdrop{align-items:center}}
+.sheet{width:100%;max-width:28rem;max-height:88dvh;overflow-y:auto;border-radius:20px 20px 0 0;background:var(--surface);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:var(--float-shadow)}
+@media (min-width:640px){.sheet{border-radius:20px}}
+.sheet h2{font-size:15px;font-weight:700;margin-bottom:10px}
+.sheet p{font-size:13px}
+.sheet .sub{color:var(--dim);font-size:11px;margin-top:6px;overflow-wrap:break-word}
+.sheet-actions{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.sheet-actions button{border-radius:999px;padding:11px 16px;font-size:13px;font-weight:600}
+.sheet-actions .primary{background:var(--accent);color:var(--on-accent)}
+.sheet-actions .plain{background:var(--surface-alt);color:var(--dim)}
+.sheet-actions .choice{background:var(--bg);text-align:left;font-weight:500}
+.sheet-actions .choice[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.ap-group{margin-top:14px}
+.ap-group .cap{font-size:11px;color:var(--dim);margin-bottom:6px}
+.ap-row{display:flex;flex-wrap:wrap;gap:6px}
+.ap-row .chip{padding:7px 14px;background:var(--bg)}
+.ap-row .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.swatch{width:36px;height:36px;border-radius:999px;border:1px solid var(--border)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.font-row{display:flex;width:100%;align-items:center;justify-content:space-between;border-radius:10px;padding:9px 12px;font-size:13px;background:var(--bg);margin-top:6px}
+.font-row[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+input[type="range"]{width:100%;accent-color:var(--accent)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="bg-photo" class="bg-photo" hidden><img alt=""><div class="shade"></div></div>
+<main id="app"></main>
+<div id="sheet-root"></div>
+<input type="file" id="restore-file" class="sr-only" accept=".zip,application/zip" aria-label="復元するZIPファイル">
+<input type="file" id="bg-file" class="sr-only" accept="image/*" aria-label="背景写真">
+<script>
+"use strict";
+var VENUES = ["札幌","函館","福島","新潟","東京","中山","中京","京都","阪神","小倉",
+  "門別(地方)","盛岡(地方)","水沢(地方)","浦和(地方)","船橋(地方)","大井(地方)","川崎(地方)",
+  "金沢(地方)","笠松(地方)","名古屋(地方)","園田(地方)","姫路(地方)","高知(地方)","佐賀(地方)",
+  "フランス(海外)","その他"];
+var BET_TYPES = ["単勝","複勝","枠連","馬連","馬単","ワイド","三連複","三連単"];
+var WEEKDAYS = ["日","月","火","水","木","金","土"];
+var FONT_OPTIONS = [
+  { id:"default", label:"デフォルト", stack:'"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif' },
+  { id:"rounded", label:"Rounded Mgen+", stack:'"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif' },
+  { id:"mamelon", label:"マメロン", stack:'"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif' },
+  { id:"biz", label:"BIZ UDPゴシック", stack:'"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif' },
+  { id:"maru", label:"ヒラギノ丸ゴ", stack:'"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif' },
+  { id:"zenmaru", label:"Zen Maru Gothic", stack:'"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif' },
+  { id:"mincho", label:"ヒラギノ明朝", stack:'"Hiragino Mincho ProN","Shippori Mincho",serif' }
+];
+var COLOR_PRESETS = [
+  { label:"淡い青", value:"#e8eef2" }, { label:"淡い緑", value:"#e2ece4" },
+  { label:"淡い砂", value:"#f3ead9" }, { label:"淡い桃", value:"#f6e3e0" },
+  { label:"淡い紫", value:"#e7e2f1" }, { label:"くすみ青", value:"#5b7e91" },
+  { label:"深い青灰", value:"#33424e" }, { label:"苔色", value:"#4a5d4f" },
+  { label:"茶色", value:"#6b4f3a" }, { label:"濃紺", value:"#22333f" },
+  { label:"黒に近い灰", value:"#20242a" }
+];
+function defaultAppearance(){
+  return { backgroundKind:"default", backgroundColor:null, font:"biz",
+    photoOverlay:30, colorMode:"system", bgBlob:null };
+}
+var state = {
+  records: [], appearance: defaultAppearance(), loaded:false, loadError:null,
+  view:"calendar", cursor:null, selectedDate:null, search:"",
+  pickerOpen:false, pickerYear:0, yearStart:0,
+  formOpen:false, editingId:null, form:null, formError:null,
+  venueOpen:false, betOpen:false, dateOpen:false, dateCursor:null,
+  gearOpen:false, confirmingDeleteId:null, deleteError:null, sheet:null
+};
+function pad(n){ return String(n).padStart(2,"0"); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function todayTokyo(){
+  return new Date().toLocaleDateString("en-CA", { timeZone:"Asia/Tokyo" });
+}
+function parseDateKey(key){
+  var p = key.split("-").map(Number);
+  return { y:p[0] || 1970, m:p[1] || 1, d:p[2] || 1 };
+}
+function dateKey(y, m, d){ return y + "-" + pad(m) + "-" + pad(d); }
+function weekdayOf(key){
+  var p = parseDateKey(key);
+  return WEEKDAYS[new Date(p.y, p.m - 1, p.d).getDay()] || "";
+}
+function monthLabel(monthKey){
+  var p = monthKey.split("-");
+  return p[0] + "年" + Number(p[1]) + "月";
+}
+function yen(n){ return "¥" + n.toLocaleString("ja-JP"); }
+function signedYen(n){ return n > 0 ? "+" + yen(n) : n < 0 ? "−" + yen(-n) : "±0"; }
+function normalizeHorseNo(value){
+  return String(value).trim()
+    .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xfee0); })
+    .replace(/[－−→]/g, "-").replace(/\s+/g, "");
+}
+var HORSE_NO_PATTERN = /^[0-9０-９]{1,2}([\-－−→][0-9０-９]{1,2})*$/;
+
+/* ---------- IndexedDB ---------- */
+var dbPromise = null;
+function openDb(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(function(resolve, reject){
+    var req = indexedDB.open("keiba", 1);
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      if (!db.objectStoreNames.contains("records")) db.createObjectStore("records", { keyPath:"id" });
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath:"key" });
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+  return dbPromise;
+}
+function idbTx(stores, mode, fn){
+  return openDb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(stores, mode);
+      var out;
+      try { out = fn(tx); } catch (e) { reject(e); return; }
+      tx.oncomplete = function(){ resolve(out); };
+      tx.onerror = function(){ reject(tx.error); };
+      tx.onabort = function(){ reject(tx.error || new Error("保存できませんでした")); };
+    });
+  });
+}
+function idbGetAll(store){
+  return openDb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction(store, "readonly").objectStore(store).getAll();
+      req.onsuccess = function(){ resolve(req.result || []); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  });
+}
+function saveRecord(record){
+  return idbTx(["records"], "readwrite", function(tx){
+    tx.objectStore("records").put(record);
+  });
+}
+function removeRecord(id){
+  return idbTx(["records"], "readwrite", function(tx){
+    tx.objectStore("records").delete(id);
+  });
+}
+function saveAppearance(){
+  var a = state.appearance;
+  var row = { key:"appearance", backgroundKind:a.backgroundKind,
+    backgroundColor:a.backgroundColor, font:a.font, photoOverlay:a.photoOverlay,
+    colorMode:a.colorMode, bgBlob:a.bgBlob || null };
+  return idbTx(["meta"], "readwrite", function(tx){
+    tx.objectStore("meta").put(row);
+  });
+}
+async function loadAll(){
+  var records = await idbGetAll("records");
+  var meta = await idbGetAll("meta");
+  state.records = records.sort(function(a, b){
+    return a.date === b.date ? a.id - b.id : (a.date < b.date ? -1 : 1);
+  });
+  var row = meta.filter(function(r){ return r.key === "appearance"; })[0];
+  if (row){
+    var a = defaultAppearance();
+    if (["default","color","photo"].indexOf(row.backgroundKind) >= 0) a.backgroundKind = row.backgroundKind;
+    if (row.backgroundColor && /^#[0-9a-fA-F]{6}$/.test(row.backgroundColor)) a.backgroundColor = row.backgroundColor;
+    if (FONT_OPTIONS.some(function(f){ return f.id === row.font; })) a.font = row.font;
+    if (Number.isInteger(row.photoOverlay)) a.photoOverlay = Math.min(80, Math.max(0, row.photoOverlay));
+    if (["system","light","dark"].indexOf(row.colorMode) >= 0) a.colorMode = row.colorMode;
+    a.bgBlob = row.bgBlob || null;
+    state.appearance = a;
+  }
+}
+
+/* ---------- appearance ---------- */
+var bgObjectUrl = null;
+function luminance(hex){
+  var n = parseInt(hex.slice(1), 16);
+  var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+function applyAppearance(){
+  var a = state.appearance;
+  var root = document.documentElement;
+  if (a.colorMode === "system") root.removeAttribute("data-mode");
+  else root.setAttribute("data-mode", a.colorMode);
+  var font = FONT_OPTIONS.filter(function(f){ return f.id === a.font; })[0] || FONT_OPTIONS[3];
+  root.style.setProperty("--font-sans", font.stack);
+  var photoEl = document.getElementById("bg-photo");
+  if (a.backgroundKind === "color" && a.backgroundColor){
+    root.style.setProperty("--bg", a.backgroundColor);
+    var dark = luminance(a.backgroundColor) < 0.55;
+    root.style.setProperty("--on-bg", dark ? "#f2f6f8" : "#22333f");
+    root.style.setProperty("--on-bg-dim", dark ? "#c3d2da" : "#5d7180");
+    root.style.removeProperty("--card-bg");
+    photoEl.hidden = true;
+  } else if (a.backgroundKind === "photo" && a.bgBlob){
+    root.style.removeProperty("--bg");
+    root.style.setProperty("--on-bg", "#f2f6f8");
+    root.style.setProperty("--on-bg-dim", "#d5e0e6");
+    root.style.setProperty("--card-bg", "color-mix(in srgb, var(--surface) 88%, transparent)");
+    if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
+    bgObjectUrl = URL.createObjectURL(a.bgBlob);
+    photoEl.querySelector("img").src = bgObjectUrl;
+    photoEl.querySelector(".shade").style.opacity = String(a.photoOverlay / 100);
+    photoEl.hidden = false;
+  } else {
+    root.style.removeProperty("--bg");
+    root.style.removeProperty("--on-bg");
+    root.style.removeProperty("--on-bg-dim");
+    root.style.removeProperty("--card-bg");
+    photoEl.hidden = true;
+  }
+}
+
+/* ---------- ZIP ---------- */
+var CRC_TABLES = (function(){
+  var tables = [];
+  var first = new Uint32Array(256);
+  for (var n = 0; n < 256; n++){
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    first[n] = c >>> 0;
+  }
+  tables.push(first);
+  for (var t = 1; t < 8; t++){
+    var prev = tables[t - 1];
+    var table = new Uint32Array(256);
+    for (var m = 0; m < 256; m++) table[m] = ((prev[m] >>> 8) ^ first[prev[m] & 0xff]) >>> 0;
+    tables.push(table);
+  }
+  return tables;
+})();
+function crc32(bytes){
+  var t0 = CRC_TABLES[0];
+  var crc = 0xffffffff;
+  var i = 0, len = bytes.length;
+  if (len >= 8){
+    var t1 = CRC_TABLES[1], t2 = CRC_TABLES[2], t3 = CRC_TABLES[3],
+        t4 = CRC_TABLES[4], t5 = CRC_TABLES[5], t6 = CRC_TABLES[6], t7 = CRC_TABLES[7];
+    var end = len - 8;
+    while (i <= end){
+      var lo = (crc ^ (bytes[i] | (bytes[i+1] << 8) | (bytes[i+2] << 16) | (bytes[i+3] << 24))) >>> 0;
+      crc = (t7[lo & 0xff] ^ t6[(lo >>> 8) & 0xff] ^ t5[(lo >>> 16) & 0xff] ^ t4[(lo >>> 24) & 0xff] ^
+             t3[bytes[i+4]] ^ t2[bytes[i+5]] ^ t1[bytes[i+6]] ^ t0[bytes[i+7]]) >>> 0;
+      i += 8;
+    }
+  }
+  while (i < len){ crc = (t0[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8)) >>> 0; i++; }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function buildZipBlob(files, date){
+  if (files.length >= 0xffff) throw new Error("ファイル数が多すぎてZIPにできません");
+  var encoder = new TextEncoder();
+  var year = Math.min(2107, Math.max(1980, date.getFullYear()));
+  var time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+  var day = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  var parts = [], central = [], offset = 0;
+  files.forEach(function(file){
+    if (file.size >= 0xffffffff || offset >= 0xffffffff) throw new Error("バックアップが大きすぎてZIPにできません");
+    var nameBytes = encoder.encode(file.name);
+    var local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, day, true);
+    local.setUint32(14, file.crc32, true);
+    local.setUint32(18, file.size, true);
+    local.setUint32(22, file.size, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    parts.push(local.buffer, nameBytes, file.data);
+    var entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint16(8, 0x0800, true);
+    entry.setUint16(10, 0, true);
+    entry.setUint16(12, time, true);
+    entry.setUint16(14, day, true);
+    entry.setUint32(16, file.crc32, true);
+    entry.setUint32(20, file.size, true);
+    entry.setUint32(24, file.size, true);
+    entry.setUint16(28, nameBytes.length, true);
+    entry.setUint32(42, offset, true);
+    central.push(new Uint8Array(entry.buffer), nameBytes);
+    offset += 30 + nameBytes.length + file.size;
+  });
+  var centralStart = offset, centralSize = 0;
+  central.forEach(function(chunk){ parts.push(chunk); centralSize += chunk.length; });
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, centralStart, true);
+  parts.push(end.buffer);
+  return new Blob(parts, { type: "application/zip" });
+}
+function sliceBytes(file, start, length){
+  return file.slice(start, start + length).arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+}
+async function openZip(file){
+  if (file.size < 22) throw new Error("ZIPファイルとして読み取れませんでした");
+  var tailLength = Math.min(file.size, 22 + 65535);
+  var tail = await sliceBytes(file, file.size - tailLength, tailLength);
+  var tailView = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+  var eocd = -1;
+  for (var i = tail.length - 22; i >= 0; i--){
+    if (tailView.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error("ZIPファイルとして読み取れませんでした");
+  var count = tailView.getUint16(eocd + 10, true);
+  var centralSize = tailView.getUint32(eocd + 12, true);
+  var centralOffset = tailView.getUint32(eocd + 16, true);
+  if (count === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff){
+    throw new Error("このZIP(ZIP64形式)には対応していません");
+  }
+  var central = await sliceBytes(file, centralOffset, centralSize);
+  var view = new DataView(central.buffer, central.byteOffset, central.byteLength);
+  var decoder = new TextDecoder();
+  var entries = new Map();
+  var pos = 0;
+  for (var j = 0; j < count; j++){
+    if (pos + 46 > central.length || view.getUint32(pos, true) !== 0x02014b50){
+      throw new Error("ZIPファイルが壊れています");
+    }
+    var method = view.getUint16(pos + 10, true);
+    var crc = view.getUint32(pos + 16, true);
+    var compressedSize = view.getUint32(pos + 20, true);
+    var size = view.getUint32(pos + 24, true);
+    var nameLength = view.getUint16(pos + 28, true);
+    var extraLength = view.getUint16(pos + 30, true);
+    var commentLength = view.getUint16(pos + 32, true);
+    var localOffset = view.getUint32(pos + 42, true);
+    if (compressedSize === 0xffffffff || size === 0xffffffff || localOffset === 0xffffffff){
+      throw new Error("このZIP(ZIP64形式)には対応していません");
+    }
+    var name = decoder.decode(central.subarray(pos + 46, pos + 46 + nameLength));
+    entries.set(name, { name: name, method: method, crc32: crc, compressedSize: compressedSize, size: size, localOffset: localOffset });
+    pos += 46 + nameLength + extraLength + commentLength;
+  }
+  async function extract(entry){
+    var header = await sliceBytes(file, entry.localOffset, 30);
+    var headerView = new DataView(header.buffer, header.byteOffset, header.byteLength);
+    if (header.length < 30 || headerView.getUint32(0, true) !== 0x04034b50){
+      throw new Error("ZIPファイルが壊れています");
+    }
+    var nameLen = headerView.getUint16(26, true);
+    var extraLen = headerView.getUint16(28, true);
+    var dataStart = entry.localOffset + 30 + nameLen + extraLen;
+    var raw = file.slice(dataStart, dataStart + entry.compressedSize);
+    var blob;
+    if (entry.method === 0){
+      blob = raw;
+    } else if (entry.method === 8){
+      var stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      blob = await new Response(stream).blob();
+    } else {
+      throw new Error("このZIPの圧縮形式には対応していません");
+    }
+    if (blob.size !== entry.size) throw new Error("ZIPファイルが壊れています");
+    var bytes = new Uint8Array(await blob.arrayBuffer());
+    if (crc32(bytes) !== entry.crc32) throw new Error("ZIPファイルが壊れています");
+    return blob;
+  }
+  return { entries: entries, extract: extract };
+}
+
+
+/* ---------- backup / restore ---------- */
+function formatBytes(bytes){
+  if (bytes >= 1000000) return "約" + (bytes / 1000000).toFixed(0) + "MB";
+  if (bytes >= 1000) return "約" + (bytes / 1000).toFixed(0) + "KB";
+  return bytes + "B";
+}
+function formatDateTime(iso){
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) +
+    " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function backupFileName(date){
+  return "競馬記録-中身バックアップ-" + date.getFullYear() + "-" +
+    pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + ".zip";
+}
+function csvCell(value){
+  var s = String(value);
+  return /[",\r\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+}
+function sortedRecords(){
+  return state.records.slice().sort(function(a, b){
+    return a.date === b.date ? a.id - b.id : (a.date < b.date ? -1 : 1);
+  });
+}
+function backupData(){
+  var a = state.appearance;
+  return {
+    records: sortedRecords().map(function(r){
+      return { id:r.id, date:r.date, venue:r.venue, race:r.race, betType:r.betType,
+        horseNo:r.horseNo, horseName:r.horseName, winner:r.winner || "",
+        memo:r.memo || "", stake:r.stake, payout:r.payout,
+        createdAt: r.createdAt != null ? r.createdAt : null };
+    }),
+    appearance: {
+      backgroundKind:a.backgroundKind, backgroundColor:a.backgroundColor,
+      font:a.font, photoOverlay:a.photoOverlay, colorMode:a.colorMode,
+      photoFile: a.bgBlob ? "背景写真.jpg" : null
+    }
+  };
+}
+function buildCsv(data){
+  var header = ["日付","競馬場","レース","式別","馬番","馬名","勝った馬","メモ","投資額","払戻額"];
+  var lines = data.records.map(function(r){
+    return [r.date.replaceAll("-", "/"), r.venue, r.race, r.betType, r.horseNo,
+      r.horseName, r.winner, r.memo, r.stake, r.payout].map(csvCell).join(",");
+  });
+  return "\uFEFF" + [header.join(",")].concat(lines).join("\r\n") + "\r\n";
+}
+async function zipPart(name, blob){
+  var buf = await blob.arrayBuffer();
+  return { name:name, data:blob, crc32:crc32(new Uint8Array(buf)), size:blob.size };
+}
+async function makeBackupFile(){
+  var now = new Date();
+  var data = backupData();
+  var manifest = { format:"jing-ma-ji-lu-2-backup", version:1,
+    space:"jing-ma-ji-lu-2", name:"競馬記録",
+    exportedAt:now.toISOString(), data:data };
+  var jobs = [
+    zipPart("backup.json", new Blob([JSON.stringify(manifest, null, 2)], { type:"application/json" })),
+    zipPart("競馬記録.csv", new Blob([buildCsv(data)], { type:"text/csv" }))
+  ];
+  if (data.appearance.photoFile && state.appearance.bgBlob){
+    jobs.push(zipPart(data.appearance.photoFile, state.appearance.bgBlob));
+  }
+  var parts = await Promise.all(jobs);
+  var blob = buildZipBlob(parts, now);
+  return { file:new File([blob], backupFileName(now), { type:"application/zip" }),
+    recordCount:data.records.length };
+}
+function isTouchPrimary(){
+  return typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)").matches;
+}
+function anchorDownload(file){
+  var url = URL.createObjectURL(file);
+  var a = document.createElement("a");
+  a.href = url; a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  return "attempted";
+}
+async function deliverZipFile(file){
+  var shareData = { files:[file], title:file.name };
+  if (isTouchPrimary() && navigator.share && navigator.canShare && navigator.canShare(shareData)){
+    try { await navigator.share(shareData); return "shared"; }
+    catch (e) {
+      if (e && e.name === "AbortError") return "cancelled";
+      return anchorDownload(file);
+    }
+  }
+  if (typeof window.showSaveFilePicker === "function"){
+    try {
+      var handle = await window.showSaveFilePicker({
+        suggestedName:file.name,
+        types:[{ description:"ZIPファイル", accept:{ "application/zip":[".zip"] } }]
+      });
+      var writable = await handle.createWritable();
+      await writable.write(file);
+      await writable.close();
+      return "saved";
+    } catch (e) {
+      if (e && e.name === "AbortError") return "cancelled";
+      return anchorDownload(file);
+    }
+  }
+  return anchorDownload(file);
+}
+function corrupt(detail){
+  return new Error("バックアップファイルが壊れています(" + detail + ")");
+}
+function validateManifest(manifest){
+  if (!manifest || manifest.format !== "jing-ma-ji-lu-2-backup" ||
+      manifest.version !== 1 || manifest.space !== "jing-ma-ji-lu-2" ||
+      !manifest.data || !Array.isArray(manifest.data.records)){
+    throw new Error("競馬記録のバックアップZIPではありません");
+  }
+  var data = manifest.data;
+  if (data.records.length > 10000) throw corrupt("件数");
+  var ids = new Set();
+  data.records.forEach(function(r){
+    if (!r || !Number.isInteger(r.id) || r.id <= 0) throw corrupt("記録");
+    if (ids.has(r.id)) throw corrupt("記録の重複");
+    ids.add(r.id);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || "")) throw corrupt("日付");
+    var p = parseDateKey(r.date);
+    var dt = new Date(Date.UTC(p.y, p.m - 1, p.d));
+    if (dt.getUTCFullYear() !== p.y || dt.getUTCMonth() !== p.m - 1 || dt.getUTCDate() !== p.d){
+      throw new Error("バックアップ内の日付が正しくありません: " + r.date);
+    }
+    if (typeof r.venue !== "string" || !r.venue || r.venue.length > 40) throw corrupt("競馬場");
+    if (typeof r.race !== "string" || !r.race || r.race.length > 10) throw corrupt("レース");
+    if (typeof r.betType !== "string" || !r.betType || r.betType.length > 20) throw corrupt("式別");
+    if (typeof r.horseNo === "number") r.horseNo = String(r.horseNo);
+    if (typeof r.horseNo !== "string" || !HORSE_NO_PATTERN.test(r.horseNo)) throw corrupt("馬番");
+    r.horseNo = normalizeHorseNo(r.horseNo);
+    if (typeof r.horseName !== "string" || !r.horseName || r.horseName.length > 100) throw corrupt("馬名");
+    r.winner = typeof r.winner === "string" ? r.winner.slice(0, 100) : "";
+    r.memo = typeof r.memo === "string" ? r.memo.slice(0, 500) : "";
+    if (!Number.isInteger(r.stake) || r.stake < 0 || r.stake > 100000000) throw corrupt("投資額");
+    if (!Number.isInteger(r.payout) || r.payout < 0 || r.payout > 100000000) throw corrupt("払戻額");
+    r.createdAt = Number.isInteger(r.createdAt) ? r.createdAt : null;
+  });
+  var ap = data.appearance;
+  if (ap != null){
+    if (typeof ap !== "object") throw corrupt("見た目");
+    if (["default","color","photo"].indexOf(ap.backgroundKind) < 0) ap.backgroundKind = "default";
+    if (ap.backgroundColor != null && !/^#[0-9a-fA-F]{6}$/.test(ap.backgroundColor)) ap.backgroundColor = null;
+    if (ap.font === "kaku") ap.font = "default";
+    if (!FONT_OPTIONS.some(function(f){ return f.id === ap.font; })) ap.font = "biz";
+    ap.photoOverlay = Number.isInteger(ap.photoOverlay)
+      ? Math.min(80, Math.max(0, ap.photoOverlay)) : 30;
+    if (["system","light","dark"].indexOf(ap.colorMode) < 0) ap.colorMode = "system";
+    if (ap.photoFile != null && ap.photoFile !== "背景写真.jpg") throw corrupt("背景写真");
+  }
+  return data;
+}
+function dedupeKey(r){
+  return JSON.stringify([r.date, r.venue, r.race, r.betType, r.horseNo,
+    r.horseName, r.winner || "", r.memo || "", r.stake, r.payout]);
+}
+function planMerge(data){
+  var counts = new Map();
+  state.records.forEach(function(r){
+    var k = dedupeKey(r);
+    counts.set(k, (counts.get(k) || 0) + 1);
+  });
+  var toAdd = [];
+  data.records.forEach(function(r){
+    var k = dedupeKey(r);
+    var c = counts.get(k) || 0;
+    if (c > 0) counts.set(k, c - 1);
+    else toAdd.push(r);
+  });
+  return toAdd;
+}
+async function applyRestore(manifest, photoBlob, mode){
+  var data = manifest.data;
+  var added = 0;
+  if (mode === "overwrite"){
+    await idbTx(["records"], "readwrite", function(tx){
+      var store = tx.objectStore("records");
+      store.clear();
+      data.records.forEach(function(r){ store.put(r); });
+    });
+    state.records = data.records.slice();
+    added = data.records.length;
+    if (data.appearance){
+      var ap = data.appearance;
+      state.appearance = {
+        backgroundKind:ap.backgroundKind, backgroundColor:ap.backgroundColor,
+        font:ap.font, photoOverlay:ap.photoOverlay, colorMode:ap.colorMode,
+        bgBlob: ap.photoFile ? photoBlob : null
+      };
+      await saveAppearance();
+      applyAppearance();
+    }
+  } else {
+    var toAdd = planMerge(data);
+    var usedIds = new Set(state.records.map(function(r){ return r.id; }));
+    var nextId = state.records.reduce(function(m, r){ return Math.max(m, r.id); }, 0) + 1;
+    var inserts = toAdd.map(function(r){
+      var copy = Object.assign({}, r);
+      if (usedIds.has(copy.id)) copy.id = nextId++;
+      usedIds.add(copy.id);
+      return copy;
+    });
+    await idbTx(["records"], "readwrite", function(tx){
+      var store = tx.objectStore("records");
+      inserts.forEach(function(r){ store.put(r); });
+    });
+    state.records = state.records.concat(inserts);
+    added = inserts.length;
+  }
+  state.records = sortedRecords();
+  return added;
+}
+
+/* ---------- rendering ---------- */
+function summaryOf(records){
+  var stake = records.reduce(function(s, r){ return s + r.stake; }, 0);
+  var payout = records.reduce(function(s, r){ return s + r.payout; }, 0);
+  return { totalCount:records.length, totalStake:stake, totalPayout:payout,
+    recoveryRate: stake > 0 ? Math.round((payout / stake) * 1000) / 10 : null,
+    hitCount: records.filter(function(r){ return r.payout > 0; }).length };
+}
+function chevron(open){
+  return '<svg class="chev' + (open ? " open" : "") + '" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+}
+function recordRowHtml(r, showDate){
+  var hit = r.payout > 0;
+  var diff = r.payout - r.stake;
+  var confirming = state.confirmingDeleteId === r.id;
+  var html = '<li class="record float-card' + (hit ? " hit" : "") + '">' +
+    '<div class="record-top"><div class="record-main">' +
+    '<p class="record-title">' +
+    (showDate ? '<span class="date">' + esc(r.date.slice(5).replace("-", "/")) +
+      "(" + weekdayOf(r.date) + ")</span>" : "") +
+    esc(r.venue) + " " + esc(r.race) +
+    '<span class="bet-badge">' + esc(r.betType) + "</span></p>" +
+    '<p class="record-horse"><span class="horse-no">' + esc(r.horseNo) + "</span>" +
+    '<span class="name">' + esc(r.horseName) + "</span></p>" +
+    (r.winner ? '<p class="record-sub">1着: ' + esc(r.winner) + "</p>" : "") +
+    (r.memo ? '<p class="record-sub">メモ: ' + esc(r.memo) + "</p>" : "") +
+    "</div>" +
+    (hit ? '<span class="hit-badge">的中</span>' : "") +
+    "</div>" +
+    '<div class="record-amounts">' +
+    '<span class="dim">投資 <span style="color:var(--text)">' + yen(r.stake) + "</span></span>" +
+    '<span class="dim">払戻 <b style="color:var(--text)">' + yen(r.payout) + "</b></span>" +
+    '<span class="' + (diff > 0 ? "gold" : diff < 0 ? "rose" : "") + '"' +
+    (diff > 0 ? ' style="font-weight:600"' : diff === 0 ? ' style="color:var(--dim)"' : "") +
+    ">" + signedYen(diff) + "</span></div>" +
+    '<div class="record-actions">' +
+    '<button type="button" class="btn-edit" data-action="edit" data-id="' + r.id + '">編集</button>';
+  if (confirming){
+    html += '<button type="button" class="btn-delete-confirm" data-action="delete-confirm" data-id="' + r.id + '">本当に削除する</button>' +
+      '<button type="button" class="btn-cancel" data-action="delete-cancel">やめる</button>';
+  } else {
+    html += '<button type="button" class="btn-delete" data-action="delete" data-id="' + r.id + '">削除</button>';
+  }
+  html += "</div>";
+  if (confirming && state.deleteError){
+    html += '<p class="form-error">' + esc(state.deleteError) + "</p>";
+  }
+  return html + "</li>";
+}
+function summaryHtml(){
+  var s = summaryOf(state.records);
+  var balance = s.totalPayout - s.totalStake;
+  return '<section aria-label="サマリー" class="card float-card summary">' +
+    '<div class="summary-grid">' +
+    '<p><span class="label">総投資</span><span class="big">' + yen(s.totalStake) + "</span></p>" +
+    '<p class="right"><span class="label">回収率</span><span class="rate ' +
+    (s.recoveryRate != null && s.recoveryRate < 100 ? "rose" : "strong") + '">' +
+    (s.recoveryRate != null ? s.recoveryRate + "%" : "—") + "</span></p>" +
+    '<p><span class="label">総払戻</span><span class="big">' + yen(s.totalPayout) + "</span></p>" +
+    '<p class="right"><span class="label">収支</span><span class="big ' +
+    (balance > 0 ? "gold" : balance < 0 ? "rose" : "") + '">' +
+    (s.totalCount > 0 ? signedYen(balance) : "—") + "</span></p>" +
+    "</div>" +
+    '<p class="hits"><span class="dim">的中</span><b>' + s.hitCount + "件</b>" +
+    '<span class="dim">/ ' + s.totalCount + "件</span></p></section>";
+}
+function toolbarHtml(){
+  return '<div class="toolbar">' +
+    '<button type="button" class="add-btn float-btn" data-action="add">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+    "記録を追加</button>" +
+    '<div class="tabs float-pill" role="group" aria-label="表示切替">' +
+    '<button type="button" data-action="view-calendar" aria-pressed="' + (state.view === "calendar") + '">カレンダー</button>' +
+    '<button type="button" data-action="view-list" aria-pressed="' + (state.view === "list") + '">一覧</button>' +
+    "</div>" +
+    '<div class="gear-wrap">' +
+    '<button type="button" class="gear float-pill" data-action="gear" aria-label="メニュー" aria-expanded="' + state.gearOpen + '">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>' +
+    (state.gearOpen
+      ? '<div class="gear-menu" role="menu">' +
+        '<button type="button" data-action="gear-appearance">見た目</button>' +
+        '<button type="button" data-action="gear-backup">バックアップ</button>' +
+        '<button type="button" data-action="gear-restore">復元</button></div>'
+      : "") +
+    "</div></div>";
+}
+function formHtml(){
+  if (!state.formOpen || !state.form) return "";
+  var f = state.form;
+  var html = '<form id="keiba-form" class="card float-card record-form"><div class="form-grid">';
+  html += '<div class="field" style="grid-column:span 6"><span class="flabel">日付</span>' +
+    '<button type="button" class="finput" data-action="toggle-date" aria-label="日付" aria-expanded="' + state.dateOpen + '">' +
+    '<span class="val">' + esc(f.date ? f.date.replaceAll("-", "/") : "日付を選ぶ") + "</span>" +
+    chevron(state.dateOpen) + "</button></div>";
+  html += '<div class="field" style="grid-column:span 6"><span class="flabel">競馬場</span>' +
+    '<button type="button" class="finput" data-action="toggle-venue" aria-label="競馬場" aria-expanded="' + state.venueOpen + '">' +
+    '<span class="val">' + esc(f.venue) + "</span>" + chevron(state.venueOpen) + "</button></div>";
+  if (state.dateOpen){
+    var dc = state.dateCursor;
+    var firstDow = new Date(dc.y, dc.m - 1, 1).getDay();
+    var days = new Date(dc.y, dc.m, 0).getDate();
+    html += '<div class="panel" role="group" aria-label="日付を選ぶ">' +
+      '<div class="date-head">' +
+      '<button type="button" class="nav" data-action="date-prev" aria-label="日付の前の月">‹</button>' +
+      '<p class="ym">' + dc.y + "年" + dc.m + "月</p>" +
+      '<button type="button" class="today-chip" data-action="date-today" aria-label="日付を今日にする">今日</button>' +
+      '<button type="button" class="nav" data-action="date-next" aria-label="日付の次の月">›</button></div>' +
+      '<div class="weekdays" aria-hidden="true">' +
+      WEEKDAYS.map(function(w){ return "<span><i>" + w + "</i></span>"; }).join("") + "</div>" +
+      '<div class="date-days">';
+    for (var i = 0; i < firstDow; i++) html += "<span></span>";
+    var today = todayTokyo();
+    for (var d = 1; d <= days; d++){
+      var key = dateKey(dc.y, dc.m, d);
+      var cls = key === f.date ? "d sel" : key === today ? "d today" : "d";
+      html += '<button type="button" data-action="date-pick" data-date="' + key +
+        '" aria-label="' + key.replaceAll("-", "/") + '" aria-pressed="' + (key === f.date) +
+        '"><span class="' + cls + '">' + d + "</span></button>";
+    }
+    html += "</div></div>";
+  }
+  if (state.venueOpen){
+    html += '<div class="panel chip-grid venues" role="group" aria-label="競馬場を選ぶ">' +
+      VENUES.map(function(v){
+        return '<button type="button" class="chip" data-action="venue-pick" data-value="' + esc(v) +
+          '" aria-pressed="' + (v === f.venue) + '">' + esc(v) + "</button>";
+      }).join("") + "</div>";
+  }
+  html += '<div class="field" style="grid-column:span 4"><span class="flabel">レース番号</span>' +
+    '<span class="race-wrap"><input class="finput" id="f-race" aria-label="レース番号" inputmode="numeric" value="' + esc(f.race) + '">' +
+    '<span class="r">R</span></span></div>';
+  html += '<div class="field" style="grid-column:span 4"><span class="flabel">式別</span>' +
+    '<button type="button" class="finput" data-action="toggle-bet" aria-label="式別" aria-expanded="' + state.betOpen + '">' +
+    '<span class="val">' + esc(f.betType) + "</span>" + chevron(state.betOpen) + "</button></div>";
+  html += '<div class="field" style="grid-column:span 4"><span class="flabel">馬番</span>' +
+    '<input class="finput" id="f-horseno" aria-label="馬番" placeholder="8 / 01-02-15" autocomplete="off" value="' + esc(f.horseNo) + '"></div>';
+  if (state.betOpen){
+    html += '<div class="panel chip-grid bets" role="group" aria-label="式別を選ぶ">' +
+      BET_TYPES.map(function(t){
+        return '<button type="button" class="chip" data-action="bet-pick" data-value="' + esc(t) +
+          '" aria-pressed="' + (t === f.betType) + '">' + esc(t) + "</button>";
+      }).join("") + "</div>";
+  }
+  html += '<div class="field" style="grid-column:span 6"><span class="flabel">馬名</span>' +
+    '<input class="finput" id="f-horsename" aria-label="馬名" value="' + esc(f.horseName) + '"></div>';
+  html += '<div class="field" style="grid-column:span 6"><span class="flabel">勝った馬(1着・任意)</span>' +
+    '<input class="finput" id="f-winner" aria-label="勝った馬(1着・任意)" placeholder="空欄でOK" value="' + esc(f.winner) + '"></div>';
+  html += '<div class="field" style="grid-column:span 6"><span class="flabel">投資額(円)</span>' +
+    '<input class="finput" id="f-stake" aria-label="投資額(円)" inputmode="numeric" value="' + esc(f.stake) + '"></div>';
+  html += '<div class="field" style="grid-column:span 6"><span class="flabel">払戻額(円)</span>' +
+    '<input class="finput" id="f-payout" aria-label="払戻額(円)" inputmode="numeric" value="' + esc(f.payout) + '"></div>';
+  html += '<div class="field" style="grid-column:span 12"><span class="flabel">メモ(任意)</span>' +
+    '<textarea class="finput" id="f-memo" aria-label="メモ(任意)" placeholder="三連複の相手の馬名など" rows="2">' +
+    esc(f.memo) + "</textarea></div>";
+  html += "</div>";
+  if (state.formError) html += '<p class="form-error">' + esc(state.formError) + "</p>";
+  html += '<div class="form-actions">' +
+    '<button type="submit" class="save">' + (state.editingId != null ? "保存する" : "追加する") + "</button>" +
+    '<button type="button" class="cancel" data-action="form-cancel">キャンセル</button></div></form>';
+  return html;
+}
+function calendarCells(){
+  var c = state.cursor;
+  var firstDow = new Date(c.y, c.m - 1, 1).getDay();
+  var daysInMonth = new Date(c.y, c.m, 0).getDate();
+  var count = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+  var cells = [];
+  for (var i = 0; i < count; i++){
+    var d = new Date(c.y, c.m - 1, 1 - firstDow + i);
+    cells.push(dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+  }
+  return cells;
+}
+function calendarHtml(){
+  var c = state.cursor;
+  var today = todayTokyo();
+  var byDate = new Map();
+  state.records.forEach(function(r){
+    if (!byDate.has(r.date)) byDate.set(r.date, []);
+    byDate.get(r.date).push(r);
+  });
+  var monthKey = c.y + "-" + pad(c.m);
+  var monthStake = 0, monthPayout = 0;
+  state.records.forEach(function(r){
+    if (r.date.startsWith(monthKey)){ monthStake += r.stake; monthPayout += r.payout; }
+  });
+  var monthBalance = monthPayout - monthStake;
+  var html = '<section aria-label="カレンダー" class="calendar-section">' +
+    '<div class="calendar-card float-card" id="calendar-card">' +
+    '<div class="month-bar">' +
+    '<button type="button" class="nav" data-action="month-prev" aria-label="前の月">‹</button>' +
+    '<h2><button type="button" data-action="picker-toggle" aria-expanded="' + state.pickerOpen +
+    '" aria-label="年月を選んで移動">' + c.y + "年" + c.m + "月" +
+    '<span class="tri" aria-hidden="true">' + (state.pickerOpen ? "▲" : "▼") + "</span></button></h2>" +
+    '<button type="button" class="today" data-action="go-today">今日</button>' +
+    '<button type="button" class="nav" data-action="month-next" aria-label="次の月">›</button></div>';
+  if (state.pickerOpen){
+    html += '<div class="picker" data-calendar-picker>' +
+      '<div class="years"><div class="cap">年</div>' +
+      '<button type="button" class="year-nav" data-action="years-prev" aria-label="もっと前の年を表示">▲</button>' +
+      '<div class="year-list" id="year-list">';
+    for (var i = 0; i < 21; i++){
+      var y = state.yearStart + i;
+      html += '<button type="button" data-action="picker-year" data-year="' + y +
+        '" aria-pressed="' + (y === state.pickerYear) + '">' + y + "年</button>";
+    }
+    html += '</div><button type="button" class="year-nav" data-action="years-next" aria-label="もっと後の年を表示">▼</button></div>' +
+      '<div class="months"><div class="cap">月</div><div class="month-grid">';
+    for (var m = 1; m <= 12; m++){
+      html += '<button type="button" data-action="picker-month" data-month="' + m +
+        '" aria-pressed="' + (state.pickerYear === c.y && m === c.m) + '">' + m + "月</button>";
+    }
+    html += '</div><div class="picker-actions">' +
+      '<button type="button" data-action="go-today">今日</button>' +
+      '<button type="button" data-action="picker-close">閉じる</button></div></div></div>';
+  }
+  html += '<div class="cal-frame"><div class="cal-weekdays" aria-hidden="true">' +
+    WEEKDAYS.map(function(w){ return "<span><i>" + w + "</i></span>"; }).join("") +
+    '</div><div class="cal-grid">';
+  calendarCells().forEach(function(key, idx){
+    var p = parseDateKey(key);
+    var inMonth = p.y === c.y && p.m === c.m;
+    var dayRecords = byDate.get(key) || [];
+    var dayStake = dayRecords.reduce(function(s, r){ return s + r.stake; }, 0);
+    var dayPayout = dayRecords.reduce(function(s, r){ return s + r.payout; }, 0);
+    var isSelected = key === state.selectedDate;
+    var isToday = key === today;
+    html += '<button type="button" class="cal-cell' + (idx >= 7 ? " bt" : "") +
+      (idx % 7 > 0 ? " bl" : "") + (inMonth ? "" : " outside") +
+      '" data-action="day-pick" data-date="' + key +
+      '" aria-label="' + key.replaceAll("-", "/") + " の記録 " + dayRecords.length + '件"' +
+      ' aria-pressed="' + isSelected + '">' +
+      '<span class="inner' + (isSelected ? " sel" : "") + (inMonth ? "" : " faded") + '">' +
+      '<span class="day' + (isToday ? " today" : "") + '">' + p.d + "</span>" +
+      (dayRecords.length > 0
+        ? '<span class="amt rose">' + yen(dayStake) + "</span>" +
+          '<span class="amt strong">' + yen(dayPayout) + "</span>"
+        : "") +
+      "</span></button>";
+  });
+  html += "</div></div>";
+  html += '<p class="month-line" aria-label="' + c.y + "年" + c.m + "月 収支" +
+    signedYen(monthBalance) + " 払戻" + yen(monthPayout) + '">' +
+    '<span class="ym">' + c.y + "年" + c.m + "月</span>" +
+    '<span class="dim">収支 <b class="' + (monthBalance > 0 ? "gold" : monthBalance < 0 ? "rose" : "") +
+    '">' + signedYen(monthBalance) + "</b></span>" +
+    '<span class="dim">払戻 <span class="semi">' + yen(monthPayout) + "</span></span>" +
+    (monthStake > 0
+      ? '<span class="rate ' + (monthPayout < monthStake ? "rose" : "strong") + '">' +
+        (Math.round((monthPayout / monthStake) * 1000) / 10) + "%</span>"
+      : "") +
+    "</p></div>";
+  var sel = byDate.get(state.selectedDate) || [];
+  var sp = parseDateKey(state.selectedDate);
+  html += '<div class="day-section"><div class="day-head"><h3>' +
+    sp.m + "月" + sp.d + "日(" + weekdayOf(state.selectedDate) + ")の記録</h3>" +
+    (sel.length > 0
+      ? '<span class="totals">投資 ' + yen(sel.reduce(function(s, r){ return s + r.stake; }, 0)) +
+        " → 払戻 " + yen(sel.reduce(function(s, r){ return s + r.payout; }, 0)) + "</span>"
+      : "") +
+    "</div>";
+  if (sel.length === 0){
+    html += '<div class="card float-card empty"><p>この日の記録はまだありません</p></div>';
+  } else {
+    html += '<ul class="record-list">' +
+      sel.map(function(r){ return recordRowHtml(r, false); }).join("") + "</ul>";
+  }
+  return html + "</div></section>";
+}
+function listHtml(){
+  var q = state.search.trim();
+  var filtered = q
+    ? state.records.filter(function(r){
+        return r.horseName.includes(q) || (r.memo || "").includes(q) || r.horseNo.includes(q);
+      })
+    : state.records;
+  var html = '<section aria-label="記録一覧" class="list-section">' +
+    '<input type="search" class="search float-pill" id="search" aria-label="馬名で検索" ' +
+    'placeholder="馬名で検索" value="' + esc(state.search) + '">';
+  if (state.records.length === 0){
+    html += '<p class="list-empty">まだ記録がありません。「+ 記録を追加」から最初の1件をどうぞ。</p>';
+  } else if (filtered.length === 0){
+    html += '<p class="list-empty">「' + esc(state.search) + '」に一致する記録はありませんでした。</p>';
+  } else {
+    var groups = new Map();
+    filtered.forEach(function(r){
+      var key = r.date.slice(0, 7);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    });
+    var keys = Array.from(groups.keys()).sort().reverse();
+    keys.forEach(function(key){
+      var list = groups.get(key).slice().sort(function(a, b){
+        return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1);
+      });
+      html += '<div class="month-group"><h3>' + monthLabel(key) + "</h3>" +
+        '<ul class="record-list">' +
+        list.map(function(r){ return recordRowHtml(r, true); }).join("") +
+        "</ul></div>";
+    });
+  }
+  return html + "</section>";
+}
+function render(){
+  var app = document.getElementById("app");
+  if (!state.loaded){
+    app.innerHTML = state.loadError
+      ? '<p class="loading rose">読み込みに失敗しました。ページを開き直してみてください。</p>'
+      : '<p class="loading">読み込み中…</p>';
+    return;
+  }
+  app.innerHTML = summaryHtml() + toolbarHtml() + formHtml() +
+    (state.view === "calendar" ? calendarHtml() : listHtml());
+  bindCalendarSwipe();
+  if (state.pickerOpen){
+    var list = document.getElementById("year-list");
+    var item = list && list.querySelector('[data-year="' + state.cursor.y + '"]');
+    if (list && item){
+      var listRect = list.getBoundingClientRect();
+      var itemRect = item.getBoundingClientRect();
+      list.scrollTop += itemRect.top - listRect.top - (list.clientHeight - itemRect.height) / 2;
+    }
+  }
+}
+
+/* ---------- sheets ---------- */
+function renderSheet(){
+  var root = document.getElementById("sheet-root");
+  var sheet = state.sheet;
+  if (!sheet){ root.innerHTML = ""; return; }
+  var html = '<div class="sheet-backdrop" data-action="sheet-backdrop"><div class="sheet" role="dialog" aria-modal="true">';
+  if (sheet.kind === "loading"){
+    html += "<h2>" + esc(sheet.title || "お待ちください") + "</h2><p>" + esc(sheet.message) + "</p>";
+  } else if (sheet.kind === "message"){
+    html += "<h2>" + esc(sheet.title) + "</h2><p>" + esc(sheet.message) + "</p>" +
+      (sheet.sub ? '<p class="sub">' + esc(sheet.sub) + "</p>" : "") +
+      '<div class="sheet-actions"><button type="button" class="primary" data-action="sheet-close">閉じる</button></div>';
+  } else if (sheet.kind === "backup-ready"){
+    html += "<h2>バックアップ</h2><p>記録" + sheet.recordCount + "件のバックアップができました(" +
+      formatBytes(sheet.file.size) + ")。保存先を選んでください。</p>" +
+      '<p class="sub">' + esc(sheet.file.name) + "</p>" +
+      (sheet.note ? '<p class="sub">' + esc(sheet.note) + "</p>" : "") +
+      '<div class="sheet-actions">' +
+      '<button type="button" class="primary" data-action="backup-save">保存する</button>' +
+      '<button type="button" class="plain" data-action="sheet-close">閉じる</button></div>';
+  } else if (sheet.kind === "restore-confirm"){
+    var addCount = sheet.addCount;
+    html += "<h2>復元</h2><p>" + formatDateTime(sheet.manifest.exportedAt) +
+      "のバックアップ、記録" + sheet.manifest.data.records.length + "件です。</p>" +
+      '<p class="sub">今の記録は' + state.records.length + "件です。</p>" +
+      '<div class="sheet-actions">' +
+      '<button type="button" class="choice" data-action="restore-mode" data-mode="merge" aria-pressed="' +
+      (sheet.mode === "merge") + '">足りない分だけ追加(' + addCount + "件を追加)</button>" +
+      '<button type="button" class="choice" data-action="restore-mode" data-mode="overwrite" aria-pressed="' +
+      (sheet.mode === "overwrite") + '">上書きして復元(今の記録と置き換え)</button>' +
+      '<button type="button" class="primary" data-action="restore-apply">復元する</button>' +
+      '<button type="button" class="plain" data-action="sheet-close">やめる</button></div>';
+  } else if (sheet.kind === "appearance"){
+    var a = state.appearance;
+    html += "<h2>見た目</h2>";
+    html += '<div class="ap-group"><div class="cap">明るさ</div><div class="ap-row">' +
+      [["light","明るい"],["dark","ダーク"],["system","システム"]].map(function(o){
+        return '<button type="button" class="chip" data-action="ap-colormode" data-value="' + o[0] +
+          '" aria-pressed="' + (a.colorMode === o[0]) + '">' + o[1] + "</button>";
+      }).join("") + "</div></div>";
+    html += '<div class="ap-group"><div class="cap">背景</div><div class="ap-row">' +
+      '<button type="button" class="chip" data-action="ap-bg-default" aria-pressed="' +
+      (a.backgroundKind === "default") + '">デフォルト</button>' +
+      COLOR_PRESETS.map(function(p){
+        return '<button type="button" class="swatch" data-action="ap-bg-color" data-value="' + p.value +
+          '" aria-label="' + esc(p.label) + '" aria-pressed="' +
+          (a.backgroundKind === "color" && a.backgroundColor === p.value) +
+          '" style="background:' + p.value + '"></button>';
+      }).join("") +
+      '<label class="chip" style="display:inline-flex;align-items:center;cursor:pointer">自由な色' +
+      '<input type="color" id="bg-color-free" class="sr-only" aria-label="背景色を自由に選ぶ" value="' +
+      esc(a.backgroundColor || "#5b7e91") + '"></label></div></div>';
+    html += '<div class="ap-group"><div class="cap">背景写真</div><div class="ap-row">' +
+      '<button type="button" class="chip" data-action="ap-bg-photo-pick">写真を選ぶ</button>' +
+      (a.bgBlob
+        ? '<button type="button" class="chip" data-action="ap-bg-photo-use" aria-pressed="' +
+          (a.backgroundKind === "photo") + '">写真を使う</button>' +
+          '<button type="button" class="chip" data-action="ap-bg-photo-delete">写真を削除</button>'
+        : "") +
+      "</div>" +
+      (a.backgroundKind === "photo"
+        ? '<div class="cap" style="margin-top:10px">暗さ</div>' +
+          '<input type="range" id="ap-overlay" min="0" max="80" step="1" value="' + a.photoOverlay +
+          '" aria-label="背景写真の暗さ">'
+        : "") +
+      "</div>";
+    html += '<div class="ap-group"><div class="cap">フォント</div>' +
+      FONT_OPTIONS.map(function(f){
+        return '<button type="button" class="font-row" data-action="ap-font" data-value="' + f.id +
+          '" aria-pressed="' + (a.font === f.id) + '" style="font-family:' + esc(f.stack) + '">' +
+          "<span>" + esc(f.label) + "</span><span>競馬記録</span></button>";
+      }).join("") + "</div>";
+    html += '<div class="sheet-actions">' +
+      '<button type="button" class="plain" data-action="ap-reset">デフォルトに戻す</button>' +
+      '<button type="button" class="primary" data-action="sheet-close">閉じる</button></div>';
+  }
+  html += "</div></div>";
+  root.innerHTML = html;
+  var free = document.getElementById("bg-color-free");
+  if (free){
+    free.addEventListener("input", function(){
+      updateAppearance({ backgroundKind:"color", backgroundColor:free.value });
+    });
+  }
+  var overlay = document.getElementById("ap-overlay");
+  if (overlay){
+    overlay.addEventListener("input", function(){
+      state.appearance.photoOverlay = Number(overlay.value);
+      applyAppearance();
+    });
+    overlay.addEventListener("change", function(){ saveAppearance(); });
+  }
+}
+function updateAppearance(patch){
+  Object.assign(state.appearance, patch);
+  applyAppearance();
+  saveAppearance().catch(function(){});
+  if (state.sheet && state.sheet.kind === "appearance") renderSheet();
+}
+function showMessage(title, message, sub){
+  state.sheet = { kind:"message", title:title, message:message, sub:sub || null };
+  renderSheet();
+}
+
+/* ---------- form ---------- */
+function emptyForm(date){
+  return { date:date, venue:"中山", race:"", betType:"複勝", horseNo:"",
+    horseName:"", winner:"", memo:"", stake:"100", payout:"0" };
+}
+function readFormInputs(){
+  if (!state.form) return;
+  var get = function(id){
+    var el = document.getElementById(id);
+    return el ? el.value : null;
+  };
+  var race = get("f-race"); if (race != null) state.form.race = race.replace(/[^0-9]/g, "");
+  var hn = get("f-horseno"); if (hn != null) state.form.horseNo = hn;
+  var name = get("f-horsename"); if (name != null) state.form.horseName = name;
+  var winner = get("f-winner"); if (winner != null) state.form.winner = winner;
+  var stake = get("f-stake"); if (stake != null) state.form.stake = stake;
+  var payout = get("f-payout"); if (payout != null) state.form.payout = payout;
+  var memo = get("f-memo"); if (memo != null) state.form.memo = memo;
+}
+function openAdd(date){
+  state.editingId = null;
+  state.form = emptyForm(date);
+  state.venueOpen = state.betOpen = state.dateOpen = false;
+  state.formError = null;
+  state.formOpen = true;
+  render();
+  var form = document.getElementById("keiba-form");
+  if (form) form.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function openEdit(r){
+  state.editingId = r.id;
+  state.form = { date:r.date, venue:r.venue,
+    race:String(r.race).replace(/[^0-9]/g, ""), betType:r.betType,
+    horseNo:r.horseNo, horseName:r.horseName, winner:r.winner || "",
+    memo:r.memo || "", stake:String(r.stake), payout:String(r.payout) };
+  state.venueOpen = state.betOpen = state.dateOpen = false;
+  state.formError = null;
+  state.formOpen = true;
+  render();
+  var form = document.getElementById("keiba-form");
+  if (form) form.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function closeForm(){
+  state.formOpen = false;
+  state.venueOpen = state.betOpen = state.dateOpen = false;
+  state.editingId = null;
+  state.formError = null;
+  render();
+}
+async function submitForm(){
+  readFormInputs();
+  var f = state.form;
+  var raceNum = Number(f.race);
+  var horseNo = normalizeHorseNo(f.horseNo);
+  var stake = Number(f.stake);
+  var payout = Number(f.payout);
+  var fail = function(msg){ state.formError = msg; render(); };
+  if (!f.date) return fail("日付を選んでください");
+  if (!Number.isInteger(raceNum) || raceNum < 1 || raceNum > 12){
+    return fail("レース番号は1〜12で入力してください");
+  }
+  if (!HORSE_NO_PATTERN.test(f.horseNo.trim())){
+    return fail("馬番は数字とハイフンで入力してください(例: 8、01-02-15)");
+  }
+  if (!f.horseName.trim()) return fail("馬名を入力してください");
+  if (!Number.isInteger(stake) || stake < 0) return fail("投資額を入力してください");
+  if (!Number.isInteger(payout) || payout < 0) return fail("払戻額を入力してください");
+  var existing = state.editingId != null
+    ? state.records.filter(function(r){ return r.id === state.editingId; })[0]
+    : null;
+  var record = {
+    id: existing ? existing.id
+      : state.records.reduce(function(m, r){ return Math.max(m, r.id); }, 0) + 1,
+    date:f.date, venue:f.venue, race:raceNum + "R", betType:f.betType,
+    horseNo:horseNo, horseName:f.horseName.trim(), winner:f.winner.trim(),
+    memo:f.memo.trim(), stake:stake, payout:payout,
+    createdAt: existing ? existing.createdAt : Date.now()
+  };
+  try {
+    await saveRecord(record);
+  } catch (e) {
+    return fail("保存に失敗しました");
+  }
+  if (existing){
+    state.records = state.records.map(function(r){
+      return r.id === record.id ? record : r;
+    });
+  } else {
+    state.records = state.records.concat([record]);
+  }
+  state.records = sortedRecords();
+  state.selectedDate = record.date;
+  var p = parseDateKey(record.date);
+  state.cursor = { y:p.y, m:p.m };
+  closeForm();
+}
+function anchorForMonth(y, m){
+  var t = parseDateKey(todayTokyo());
+  return y === t.y && m === t.m ? todayTokyo() : dateKey(y, m, 1);
+}
+function moveMonth(delta){
+  var total = state.cursor.y * 12 + (state.cursor.m - 1) + delta;
+  var y = Math.floor(total / 12);
+  var m = (total % 12) + 1;
+  state.cursor = { y:y, m:m };
+  state.selectedDate = anchorForMonth(y, m);
+  render();
+}
+function goToday(){
+  var today = todayTokyo();
+  var p = parseDateKey(today);
+  state.cursor = { y:p.y, m:p.m };
+  state.selectedDate = today;
+  state.pickerOpen = false;
+  render();
+}
+var swipeStart = null;
+var suppressClick = false;
+function bindCalendarSwipe(){
+  var card = document.getElementById("calendar-card");
+  if (!card) return;
+  function trySwipe(e){
+    if (!swipeStart || swipeStart.id !== e.pointerId) return false;
+    var dx = e.clientX - swipeStart.x;
+    var dy = e.clientY - swipeStart.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      swipeStart = null;
+      suppressClick = true;
+      moveMonth(dx < 0 ? 1 : -1);
+      return true;
+    }
+    return false;
+  }
+  card.addEventListener("pointerdown", function(e){
+    if (!e.isPrimary) return;
+    if (e.target.closest && e.target.closest("[data-calendar-picker]")){
+      swipeStart = null;
+      return;
+    }
+    swipeStart = { id:e.pointerId, x:e.clientX, y:e.clientY };
+  });
+  card.addEventListener("pointermove", trySwipe);
+  card.addEventListener("pointerup", function(e){
+    trySwipe(e);
+    swipeStart = null;
+    if (suppressClick){
+      setTimeout(function(){ suppressClick = false; }, 500);
+    }
+  });
+  card.addEventListener("pointercancel", function(){
+    swipeStart = null;
+    suppressClick = false;
+  });
+  card.addEventListener("click", function(e){
+    if (!suppressClick) return;
+    suppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", async function(e){
+  var target = e.target.closest ? e.target.closest("[data-action]") : null;
+  if (!target){
+    if (state.gearOpen && !(e.target.closest && e.target.closest(".gear-wrap"))){
+      state.gearOpen = false;
+      render();
+    }
+    return;
+  }
+  var action = target.getAttribute("data-action");
+  if (action !== "gear" && state.gearOpen &&
+      ["gear-appearance","gear-backup","gear-restore"].indexOf(action) < 0){
+    state.gearOpen = false;
+  }
+  switch (action){
+    case "add": openAdd(state.selectedDate); break;
+    case "view-calendar": state.view = "calendar"; render(); break;
+    case "view-list": state.view = "list"; render(); break;
+    case "gear": state.gearOpen = !state.gearOpen; render(); break;
+    case "gear-appearance":
+      state.gearOpen = false; render();
+      state.sheet = { kind:"appearance" }; renderSheet(); break;
+    case "gear-backup": {
+      state.gearOpen = false; render();
+      state.sheet = { kind:"loading", title:"バックアップ", message:"バックアップを作っています…" };
+      renderSheet();
+      try {
+        var made = await makeBackupFile();
+        state.sheet = { kind:"backup-ready", file:made.file,
+          recordCount:made.recordCount, note:null };
+      } catch (err) {
+        state.sheet = { kind:"message", title:"バックアップ",
+          message:"バックアップを作れませんでした",
+          sub: err && err.message ? err.message : null };
+      }
+      renderSheet();
+      break;
+    }
+    case "backup-save": {
+      var sheet = state.sheet;
+      if (!sheet || sheet.kind !== "backup-ready") break;
+      var result = await deliverZipFile(sheet.file);
+      if (result === "shared" || result === "saved"){
+        showMessage("バックアップ",
+          "記録" + sheet.recordCount + "件を" + sheet.file.name + "(" +
+          formatBytes(sheet.file.size) + ")に保存しました");
+      } else if (result === "cancelled"){
+        sheet.note = "保存されませんでした。もう一度「保存する」を押してください";
+        renderSheet();
+      } else {
+        sheet.note = "保存を試しました。ブラウザのダウンロード一覧に出ていないときは、もう一度「保存する」を押してください。";
+        renderSheet();
+      }
+      break;
+    }
+    case "gear-restore":
+      state.gearOpen = false; render();
+      document.getElementById("restore-file").click();
+      break;
+    case "restore-mode":
+      if (state.sheet && state.sheet.kind === "restore-confirm"){
+        state.sheet.mode = target.getAttribute("data-mode");
+        renderSheet();
+      }
+      break;
+    case "restore-apply": {
+      var confirm = state.sheet;
+      if (!confirm || confirm.kind !== "restore-confirm") break;
+      var mode = confirm.mode;
+      state.sheet = { kind:"loading", title:"復元", message:"復元しています…" };
+      renderSheet();
+      try {
+        var added = await applyRestore(confirm.manifest, confirm.photoBlob, mode);
+        render();
+        showMessage("復元", mode === "overwrite"
+          ? "バックアップの内容に置き換えました。記録" + state.records.length + "件です"
+          : "記録" + added + "件を追加しました。今は記録" + state.records.length + "件です");
+      } catch (err) {
+        showMessage("復元", "復元できませんでした",
+          err && err.message ? err.message : null);
+      }
+      break;
+    }
+    case "sheet-close": state.sheet = null; renderSheet(); break;
+    case "sheet-backdrop":
+      if (e.target === target){ state.sheet = null; renderSheet(); }
+      break;
+    case "ap-colormode":
+      updateAppearance({ colorMode:target.getAttribute("data-value") }); break;
+    case "ap-bg-default": updateAppearance({ backgroundKind:"default" }); break;
+    case "ap-bg-color":
+      updateAppearance({ backgroundKind:"color",
+        backgroundColor:target.getAttribute("data-value") }); break;
+    case "ap-bg-photo-pick": document.getElementById("bg-file").click(); break;
+    case "ap-bg-photo-use": updateAppearance({ backgroundKind:"photo" }); break;
+    case "ap-bg-photo-delete":
+      updateAppearance({ bgBlob:null,
+        backgroundKind: state.appearance.backgroundKind === "photo"
+          ? "default" : state.appearance.backgroundKind });
+      break;
+    case "ap-font": updateAppearance({ font:target.getAttribute("data-value") }); break;
+    case "ap-reset":
+      state.appearance = defaultAppearance();
+      applyAppearance();
+      saveAppearance().catch(function(){});
+      renderSheet();
+      break;
+    case "toggle-date":
+      readFormInputs();
+      if (!state.dateOpen){
+        var p = parseDateKey(state.form.date || todayTokyo());
+        state.dateCursor = { y:p.y, m:p.m };
+        state.venueOpen = false; state.betOpen = false;
+      }
+      state.dateOpen = !state.dateOpen;
+      render();
+      break;
+    case "toggle-venue":
+      readFormInputs();
+      if (!state.venueOpen){ state.dateOpen = false; state.betOpen = false; }
+      state.venueOpen = !state.venueOpen;
+      render();
+      break;
+    case "toggle-bet":
+      readFormInputs();
+      if (!state.betOpen){ state.dateOpen = false; state.venueOpen = false; }
+      state.betOpen = !state.betOpen;
+      render();
+      break;
+    case "date-prev": case "date-next": {
+      readFormInputs();
+      var total = state.dateCursor.y * 12 + (state.dateCursor.m - 1) +
+        (action === "date-prev" ? -1 : 1);
+      state.dateCursor = { y:Math.floor(total / 12), m:(total % 12) + 1 };
+      render();
+      break;
+    }
+    case "date-today":
+      readFormInputs();
+      state.form.date = todayTokyo();
+      state.dateOpen = false;
+      render();
+      break;
+    case "date-pick":
+      readFormInputs();
+      state.form.date = target.getAttribute("data-date");
+      state.dateOpen = false;
+      render();
+      break;
+    case "venue-pick":
+      readFormInputs();
+      state.form.venue = target.getAttribute("data-value");
+      state.venueOpen = false;
+      render();
+      break;
+    case "bet-pick":
+      readFormInputs();
+      state.form.betType = target.getAttribute("data-value");
+      state.betOpen = false;
+      render();
+      break;
+    case "form-cancel": closeForm(); break;
+    case "edit": {
+      var rec = state.records.filter(function(r){
+        return r.id === Number(target.getAttribute("data-id"));
+      })[0];
+      if (rec) openEdit(rec);
+      break;
+    }
+    case "delete":
+      state.confirmingDeleteId = Number(target.getAttribute("data-id"));
+      state.deleteError = null;
+      render();
+      break;
+    case "delete-cancel":
+      state.confirmingDeleteId = null;
+      state.deleteError = null;
+      render();
+      break;
+    case "delete-confirm": {
+      var id = Number(target.getAttribute("data-id"));
+      try {
+        await removeRecord(id);
+        state.records = state.records.filter(function(r){ return r.id !== id; });
+        state.confirmingDeleteId = null;
+        state.deleteError = null;
+      } catch (err) {
+        state.deleteError = "削除に失敗しました";
+      }
+      render();
+      break;
+    }
+    case "month-prev": moveMonth(-1); break;
+    case "month-next": moveMonth(1); break;
+    case "go-today": goToday(); break;
+    case "picker-toggle":
+      if (!state.pickerOpen){
+        state.pickerYear = state.cursor.y;
+        state.yearStart = state.cursor.y - 10;
+      }
+      state.pickerOpen = !state.pickerOpen;
+      render();
+      break;
+    case "picker-close": state.pickerOpen = false; render(); break;
+    case "picker-year":
+      state.pickerYear = Number(target.getAttribute("data-year"));
+      render();
+      break;
+    case "years-prev": state.yearStart -= 20; render(); break;
+    case "years-next": state.yearStart += 20; render(); break;
+    case "picker-month": {
+      var m = Number(target.getAttribute("data-month"));
+      state.cursor = { y:state.pickerYear, m:m };
+      state.selectedDate = anchorForMonth(state.pickerYear, m);
+      state.pickerOpen = false;
+      render();
+      break;
+    }
+    case "day-pick": {
+      var key = target.getAttribute("data-date");
+      var dp = parseDateKey(key);
+      state.selectedDate = key;
+      if (dp.y !== state.cursor.y || dp.m !== state.cursor.m){
+        state.cursor = { y:dp.y, m:dp.m };
+      }
+      render();
+      break;
+    }
+  }
+});
+document.addEventListener("submit", function(e){
+  if (e.target && e.target.id === "keiba-form"){
+    e.preventDefault();
+    submitForm();
+  }
+});
+document.addEventListener("input", function(e){
+  if (e.target && e.target.id === "search"){
+    state.search = e.target.value;
+    var pos = e.target.selectionStart;
+    render();
+    var el = document.getElementById("search");
+    if (el){ el.focus(); el.setSelectionRange(pos, pos); }
+  }
+  if (e.target && e.target.id === "f-race"){
+    e.target.value = e.target.value.replace(/[^0-9]/g, "");
+  }
+});
+document.getElementById("restore-file").addEventListener("change", async function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  state.sheet = { kind:"loading", title:"復元", message:"バックアップの内容を確認しています…" };
+  renderSheet();
+  try {
+    var zip = await openZip(file);
+    var manifestName = null;
+    zip.entries.forEach(function(entry, name){
+      if (name === "backup.json" || name.endsWith("/backup.json")) manifestName = name;
+    });
+    if (!manifestName){
+      throw new Error("競馬記録のバックアップZIPではありません(backup.jsonがありません)");
+    }
+    var manifestText = await (await zip.extract(zip.entries.get(manifestName))).text();
+    var manifest;
+    try { manifest = JSON.parse(manifestText); }
+    catch (err) { throw corrupt("backup.json"); }
+    var data = validateManifest(manifest);
+    var photoBlob = null;
+    if (data.appearance && data.appearance.photoFile){
+      var photoEntry = zip.entries.get(data.appearance.photoFile);
+      if (!photoEntry) throw corrupt("背景写真がありません");
+      photoBlob = await zip.extract(photoEntry);
+    }
+    state.sheet = { kind:"restore-confirm", manifest:manifest, photoBlob:photoBlob,
+      mode:"merge", addCount:planMerge(data).length };
+    renderSheet();
+  } catch (err) {
+    showMessage("復元", "バックアップの内容を確認できませんでした",
+      err && err.message ? err.message : null);
+  }
+});
+document.getElementById("bg-file").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  updateAppearance({ bgBlob:file, backgroundKind:"photo" });
+});
+
+/* ---------- init ---------- */
+(function init(){
+  var today = todayTokyo();
+  var p = parseDateKey(today);
+  state.cursor = { y:p.y, m:p.m };
+  state.selectedDate = today;
+  state.pickerYear = p.y;
+  state.yearStart = p.y - 10;
+  state.dateCursor = { y:p.y, m:p.m };
+  render();
+  loadAll().then(function(){
+    state.loaded = true;
+    applyAppearance();
+    render();
+  }).catch(function(){
+    state.loadError = true;
+    render();
+  });
+})();
+</script>
+</body>
+</html>
