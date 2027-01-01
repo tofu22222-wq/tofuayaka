@@ -8,7 +8,10 @@
 - [レシピ](https://tofu22222-wq.github.io/tofuayaka/recipe/)
 - [メモ帳](https://tofu22222-wq.github.io/tofuayaka/memo/)
 - [買い物リスト](https://tofu22222-wq.github.io/tofuayaka/shopping/)
-- [ダイエット](https://tofu22222-wq.github.io/tofuayaka/diet/)
+- [健康管理](https://tofu22222-wq.github.io/tofuayaka/diet/)
+- [競馬記録](https://tofu22222-wq.github.io/tofuayaka/keiba/)
+- [スケジュール](https://tofu22222-wq.github.io/tofuayaka/schedule/)
+- [カウントアップ](https://tofu22222-wq.github.io/tofuayaka/countup/)
 - [HTML整形ツール](https://tofu22222-wq.github.io/tofuayaka/html-formatter/)
 
 ## フォルダ
@@ -17,6 +20,9 @@
 - `recipe/` レシピ
 - `memo/` メモ帳
 - `shopping/` 買い物リスト
-- `diet/` ダイエット
+- `diet/` 健康管理
+- `keiba/` 競馬記録
+- `schedule/` スケジュール
+- `countup/` カウントアップ
 - `html-formatter/` HTML整形ツール
 - `gas/` Google Apps Script連携用のコード([説明](gas/README.md))
