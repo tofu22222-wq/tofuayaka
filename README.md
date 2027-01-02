@@ -13,6 +13,7 @@
 - [スケジュール](https://tofu22222-wq.github.io/tofuayaka/schedule/)
 - [カウントアップ](https://tofu22222-wq.github.io/tofuayaka/countup/)
 - [HTML整形ツール](https://tofu22222-wq.github.io/tofuayaka/html-formatter/)
+- [エレメンタルナイツR攻略](https://tofu22222-wq.github.io/tofuayaka/elenai/)
 
 ## フォルダ
 
@@ -25,4 +26,5 @@
 - `schedule/` スケジュール
 - `countup/` カウントアップ
 - `html-formatter/` HTML整形ツール
+- `elenai/` エレメンタルナイツR攻略
 - `gas/` Google Apps Script連携用のコード([説明](gas/README.md))
